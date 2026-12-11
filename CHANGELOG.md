@@ -195,6 +195,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   and no repository is given. It guessed the repository from the library's own folder name and
   compared against version 0.0.0.
 - `ConsumerBridgeGenerator` creates the module's bridge directories with mode 0755; it used 0777.
+- `Bootstrap::VERSION` is 1.8.0 and `Bootstrap::API_VERSION` 1.3.0, for
+  `ItemPermission::replaceWithOutcome()` and `Export::setOutputMethods()`. A module that calls them
+  asks for `minimumApiVersion: '1.3.0'`.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation

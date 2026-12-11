@@ -15,11 +15,11 @@ final class Bootstrap
     /**
      * @var string
      */
-    public const VERSION = '1.7.4';
+    public const VERSION = '1.8.0';
     /**
      * @var string
      */
-    public const API_VERSION = '1.2.0';
+    public const API_VERSION = '1.3.0';
     /**
      * @var string
      */

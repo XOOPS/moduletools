@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Bootstrap;
 use Xoops\ModuleTools\Common\DirectoryChecker;
 use Xoops\ModuleTools\Common\FileChecker;
 use Xoops\ModuleTools\Common\SocialBookmarks;
@@ -43,6 +44,20 @@ final class ModuleToolsConformanceTest extends TestCase
             self::markTestSkipped('Cannot create a fixture directory under the system temporary directory.');
         }
         return $dir;
+    }
+
+    public function testPublishedVersionsAndRuntimeCompatibility(): void
+    {
+        self::assertSame('1.8.0', Bootstrap::VERSION);
+        self::assertSame('1.3.0', Bootstrap::API_VERSION);
+        self::assertSame('1.3.0', Bootstrap::apiVersion());
+        $ready = Bootstrap::checkRuntime('1.3.0', '1.8.0');
+        self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.8.0', 'api_version' => '1.3.0'], $ready);
+        $future = Bootstrap::checkRuntime('1.4.0', '1.8.0');
+        self::assertFalse($future['ok']);
+        self::assertSame(['1.8.0', '1.3.0'], [$future['module_version'], $future['api_version']]);
+        self::assertCount(1, $future['errors']);
+        self::assertStringContainsString('1.4.0', $future['errors'][0]);
     }
 
     /** Exercise the real loader with distinguishable site and English catalogs. */
