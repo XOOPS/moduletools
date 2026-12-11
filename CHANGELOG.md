@@ -35,6 +35,19 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   (helpers' `Str::isHttpUrl()`) or holds a backslash, a space or a control character. It returned
   any string that began with `http://` or `https://`. `localPath()` keeps its rules; both now
   delegate to helpers' `Service\Url`.
+- `Admin\ObjectController` redirects after a save or a deletion through helpers'
+  `Url::onSiteTarget()`. A local path is kept, as before. An absolute URL is kept when its scheme,
+  host and port are `XOOPS_URL`'s and its path, after `.` and `..` segments are resolved, is the
+  site's path or lies under it; the path is compared case-sensitively, where 1.7.4 compared the
+  whole URL prefix case-insensitively. `XOOPS_URL` without a trailing slash is now kept, and a URL
+  with user information is refused. Any other target gives the script's own path.
+- `Admin\ObjectController`, `Admin\ObjectTable`, `Admin\SingleView` and `Form\ObjectFormBuilder`
+  read `SCRIPT_NAME` through `Xmf\Request::getString()` instead of `xoops_getenv()`, so markup in it
+  is removed.
+- `Common\Highlighter::highlight()` delegates to `Xmf\Highlighter::applyPlainText()`: text that is
+  not valid UTF-8 is highlighted too (it was returned escaped, without marks), and the terms are
+  deduplicated case-insensitively and at most 32 of them used, the longest first (length in bytes,
+  which for text outside ASCII is not the number of characters).
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
@@ -42,6 +55,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Common\ModuleFeedback::getFormFeedback()` and `Common\SysUtility::getServerStats()` take a label
   the module does not define from the package catalog of the site language, loaded when needed,
   else English; they loaded the package's English catalog.
+- `Admin\ObjectController`, `Admin\ObjectTable`, `Admin\SingleView` and `Form\ObjectFormBuilder` no
+  longer fall back to `$_ENV['SCRIPT_NAME']` when the server sets none (`xoops_getenv()` did).
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation

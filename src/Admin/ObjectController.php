@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Admin;
 
 use Xmf\Request;
+use Xoops\Helpers\Service\Url;
 use Xoops\ModuleTools\Common\Output;
 use Xoops\ModuleTools\Object\DynamicObject;
 use Xoops\ModuleTools\Permission\ItemPermission;
@@ -158,8 +159,8 @@ final readonly class ObjectController
 
         $message = false === $confirmMessage ? (defined('_DELETE') ? _DELETE : 'Delete this record?') : $confirmMessage;
         xoops_confirm(
-            ['op' => $operation, $key => $id, 'confirm' => 1, 'redirect_page' => (string) ($_SERVER['HTTP_REFERER'] ?? xoops_getenv('SCRIPT_NAME'))],
-            xoops_getenv('SCRIPT_NAME'),
+            ['op' => $operation, $key => $id, 'confirm' => 1, 'redirect_page' => (string) ($_SERVER['HTTP_REFERER'] ?? Request::getString('SCRIPT_NAME', '', 'SERVER'))],
+            Request::getString('SCRIPT_NAME', '', 'SERVER'),
             sprintf($message, (string) $object->getVar((string) $this->handler->identifierName, 's')),
             defined('_DELETE') ? _DELETE : 'Delete',
         );
@@ -190,15 +191,7 @@ final readonly class ObjectController
      */
     private static function onSiteTarget(string $target): string
     {
-        $fallback = (string) xoops_getenv('SCRIPT_NAME');
-        if (defined('XOOPS_URL') && '' !== $target) {
-            $site = rtrim((string) XOOPS_URL, '/') . '/';
-            if (0 === strncasecmp($target, $site, strlen($site)) && 1 !== preg_match('/[\x00-\x1F\x7F]|\\\\/', $target)) {
-                return $target;
-            }
-        }
-
-        return Output::localPath($target, $fallback);
+        return Url::onSiteTarget($target, Request::getString('SCRIPT_NAME', '', 'SERVER'));
     }
 
     private function receiveUploads(\XoopsObject $object): void
