@@ -6,6 +6,12 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+### Changed
+- **Requires `xoops/helpers` ^1.2 and `xoops/xmf` ^1.4** (were ^1.1 and ^1.3.3), for the helpers and
+  XMF classes this release delegates to (`Xmf\Highlighter::applyPlainText()`,
+  `Xmf\Permissions\GroupPermissionSynchronizer` are new in XMF 1.4). `xoops/smartyextensions` is
+  suggested for its `render_pagination` template plugin.
+
 ## [1.7.4] — 2026-11-21
 
 ### Fixed
