@@ -327,6 +327,10 @@ match (\Xmf\Request::getCmd('op', '')) {
 };
 ```
 
+`loadData()` and `clearData()` refuse, changing nothing, when another table's foreign key would
+cascade on delete. Two cases are not checked: a cascade from a table in a database the site's
+database account cannot see, and triggers on the tables written (they run as usual).
+
 The admin buttons appear when the `displaySampleButton` preference (see `StandardConfig`) is on:
 
 ```php

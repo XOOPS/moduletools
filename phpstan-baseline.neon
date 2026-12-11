@@ -559,31 +559,7 @@ parameters:
 			path: src/Common/TestdataButtons.php
 
 		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:__construct\(\) has parameter \$modHelper with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:loadTableFromArrayWithReplace\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:loadTableFromArrayWithReplace\(\) has parameter \$replace with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Common/TestdataSample.php

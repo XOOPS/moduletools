@@ -107,11 +107,89 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `_CO_MTOOLS_*` text, else English. A module without its own constant stopped with a fatal error.
   The two permission-failure messages use the package text only.
   The icon `src` attributes are quoted and escaped.
+- **Sample data.** `Common\TestdataSample::loadData()` replaces the module's tables and, when the
+  module ships a `group_permission.yml` with valid grants of one module, its grants, with `DELETE`
+  and `INSERT`; it truncated the tables. When every table written is InnoDB this runs in one transaction: a failure after the
+  first write is rolled back, and the message says so (when the rollback cannot be confirmed, it
+  says to check the tables against the backup). When one is not (on a stock XOOPS site
+  `group_permission` is MyISAM), or its storage engine cannot be read, it runs without a
+  transaction and the message says that a failure could not have been rolled back; a failure after
+  the first write is reported as not rolled back, with the tables that may be partly replaced.
+  Before the first write it stops, changing nothing, when a module table's fixture is missing, is a
+  link that leads outside the sample folder, or is not a list of rows, a row of a module table names
+  a column the table does not have, a foreign key of another table that the account can see would
+  cascade or set NULL on delete, the module's grants name an item that was not locked when the
+  import began, or, in a transaction, a table's storage engine is no longer InnoDB (or can no
+  longer be read) when it is read again under the lock; the grants are held by a named lock per
+  item while they are replaced. A fixture's rows may be keyed by any integers (`1`, `3`, `7`): they
+  are taken in file order and the keys ignored; a fixture with other keys is refused. The keys of
+  the module's `tables` list are ignored too. A YAML `null` is written as SQL `NULL` and `true` /
+  `false` as `1` / `0`; 1.7.4 wrote `''` for `null` and `false`. The tables' AUTO_INCREMENT
+  counters keep their values; 1.7.4's `TRUNCATE` reset them.
+- Sample data needs no global privilege: the rights a site's own database account has on its
+  database are enough. The storage engine comes from `information_schema.TABLES`, else
+  `SHOW TABLE STATUS`; the foreign keys of an InnoDB table from the InnoDB catalog
+  (`INNODB_TABLES`/`INNODB_FOREIGN`, which need the PROCESS privilege and also show child tables in
+  schemas the account cannot see), else `information_schema.REFERENTIAL_CONSTRAINTS` (the child
+  tables the account can see). An engine or foreign keys that cannot be read (the query fails, or
+  its result row cannot be fetched) are reported in the message instead of refusing the import.
+  An unreadable engine means no transaction; foreign keys
+  that cannot be read leave the transaction in place, because an InnoDB cascade inside it is rolled
+  back with it. The engine check under the lock described above still refuses.
+  Known limits: without PROCESS, a cascade from a table in a database the account cannot see goes
+  unnoticed. Triggers are not checked: delete and insert triggers on the tables written run as
+  usual (and delete triggers now fire on module tables, which 1.7.4's `TRUNCATE` did not), and what
+  a trigger writes to a table that is not InnoDB is not rolled back. Without a transaction (a stock
+  `group_permission` is MyISAM), the check that the module's grants name only locked items runs
+  once, just before the module's grants are deleted: a grant that another writer adds in between,
+  for an item the import did not lock, is deleted with them.
+- `Common\TestdataSample::loadData()` without a `group_permission.yml` leaves the module's grants
+  as they are; it deleted them and inserted none. A permission row is skipped and counted, instead
+  of stopping the import or failing its insert, when it is not a map of column names to scalar
+  values, or has no name, a group id below 1, a negative item id, a module id that is not a
+  positive integer, a column `group_permission` does not have, or a value outside its column's
+  range (integer range, `VARCHAR` length, NULL in a `NOT NULL` column). The message gives their
+  number; `gperm_id` is dropped from every row first. A `group_permission.yml`
+  with no rows (also an empty file) or no valid grant is skipped: the module's tables are
+  imported, its grants left as they are, and the message says so, with the number of invalid
+  rows. One whose valid grants name more than one module id is skipped the same way, and its rows
+  are not counted; invalid rows do not count toward that. A grant without `gperm_modid` is valid:
+  the one-module check compares only the module ids the grants name, and every imported grant gets
+  the importing module's id, so a file whose grants all lack it is imported.
+- `Common\TestdataSample::clearData()` follows the same transaction rule and still leaves the
+  permissions alone. It deletes the rows instead of truncating the tables, so AUTO_INCREMENT
+  counters keep their values. `loadData()` and `clearData()` also require the user to be an
+  administrator of the module, besides the request token.
+- `Common\TestdataSample::loadData()` and `clearData()` stop with a message, changing nothing, when
+  the helper's module is not the installed module of that directory name, its id is not a positive
+  integer, or its `tables` list is not a list of table names: a name that is not one, a name listed
+  twice (in any letter case), and `group_permission`, which `group_permission.yml` covers, are
+  refused. `loadData()` also needs the core group permission handler, with or without a permission
+  file. Both show their result through the module helper's `redirect()` when it has one, else
+  through `redirect_header()`, which they called directly.
+- `Common\TestdataSample::saveData()` writes the export to a `.partial-…` folder and renames it to
+  `Exports-<date>` only when every table's save reports success; the written files are not read
+  back. When a save returns false, the message lists the files concerned instead of a success
+  message; an exception from a save is not caught. It no longer creates the `testdata/<language>`
+  folder, so without it the export fails; 1.7.4 created it, and each export folder, with an
+  `index.html`, and an export folder now holds only the YAML files. A second export in the same
+  second finds its `Exports-<date>` name taken: it fails, and its `.partial-…` folder stays. The
+  success message is the export's; it showed the import message.
+- The import, clear and export-success messages of `Common\TestdataSample` (and the notes added
+  to them) use the module's `_CO_<DIRNAME>_*` constant, else the package's `_CO_MTOOLS_*` text,
+  else English. A module without `_CO_<DIRNAME>_LOAD_SAMPLEDATA_SUCCESS` or `_CLEAR_SAMPLEDATA_OK`
+  stopped with a fatal error. The export-failure and `exportSchema()` messages use the package
+  text only, and a refusal or failure of the import or clear itself (a missing fixture, an unknown
+  column, a cascade, a failure after the first write) is shown in English. When folders could not
+  be copied after an import, the message lists the tables already replaced and the files written.
+- `Common\TestdataSample::exportSchema()` checks the request as the other actions do and redirects
+  with "Exporting the database schema is not available."; it showed an empty page.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
   through the XOOPS logger and stores the map as before, unchecked: `render()` ignores entries for
   fields it does not export and method names that are not strings.
+- `Common\TestdataSample::exportSchema()`, which was never implemented.
 
 ### Added
 - `Admin\Export::setOutputMethods()`, the correctly spelled `setOuptutMethods()`. It throws
