@@ -191,6 +191,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   classes `mtools-share mtools-share-<network>`. The share URLs come from helpers' `Url::share()`:
   a URL that is not `http(s)` gives empty share links and a copy link without `data-mtools-copy`,
   which copies nothing, and the WhatsApp text has no leading space when the title is empty.
+- `Common\UpdateChecker::checkVerModule()` returns null when the helper's module is not installed
+  and no repository is given. It guessed the repository from the library's own folder name and
+  compared against version 0.0.0.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
