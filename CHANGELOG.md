@@ -28,6 +28,13 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `<dirname>_letterschoice.tpl`, instead of failing. Without a `$url`, the constructor reads
   `SCRIPT_NAME` through `Xmf\Request` (filtered, and `''` with no warning when the server sets
   none).
+- `Common\Output::metaKeywords()` and `metaDescription()` without a theme object assign
+  `xoops_meta_keywords` and `xoops_meta_description`, the variables core and the themes read. They
+  assigned `xoops_metaKeywords` and `xoops_metaDescription`, which nothing reads.
+- `Common\Output::navigationTarget()` returns the fallback for an `http(s)` URL that is not valid
+  (helpers' `Str::isHttpUrl()`) or holds a backslash, a space or a control character. It returned
+  any string that began with `http://` or `https://`. `localPath()` keeps its rules; both now
+  delegate to helpers' `Service\Url`.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
