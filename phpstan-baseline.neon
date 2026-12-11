@@ -307,12 +307,6 @@ parameters:
 			path: src/Common/DirectoryChecker.php
 
 		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\DirectoryChecker\:\:normalizeMode\(\) has parameter \$mode with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/DirectoryChecker.php
-
-		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\DirectoryChecker\:\:setDirectoryPermissions\(\) has parameter \$target with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -344,12 +338,6 @@ parameters:
 
 		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\FileChecker\:\:fileExists\(\) has parameter \$file_path with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/FileChecker.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\FileChecker\:\:normalizeMode\(\) has parameter \$mode with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Common/FileChecker.php

@@ -19,6 +19,7 @@ namespace Xoops\ModuleTools\Common;
 use Xoops\Helpers\Utility\Filesystem;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\PackageLanguage;
+use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\Webmaster;
 
 /**
@@ -50,10 +51,10 @@ class DirectoryChecker
         if (empty($path)) {
             return false;
         }
-        // Normalise once: the comparison, the message and the button must all use the mode
-        // that createDirectory()/setDirectoryPermissions() will actually apply (0777 -> 0755),
-        // or the page keeps offering "Set the permission" after the admin has clicked it.
-        $mode         = self::normalizeMode($mode, 0755);
+        $mode = PathContainment::normalizeMode($mode);
+        if ($mode === null) {
+            return false;
+        }
         $displayPath  = self::escape((string)$path);
         $redirectFile = self::safeRedirect($redirectFile);
 
@@ -95,13 +96,23 @@ class DirectoryChecker
      */
     public static function handleRequest(?string $redirectFile = null, ?string $allowedBasePath = null): void
     {
+        // A field posted as an array (path[]=x) is not a request this form sends: refused before
+        // a cast turns it into "Array" with a warning.
+        foreach (['op', 'path', 'mode'] as $field) {
+            if (isset($_POST[$field]) && !\is_string($_POST[$field])) {
+                return;
+            }
+        }
         $op = (string)($_POST['op'] ?? '');
         if ('mtools_createdir' !== $op && 'mtools_setdirperm' !== $op) {
             return;
         }
 
+        $mode = PathContainment::normalizeMode($_POST['mode'] ?? '0755');
+        if ($mode === null) {
+            return;
+        }
         $path         = (string)($_POST['path'] ?? '');
-        $mode         = (int)\octdec((string)($_POST['mode'] ?? '0755'));
         $redirectFile = self::safeRedirect($redirectFile);
 
         // Only a webmaster may create directories or change modes on the server. A module admin is
@@ -139,7 +150,8 @@ class DirectoryChecker
      */
     public static function createDirectory($target, $mode = 0755, ?string $allowedBasePath = null): bool
     {
-        if (!self::isAllowedPath((string)$target, $allowedBasePath)) {
+        $mode = PathContainment::normalizeMode($mode);
+        if ($mode === null || !self::isAllowedPath((string)$target, $allowedBasePath)) {
             return false;
         }
 
@@ -156,7 +168,7 @@ class DirectoryChecker
         foreach (\array_reverse($missing) as $dir) {
             if (
                 !self::isAllowedPath($dir, $allowedBasePath)
-                || (!Filesystem::mkdir($dir, self::normalizeMode($mode, 0755), false) && !\is_dir($dir))
+                || (!Filesystem::mkdir($dir, $mode, false) && !\is_dir($dir))
             ) {
                 return false;
             }
@@ -171,11 +183,12 @@ class DirectoryChecker
      */
     public static function setDirectoryPermissions($target, $mode = 0755, ?string $allowedBasePath = null): bool
     {
-        if (!self::isAllowedPath((string)$target, $allowedBasePath) || !\is_dir((string)$target)) {
+        $mode = PathContainment::normalizeMode($mode);
+        if ($mode === null || !self::isAllowedPath((string)$target, $allowedBasePath) || !\is_dir((string)$target)) {
             return false;
         }
 
-        return @\chmod((string)$target, self::normalizeMode($mode, 0755));
+        return @\chmod((string)$target, $mode);
     }
 
     /**
@@ -186,7 +199,7 @@ class DirectoryChecker
         return \is_dir($dir_path);
     }
 
-    private static function actionForm(string $op, string $path, string $redirectFile, string $label, int|string $mode): string
+    private static function actionForm(string $op, string $path, string $redirectFile, string $label, int $mode): string
     {
         $security = self::runtimeGlobal('xoopsSecurity');
         $token    = (\is_object($security) && \method_exists($security, 'getTokenHTML')) ? $security->getTokenHTML() : '';
@@ -195,7 +208,7 @@ class DirectoryChecker
             . $token
             . "<input type='hidden' name='op' value='" . self::escape($op) . "'>"
             . "<input type='hidden' name='path' value='" . self::escape($path) . "'>"
-            . "<input type='hidden' name='mode' value='" . self::escape(\decoct(self::normalizeMode($mode, 0755))) . "'>"
+            . "<input type='hidden' name='mode' value='" . self::escape(\decoct($mode)) . "'>"
             . "<button type='submit' class='submit'>" . $label . '</button>'
             . '</form>';
     }
@@ -208,73 +221,7 @@ class DirectoryChecker
 
     private static function isAllowedPath(string $path, ?string $allowedBasePath): bool
     {
-        // A ".." segment is rejected before either containment check: resolveExistingPath()
-        // canonicalises only the nearest existing ancestor, so "<base>/new/../../x" would
-        // otherwise resolve inside the base while the operation targets a path outside it.
-        if ('' === $path || str_contains($path, "\0") || str_contains($path, '://') || str_contains($path, '..')) {
-            return false;
-        }
-
-        if (null === $allowedBasePath) {
-            return self::isUnderKnownBase($path);
-        }
-
-        $base = realpath($allowedBasePath);
-        $target = self::resolveExistingPath($path);
-
-        return false !== $base
-            && false !== $target
-            && self::isContainedPath($target, $base);
-    }
-
-    private static function isUnderKnownBase(string $path): bool
-    {
-        $target = self::resolveExistingPath($path);
-        if (false === $target) {
-            return false;
-        }
-
-        foreach (['XOOPS_ROOT_PATH', 'XOOPS_UPLOAD_PATH'] as $constant) {
-            if (!defined($constant)) {
-                continue;
-            }
-
-            $base = realpath((string)constant($constant));
-            if (false !== $base && self::isContainedPath($target, $base)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static function isContainedPath(string $target, string $base): bool
-    {
-        $base = rtrim($base, DIRECTORY_SEPARATOR);
-
-        return $target === $base || str_starts_with($target, $base . DIRECTORY_SEPARATOR);
-    }
-
-    private static function resolveExistingPath(string $path): string|false
-    {
-        $current = $path;
-        while ('' !== $current && $current !== \dirname($current)) {
-            $resolved = realpath($current);
-            if (false !== $resolved) {
-                return $resolved;
-            }
-            $current = \dirname($current);
-        }
-
-        return realpath($current);
-    }
-
-    private static function normalizeMode($mode, int $fallback): int
-    {
-        $mode = (int)$mode;
-        $allowedModes = [0644, 0664, 0755, 0775];
-
-        return in_array($mode, $allowedModes, true) ? $mode : $fallback;
+        return PathContainment::isAllowedPath($path, $allowedBasePath);
     }
 
     private static function message(string $suffix, string $fallback): string

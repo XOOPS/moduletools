@@ -51,6 +51,31 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Common\PaginationState` takes a limit of 0 or less as one item per page; it used 20. Its
   arithmetic is now helpers' `Utility\Pagination`, in integers, so very large item counts give the
   right number of pages; `limitClause()` stays here.
+- **Directory and file modes.** `Common\DirectoryChecker::getDirectoryStatus()`,
+  `createDirectory()`, `setDirectoryPermissions()` and `Common\FileChecker::setFilePermissions()`
+  take any mode from 0 to 0777, as an int or as an octal string of one to four digits (`'755'`,
+  `'0700'`), and `DirectoryChecker::handleRequest()` any such mode as the posted string; they
+  refuse any other value (false, or no action). They accepted only 0644, 0664, 0755 and 0775 and used 0755 (files: 0644) for anything
+  else. So 0777 and 0700 are now applied as given (by `createDirectory()` through `mkdir()`, which
+  the process umask still narrows), and a decimal int such as `755` is refused instead of becoming
+  0755.
+- `Common\DirectoryChecker::handleRequest()` ignores a request whose `op`, `path` or `mode` field is
+  not a string, instead of casting an array to `"Array"` with a warning. A form posts strings; a
+  mode that code puts into `$_POST` as an int is ignored too.
+- `Common\DirectoryChecker` and `Common\FileChecker` check that a path stays inside its allowed base
+  through helpers' `Filesystem::isWithin()`: the base must be an existing directory, and a path
+  through a dangling link is refused.
+- `Common\SysUtility::rcopy()` and `rmove()`, and the sample folders that
+  `Module\Installer::copyTestFolders()` and `TestdataSample::loadData()` copy, use helpers' strict
+  directory copy: the source tree is checked first, so a link or junction anywhere in it fails the
+  copy before any file is written. 1.7.4 stopped at the link, after copying the entries before it.
+- `Common\SysUtility::prepareFolder()` delegates to `createFolder()`, so a `Stringable` path is
+  accepted.
+- `Common\Cloner::clone()` and the recursive copies of `Common\FilesManagement` (`recurseCopy()`,
+  `xcopy()`, `rcopy()`, `rmove()`), which refuse a target inside the source or the reverse, read a
+  backslash as part of a name on Linux and macOS, where it is not a separator; only on Windows is it
+  taken as `/`. 1.7.4 took it as `/` everywhere, so on Linux it refused to copy or clone `mod` into
+  a sibling folder named `mod\x`.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
