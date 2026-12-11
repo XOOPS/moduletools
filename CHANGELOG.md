@@ -19,6 +19,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `requireModule()` drop a pre-release suffix (`-alpha`, `-beta`, `-rc`, with an optional number)
   only where it ends the version: `1.0-rc1-hotfix` is compared as it is, no longer as `1.0-hotfix`.
   Both classes now share one normalizer.
+- `Common\Breadcrumb::render()` uses the package's own
+  `resources/templates/moduletools_common_breadcrumb.tpl` when the module registers no template of
+  the name it was given (default `<dirname>_common_breadcrumb.tpl`), instead of failing with `Unable
+  to load 'db:…'`. A template object without `templateExists()` always gets the package template.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
