@@ -22,15 +22,30 @@ final class ItemPermissionTest extends TestCase
         self::assertSame([2, 4], $service->grantedGroups('item_view', 7));
         self::assertSame([7, 9], $service->grantedItems('item_view', [1, 2]));
         self::assertTrue($service->isGranted('item_view', 7, [2]));
+
+        // The item holds group 3: the missing grants come first, then the item is rewritten.
+        $gateway->groups = [3];
         self::assertTrue($service->replace('item_view', 7, [2, 4]));
         self::assertSame(
             [
+                ['add', 42, 'item_view', 7, 2],
+                ['add', 42, 'item_view', 7, 4],
                 ['delete', 42, 'item_view', 7],
                 ['add', 42, 'item_view', 7, 2],
                 ['add', 42, 'item_view', 7, 4],
             ],
             $gateway->writes,
         );
+    }
+
+    public function testReplaceWritesNothingWhenTheItemHasTheRequestedGroups(): void
+    {
+        $gateway = new RecordingPermissionGateway();
+        $gateway->groups = [2, 4];
+        $service = new ItemPermission(42, $gateway);
+
+        self::assertTrue($service->replace('item_view', 7, [4, 2]));
+        self::assertSame([], $gateway->writes);
     }
 
     public function testAnEmptyOrInvalidGroupListNeverReachesTheGatewayAndIsDenied(): void
@@ -69,9 +84,9 @@ final class ItemPermissionTest extends TestCase
         $gateway->failAddFor = 9;
         $service = new ItemPermission(12, $gateway);
 
+        // Group 8 is granted first; group 9 fails, so the item gets its groups 3 and 5 back.
         self::assertFalse($service->replace('item_view', 7, [8, 9]));
         self::assertSame([
-            ['delete', 12, 'item_view', 7],
             ['add', 12, 'item_view', 7, 8],
             ['delete', 12, 'item_view', 7],
             ['add', 12, 'item_view', 7, 3],

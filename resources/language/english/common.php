@@ -231,3 +231,8 @@ $define('_CO_MTOOLS_ERROR_FOLDER_RENAME_FAILED', 'Could not rename upload folder
 
 //TCPDF
 $define('_CO_MTOOLS_ERROR_NO_PDF', 'TCPDF for XOOPS is not installed in /class/libraries/vendor/tecnickcom/tcpdf/ <br> Please read the /docs/readme.txt or click on the Help tab to learn how to get it!');
+
+// 1.8.0
+$define('_CO_MTOOLS_PERMISSION_RESTORE_FAILED', 'The block permissions could not be saved, and the previous permissions could not be restored. Check the block permissions.');
+$define('_CO_MTOOLS_PERMISSION_SAVE_FAILED', 'The block permissions could not be saved; the previous permissions were kept.');
+$define('_CO_MTOOLS_PERMISSION_SAVE_PARTIAL', 'Some block permissions were saved and others could not be; those blocks kept their previous permissions. Check the block permissions.');

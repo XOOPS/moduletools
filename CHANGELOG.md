@@ -85,6 +85,28 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   else English; they loaded the package's English catalog.
 - `Admin\ObjectController`, `Admin\ObjectTable`, `Admin\SingleView` and `Form\ObjectFormBuilder` no
   longer fall back to `$_ENV['SCRIPT_NAME']` when the server sets none (`xoops_getenv()` did).
+- `Permission\ItemPermission::replace()` goes through XMF's `GroupPermissionSynchronizer`. It writes
+  nothing when the item already has exactly the requested groups. Otherwise it grants the missing
+  groups first, then rewrites the item, in ascending group id order. When a write fails it tries to
+  put the previous grants back and returns false, whether or not that worked
+  (`replaceWithOutcome()` tells the two apart); a gateway call that throws counts as a failed call.
+  With `XoopsPermissionGateway` the item holds a named lock on the handler's connection while it is
+  rewritten, which keeps out other writers that take the same lock, and nothing is written (false)
+  when the current grants cannot be read or the lock is not acquired.
+- `Common\Blocksadmin` saves block read permissions through `ItemPermission` (system module). A
+  failed save stops with an error, once the whole request has been processed, instead of reporting
+  success: "the previous permissions were kept" when the failing blocks' grants were put back and no
+  other block got new grants; "Some block permissions were saved and others could not be" when
+  `orderBlock()` saved new grants for other blocks of the list; "Check the block permissions" when a
+  block's previous grants could not be put back. What was saved stays saved: the block's settings
+  and module links, and in `orderBlock()` the other blocks of the list, before and after the
+  failing one. It ran `DELETE` and `INSERT` statements without checking them.
+- `Common\Blocksadmin::deleteBlock()` removes the block's read grants through the core permission
+  handler instead of a `DELETE` on the database connection given to `Blocksadmin`.
+- `Common\Blocksadmin` labels use the module's `_CO_<DIRNAME>_*` constant, else the package's
+  `_CO_MTOOLS_*` text, else English. A module without its own constant stopped with a fatal error.
+  The two permission-failure messages use the package text only.
+  The icon `src` attributes are quoted and escaped.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
@@ -98,6 +120,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   that list, and for a method name that is not a string. A field hidden with
   `setNotDisplayFields()` is accepted, and whether the object has the method is not checked
   (`render()` prints the stored value when it has not).
+- `Permission\ItemPermission::replaceWithOutcome()`: `replace()` that returns one of the outcome
+  constants of XMF's `GroupPermissionSynchronizer` (`UNCHANGED`, `REPLACED`, `NOT_REMOVED`,
+  `RESTORED`, `RESTORE_FAILED`, `READ_FAILED`, `LOCK_TIMEOUT`).
 
 ## [1.7.4] — 2026-11-21
 

@@ -87,6 +87,7 @@
         "symbols/Xoops\\ModuleTools\\Common\\DbInterface/methods/cloneRecord/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\DbInterface/methods/enumerate/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\SysUtility/methods/cloneRecord/throws/0:added",
-        "symbols/Xoops\\ModuleTools\\Common\\SysUtility/methods/enumerate/throws/0:added"
+        "symbols/Xoops\\ModuleTools\\Common\\SysUtility/methods/enumerate/throws/0:added",
+        "symbols/Xoops\\ModuleTools\\Permission\\ItemPermission/methods/replaceWithOutcome:added"
     ]
 }
