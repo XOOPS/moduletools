@@ -289,7 +289,10 @@ $excerpt = Text::truncateHtml($body, 300);
 
 Pagination: use the `render_pagination` Smarty plugin from `xoops/smartyextensions` for new
 templates. `PaginationState` (`offset()`, `limitClause()`, `pages()`, `hasNext()` …) is the
-PHP-side value object when you need the numbers; `Paginator` is the legacy HTML bar.
+PHP-side value object when you need the numbers (since 1.8.0 it forwards to xoops/helpers
+`Utility\Pagination`); `Paginator` is the legacy HTML bar. Before smartyextensions 2.1.0 the
+plugin has no translated labels, no first/last links and does not keep the page's other query
+parameters: keep `Paginator` on pages that need those until then.
 
 ## Permissions
 

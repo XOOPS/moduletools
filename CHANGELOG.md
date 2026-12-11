@@ -48,6 +48,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   not valid UTF-8 is highlighted too (it was returned escaped, without marks), and the terms are
   deduplicated case-insensitively and at most 32 of them used, the longest first (length in bytes,
   which for text outside ASCII is not the number of characters).
+- `Common\PaginationState` takes a limit of 0 or less as one item per page; it used 20. Its
+  arithmetic is now helpers' `Utility\Pagination`, in integers, so very large item counts give the
+  right number of pages; `limitClause()` stays here.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
