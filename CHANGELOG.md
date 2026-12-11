@@ -184,6 +184,13 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   be copied after an import, the message lists the tables already replaced and the files written.
 - `Common\TestdataSample::exportSchema()` checks the request as the other actions do and redirects
   with "Exporting the database schema is not available."; it showed an empty page.
+- `Common\SocialBookmarks::render()` puts no `style` or event handler attributes on the links except
+  each network's color. Every bar carries one `<style>` block and one `<script>` that adds a single
+  click listener per page, so each bar works whichever bars of the request are shown. The copy link
+  carries `data-mtools-copy` (was `data-url` with an `onclick` attribute), and every link the
+  classes `mtools-share mtools-share-<network>`. The share URLs come from helpers' `Url::share()`:
+  a URL that is not `http(s)` gives empty share links and a copy link without `data-mtools-copy`,
+  which copies nothing, and the WhatsApp text has no leading space when the title is empty.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
