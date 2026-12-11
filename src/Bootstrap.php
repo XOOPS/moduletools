@@ -93,14 +93,6 @@ final class Bootstrap
 
     private static function normalizeVersion(string $version): string
     {
-        $version = trim($version);
-        if ('' === $version) {
-            return '0.0.0';
-        }
-        if (1 === preg_match('/^\d+$/', $version) && (int) $version >= 100) {
-            return number_format(((int) $version) / 100, 2, '.', '');
-        }
-
-        return preg_replace('/-(alpha|beta|rc)\d*/i', '', $version) ?? $version;
+        return Internal\VersionString::normalize($version);
     }
 }

@@ -15,6 +15,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   constructor, a field listed twice once, and skips names the object does not have. It followed the
   object's field order. The names in `$fields` are compared with the field names as strings; 1.7.4
   compared them strictly, type included.
+- `Bootstrap::checkRuntime()` / `assertRuntime()` and `Module\Dependency::checkModule()` /
+  `requireModule()` drop a pre-release suffix (`-alpha`, `-beta`, `-rc`, with an optional number)
+  only where it ends the version: `1.0-rc1-hotfix` is compared as it is, no longer as `1.0-hotfix`.
+  Both classes now share one normalizer.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
