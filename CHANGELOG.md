@@ -11,6 +11,13 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   XMF classes this release delegates to (`Xmf\Highlighter::applyPlainText()`,
   `Xmf\Permissions\GroupPermissionSynchronizer` are new in XMF 1.4). `xoops/smartyextensions` is
   suggested for its `render_pagination` template plugin.
+- `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
+  through the module helper's `redirect()`, so a helper that overrides it is used. The button
+  labels fall back to English when the package catalog is not loaded; they stopped with a fatal
+  error.
+- `Common\ModuleFeedback::getFormFeedback()` and `Common\SysUtility::getServerStats()` take a label
+  the module does not define from the package catalog of the site language, loaded when needed,
+  else English; they loaded the package's English catalog.
 
 ## [1.7.4] — 2026-11-21
 
