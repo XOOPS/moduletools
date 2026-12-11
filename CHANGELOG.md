@@ -23,6 +23,11 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `resources/templates/moduletools_common_breadcrumb.tpl` when the module registers no template of
   the name it was given (default `<dirname>_common_breadcrumb.tpl`), instead of failing with `Unable
   to load 'db:…'`. A template object without `templateExists()` always gets the package template.
+- `Common\LetterChoice::render()` uses the package's
+  `resources/templates/moduletools_letterschoice.tpl` when the module registers no
+  `<dirname>_letterschoice.tpl`, instead of failing. Without a `$url`, the constructor reads
+  `SCRIPT_NAME` through `Xmf\Request` (filtered, and `''` with no warning when the server sets
+  none).
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
