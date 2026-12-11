@@ -194,6 +194,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Common\UpdateChecker::checkVerModule()` returns null when the helper's module is not installed
   and no repository is given. It guessed the repository from the library's own folder name and
   compared against version 0.0.0.
+- `ConsumerBridgeGenerator` creates the module's bridge directories with mode 0755; it used 0777.
 
 ### Deprecated
 - `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
