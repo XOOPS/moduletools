@@ -11,6 +11,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   XMF classes this release delegates to (`Xmf\Highlighter::applyPlainText()`,
   `Xmf\Permissions\GroupPermissionSynchronizer` are new in XMF 1.4). `xoops/smartyextensions` is
   suggested for its `render_pagination` template plugin.
+- `Admin\Export::render()` writes the columns in the order of the `$fields` list given to the
+  constructor, a field listed twice once, and skips names the object does not have. It followed the
+  object's field order. The names in `$fields` are compared with the field names as strings; 1.7.4
+  compared them strictly, type included.
 - `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
   through the module helper's `redirect()`, so a helper that overrides it is used. The button
   labels fall back to English when the package catalog is not loaded; they stopped with a fatal
@@ -18,6 +22,19 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Common\ModuleFeedback::getFormFeedback()` and `Common\SysUtility::getServerStats()` take a label
   the module does not define from the package catalog of the site language, loaded when needed,
   else English; they loaded the package's English catalog.
+
+### Deprecated
+- `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
+  through the XOOPS logger and stores the map as before, unchecked: `render()` ignores entries for
+  fields it does not export and method names that are not strings.
+
+### Added
+- `Admin\Export::setOutputMethods()`, the correctly spelled `setOuptutMethods()`. It throws
+  `\InvalidArgumentException`, keeping the previous map, for a key that is not a field of the
+  handler's object (`create(false)`), or, when the constructor was given a `$fields` list, is not in
+  that list, and for a method name that is not a string. A field hidden with
+  `setNotDisplayFields()` is accepted, and whether the object has the method is not checked
+  (`render()` prints the stored value when it has not).
 
 ## [1.7.4] — 2026-11-21
 

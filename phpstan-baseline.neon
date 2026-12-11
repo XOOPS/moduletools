@@ -13,12 +13,6 @@ parameters:
 			path: src/Admin/Export.php
 
 		-
-			message: '#^Method Xoops\\ModuleTools\\Admin\\Export\:\:setOuptutMethods\(\) has parameter \$methods with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Admin/Export.php
-
-		-
 			message: '#^Property Xoops\\ModuleTools\\Admin\\Export\:\:\$excluded type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

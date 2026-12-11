@@ -113,6 +113,25 @@
                     "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
+                },
+                "setOutputMethods": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "methods",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [
+                        "\\InvalidArgumentException"
+                    ],
+                    "documented_false_or_null": false
                 }
             }
         },
