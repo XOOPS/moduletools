@@ -326,7 +326,7 @@ final class PermissionImportTest extends TestCase
             (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
             self::fail('A failed insert must be reported.');
         } catch (\RuntimeException $e) {
-            self::assertSame('Sample replacement failed and was rolled back; no table was changed. Cause: Unable to insert into group_permission.', $e->getMessage());
+            self::assertSame('Sample replacement failed and its transaction was rolled back. Cause: Unable to insert into group_permission.', $e->getMessage());
         }
         self::assertSame('rollback', $db->events[array_key_last($db->events) - 2]);
     }
@@ -441,6 +441,125 @@ final class PermissionImportTest extends TestCase
         self::assertSame(['start', 'fk:items', 'delete:items', 'commit'], $db->events);
     }
 
+    public function testARollbackThatThrowsIsReportedAsUnconfirmed(): void
+    {
+        $db = new ImportDatabase();
+        $db->failInsertInto = 'items';
+        $db->rollbackThrows = true;
+        $this->fixture('items', [['id' => 1, 'title' => 'One']]);
+        try {
+            (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
+            self::fail('A failed insert must be reported.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Unable to confirm rollback. Verify the tables against the backup: items', $e->getMessage());
+            self::assertSame('Unable to insert into items.', $e->getPrevious()?->getMessage());
+        }
+    }
+
+    public function testNullInARequiredColumnIsRefusedBeforeTheFirstWrite(): void
+    {
+        $db = new ImportDatabase();
+        $db->engines = ['test_items' => 'MyISAM'];
+        // MySQL fills in an AUTO_INCREMENT column written as NULL; title allows NULL.
+        $this->fixture('items', [['id' => null, 'title' => null, 'body' => 'x']]);
+        $store = new SampleDataStore($db, 2, ['items']);
+        $store->load($this->directory, new ImportPermissionHandler($db));
+        self::assertSame(['delete:items', 'insert:items'], $db->events);
+
+        // A NOT NULL TIMESTAMP (explicit_defaults_for_timestamp) refuses NULL too.
+        foreach (['body', 'created'] as $column) {
+            $db->events = [];
+            $this->fixture('items', [['id' => 1, 'title' => 'One', 'body' => 'x'], ['id' => 2, 'body' => 'y', $column => null]]);
+            try {
+                $store->load($this->directory, new ImportPermissionHandler($db));
+                self::fail("NULL in the NOT NULL column $column must be refused.");
+            } catch (\RuntimeException $e) {
+                self::assertSame("NULL in the required column $column of items. No sample rows were modified.", $e->getMessage());
+            }
+            self::assertSame([], $db->events);
+        }
+    }
+
+    public function testAGeneratedColumnIsRefusedBeforeTheFirstWrite(): void
+    {
+        $db = new ImportDatabase();
+        $db->engines = ['test_items' => 'MyISAM'];
+        // MySQL refuses any value written to a generated column; on MyISAM the DELETE would stay.
+        foreach (['one', null] as $value) {
+            $this->fixture('items', [['id' => 1, 'title' => 'One', 'body' => 'x', 'slug' => $value]]);
+            try {
+                (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
+                self::fail('A generated column must be refused.');
+            } catch (\RuntimeException $e) {
+                self::assertSame('The generated column slug of items cannot be written. No sample rows were modified.', $e->getMessage());
+            }
+            self::assertSame([], $db->events);
+        }
+    }
+
+    public function testColumnsThatCannotBeReadCompletelyStopTheImport(): void
+    {
+        $db = new ImportDatabase();
+        $db->failColumnsFetch = true;
+        $this->fixture('items', [['id' => 1, 'title' => 'One']]);
+        try {
+            (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
+            self::fail('A failed column read must stop the import.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Failed while reading columns for items.', $e->getMessage());
+        }
+        self::assertNotContains('delete:items', $db->events);
+    }
+
+    /** A name PHP turns into an integer array key would reach storageEngine() as an int. */
+    public function testATableNameThatBecomesAnIntegerKeyIsRefused(): void
+    {
+        try {
+            new SampleDataStore(new ImportDatabase(), 2, ['42']);
+            self::fail('A table name such as 42 must be refused.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('The module sample-data manifest contains an invalid table.', $e->getMessage());
+        }
+        // Not a canonical integer, so it stays a string key.
+        self::assertSame(self::outcome(), (new SampleDataStore(new ImportDatabase(), 2, ['042']))->clear());
+    }
+
+    public function testAnExportIsPublishedWholeOrLeavesNothing(): void
+    {
+        $db = new ImportDatabase();
+        $store = new SampleDataStore($db, 2, ['items']);
+        $published = $store->export($this->directory);
+        try {
+            self::assertStringStartsWith($this->directory . '/Exports-', $published);
+            self::assertFileExists($published . '/items.yml');
+            self::assertFileExists($published . '/group_permission.yml');
+            self::assertSame([], glob($this->directory . '/.partial-*'));
+            self::assertSame(['start', 'read:items', 'read:group_permission', 'rollback'], $db->events, 'read in one snapshot');
+            // An import cannot write a generated column or gperm_id, so neither is exported.
+            self::assertSame([['id' => '1', 'title' => 'One']], Yaml::read($published . '/items.yml'));
+            self::assertSame(
+                [['gperm_groupid' => '1', 'gperm_itemid' => '3', 'gperm_modid' => '2', 'gperm_name' => 'view']],
+                Yaml::read($published . '/group_permission.yml'),
+            );
+
+            // The permission read fails after items.yml was written: the staging folder goes.
+            $db->denied = ['FROM `test_group_permission` WHERE'];
+            try {
+                $store->export($this->directory);
+                self::fail('A failed read must fail the export.');
+            } catch (\RuntimeException $e) {
+                self::assertSame('Unable to export group_permission.', $e->getMessage());
+            }
+            self::assertSame([], glob($this->directory . '/.partial-*', GLOB_ONLYDIR) ?: [], 'staging removed');
+            self::assertCount(1, glob($this->directory . '/Exports-*', GLOB_ONLYDIR) ?: [], 'earlier export kept');
+        } finally {
+            $folders = [...(glob($this->directory . '/Exports-*') ?: []), ...(glob($this->directory . '/.partial-*') ?: [])];
+            foreach ($folders as $folder) {
+                \Xoops\Helpers\Utility\Filesystem::deleteDirectory($folder);
+            }
+        }
+    }
+
     public function testCoreAdapterUsesTheInjectedHandlersConnection(): void
     {
         $db = new ImportDatabase();
@@ -478,8 +597,14 @@ final class ImportDatabase
     public array $cascades = [];
     /** the referential-constraints query succeeds, but fetching its row fails */
     public bool $failFetch = false;
+    /** SHOW COLUMNS returns its first column, then its fetch fails */
+    public bool $failColumnsFetch = false;
+    /** ROLLBACK throws, as a connection that reports errors as exceptions does */
+    public bool $rollbackThrows = false;
+    private int $errorNumber = 0;
 
     public function prefix(string $name): string { return 'test_' . $name; }
+    public function errno(): int { return $this->errorNumber; }
     public function quote(string $value): string { return "'" . $value . "'"; }
     public function getServerVersion(): string { return '10.11-MariaDB'; }
     public function freeRecordSet(object $result): void {}
@@ -493,6 +618,9 @@ final class ImportDatabase
             $this->events[] = 'start';
         } elseif (in_array($verb, ['commit', 'rollback'], true)) {
             $this->events[] = $verb;
+            if ($verb === 'rollback' && $this->rollbackThrows) {
+                throw new \RuntimeException('Lost connection to the server during ROLLBACK.');
+            }
         } elseif (in_array($verb, ['delete', 'insert'], true)) {
             $this->events[] = "$verb:$table";
             if ($verb === 'insert') {
@@ -530,6 +658,13 @@ final class ImportDatabase
         } elseif (str_starts_with($sql, 'SHOW TABLE STATUS')) {
             $table = preg_match("/Name = '(\\w+)'/", $sql, $m) ? $m[1] : '';
             $rows[] = ['Name' => $table, 'Engine' => $this->engines[$table] ?? 'InnoDB'];
+        } elseif (str_starts_with($sql, 'SELECT * FROM') && !str_contains($sql, 'LIMIT 0')) {
+            // An export read; items has a generated column (slug), the grants their gperm_id.
+            $table = preg_match('/FROM `test_(\w+)`/', $sql, $m) ? $m[1] : '';
+            $this->events[] = "read:$table";
+            $rows[] = $table === 'items'
+                ? ['id' => '1', 'title' => 'One', 'slug' => 'one']
+                : ['gperm_id' => '5', 'gperm_groupid' => '1', 'gperm_itemid' => '3', 'gperm_modid' => '2', 'gperm_name' => 'view'];
         } elseif (str_contains($sql, 'parent_name')) {
             $table = preg_match("/'(test_\\w+)'/", $sql, $m) ? $m[1] : '';
             $this->events[] = 'fk:' . substr($table, 5);
@@ -547,9 +682,15 @@ final class ImportDatabase
                 'gperm_id' => 'int(10) unsigned', 'gperm_groupid' => 'smallint(5) unsigned',
                 'gperm_itemid' => 'mediumint unsigned', 'gperm_modid' => 'mediumint(5) unsigned',
                 'gperm_name' => 'varchar(50)', 'id' => 'int unsigned', 'title' => 'varchar(255)',
+                'body' => 'text', 'created' => 'timestamp', 'slug' => 'varchar(64)',
             ];
+            $extra = ['id' => 'auto_increment', 'slug' => 'STORED GENERATED'];
             foreach ($columns as $column => $type) {
-                $rows[] = ['Field' => $column, 'Type' => $type, 'Null' => $column === 'title' ? 'YES' : 'NO'];
+                $rows[] = ['Field' => $column, 'Type' => $type, 'Null' => $column === 'title' ? 'YES' : 'NO', 'Extra' => $extra[$column] ?? ''];
+            }
+            if ($this->failColumnsFetch) {
+                $rows = array_slice($rows, 0, 1);
+                $this->errorNumber = 2013;
             }
         }
         return (object) ['rows' => $rows];

@@ -23,11 +23,12 @@ use Xoops\Helpers\Utility\Str;
  *   echo SocialBookmarks::render($absoluteUrl, $pageTitle);
  *   echo SocialBookmarks::render($url, $title, ['x', 'facebook', 'email', 'copy']);
  *
- * Since 1.8.0 the markup has no inline event handler (a Content-Security-Policy without
- * 'unsafe-inline' for scripts keeps working for the links): hover is CSS, and the copy
- * button carries a data-mtools-copy attribute served by one delegated listener. Every bar
- * carries the style rules and the listener's script, which registers the listener only once
- * per page, so a bar works whichever bars of the request are shown. The share links come from
+ * Since 1.8.0 the markup has no inline event handler: hover is CSS, and the copy button
+ * carries a data-mtools-copy attribute served by one delegated listener. Every bar carries the
+ * style rules and the listener's script, which registers the listener only once per page, so a
+ * bar works whichever bars of the request are shown. Under a Content-Security-Policy that
+ * blocks inline scripts (and styles), the share links still work, but the copy button copies
+ * nothing unless the policy allows that inline script. The share links come from
  * xoops/helpers `Url::share()`; a URL that is not http(s) gives empty share links and a copy
  * link with nothing to copy.
  *

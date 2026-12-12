@@ -18,6 +18,7 @@ namespace Xoops\ModuleTools\Internal;
 
 use Xmf\Yaml;
 use Xmf\Permissions\CoreGroupPermissionGateway;
+use Xoops\Helpers\Utility\Filesystem;
 
 /** @internal Sample-data import/export for one installed module. */
 final readonly class SampleDataStore
@@ -33,7 +34,7 @@ final readonly class SampleDataStore
         }
         $names = [];
         foreach ($tables as $table) {
-            if (!is_string($table) || !self::identifier($table) || strtolower($table) === 'group_permission') {
+            if (!self::moduleTable($table)) {
                 throw new \RuntimeException('The module sample-data manifest contains an invalid table.');
             }
             $names[] = $table;
@@ -143,7 +144,7 @@ final readonly class SampleDataStore
      * every value within its column's range (integer range, character length, NULL only where
      * allowed). gperm_id is dropped before.
      *
-     * @param array<string, array{type: string, nullable: bool}> $columns
+     * @param array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool}> $columns
      */
     private static function validGrant(mixed $row, array $columns): bool
     {
@@ -169,7 +170,7 @@ final readonly class SampleDataStore
      * integer columns by their range, CHAR/VARCHAR by length, NULL only in a nullable column.
      * Other types are not checked.
      *
-     * @param array{type: string, nullable: bool} $column
+     * @param array{type: string, nullable: bool, autoIncrement: bool, generated: bool} $column
      */
     private static function fits(array $column, mixed $value): bool
     {
@@ -191,8 +192,10 @@ final readonly class SampleDataStore
 
     /**
      * The table's columns, as SHOW COLUMNS gives them; a column without a type is not range-checked.
+     * autoIncrement: MySQL fills in a NULL written to it. generated: a VIRTUAL or STORED generated
+     * column, which refuses any written value (not DEFAULT_GENERATED, an expression default).
      *
-     * @return array<string, array{type: string, nullable: bool}>
+     * @return array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool}>
      */
     private function columns(string $table): array
     {
@@ -200,10 +203,17 @@ final readonly class SampleDataStore
         $columns = [];
         try {
             while (is_array($field = $this->db->fetchArray($result))) {
+                $extra = strtolower((string) ($field['Extra'] ?? ''));
                 $columns[(string) $field['Field']] = [
                     'type' => strtolower((string) ($field['Type'] ?? '')),
                     'nullable' => ($field['Null'] ?? 'YES') !== 'NO',
+                    'autoIncrement' => str_contains($extra, 'auto_increment'),
+                    'generated' => preg_match('/\b(virtual|stored|persistent) generated\b/', $extra) === 1,
                 ];
+            }
+            // A fetch that fails part way would leave columns out of the list.
+            if (method_exists($this->db, 'errno') && $this->db->errno()) {
+                throw new \RuntimeException("Failed while reading columns for $table.");
             }
         } finally {
             $this->db->freeRecordSet($result);
@@ -297,8 +307,10 @@ final readonly class SampleDataStore
      * without one, after the same checks, and a failure after the first write is reported as not
      * rolled back. Needs no global privilege: an engine or foreign keys the account cannot read
      * are reported, not refused. It refuses, before the first write, a cascading foreign key it
-     * can see, an unknown column, a grant item that was not locked, and, in a transaction, a table
-     * whose engine is no longer InnoDB (or can no longer be read) under the lock.
+     * can see, an unknown column, NULL in a column that requires a value, a grant item that was not
+     * locked, and, in a transaction, a table whose engine is no longer InnoDB (or can no longer be
+     * read) under the lock. Without a transaction nothing serializes two replacements of the same
+     * module: run one import or clear at a time.
      *
      * @param array<string, list<array<string, mixed>>> $fixtures
      * @param array<int, true> $lockedItems
@@ -344,6 +356,15 @@ final readonly class SampleDataStore
                     if (array_diff_key($row, $fields)) {
                         throw new \RuntimeException("Unknown column in $table.");
                     }
+                    // Refused before the first write: without a transaction the DELETE would stay.
+                    foreach ($row as $column => $value) {
+                        if ($fields[$column]['generated']) {
+                            throw new \RuntimeException("The generated column $column of $table cannot be written. No sample rows were modified.");
+                        }
+                        if ($value === null && !$fields[$column]['nullable'] && !$fields[$column]['autoIncrement']) {
+                            throw new \RuntimeException("NULL in the required column $column of $table. No sample rows were modified.");
+                        }
+                    }
                 }
             }
             // In a transaction this locking read covers module rows and gaps until commit; without
@@ -377,13 +398,19 @@ final readonly class SampleDataStore
                     $failure->getMessage(),
                 ), 0, $failure);
             }
-            if (!$db->exec('ROLLBACK')) {
+            try {
+                $rolledBack = (bool) $db->exec('ROLLBACK');
+            } catch (\Throwable) {
+                $rolledBack = false;
+            }
+            if (!$rolledBack) {
                 throw new \RuntimeException('Unable to confirm rollback. Verify the tables against the backup: ' . implode(', ', array_keys($fixtures)), 0, $failure);
             }
             if ($touched === []) {
                 throw $failure;
             }
-            throw new \RuntimeException('Sample replacement failed and was rolled back; no table was changed. Cause: ' . $failure->getMessage(), 0, $failure);
+            // Writes of triggers into non-transactional tables are not rolled back, so no more is claimed.
+            throw new \RuntimeException('Sample replacement failed and its transaction was rolled back. Cause: ' . $failure->getMessage(), 0, $failure);
         }
         return ['untransacted' => $untransacted, 'unverifiedForeignKeys' => $unverified];
     }
@@ -403,14 +430,40 @@ final readonly class SampleDataStore
         ));
     }
 
+    /**
+     * Exports the module's tables and grants, read from one snapshot (or, with a table that is not
+     * InnoDB, under read locks on all of them), into a new Exports-<date>-<random> folder of
+     * $directory. The files are written to a .partial- folder first, which is removed when the
+     * export fails, and renamed only when every file is complete.
+     *
+     * @return string the published folder
+     */
     public function export(string $directory): string
     {
         $suffix = date('Y-m-d-H-i-s') . '-' . bin2hex(random_bytes(4));
         $staging = $directory . '/.partial-' . $suffix;
         $published = $directory . '/Exports-' . $suffix;
-        if (!mkdir($staging, 0755)) {
+        if (!@mkdir($staging, 0755)) {
             throw new \RuntimeException('Unable to create a sample export directory.');
         }
+        try {
+            $this->exportInto($staging);
+            if (!rename($staging, $published)) {
+                throw new \RuntimeException('Unable to publish the sample export.');
+            }
+        } catch (\Throwable $failure) {
+            // Only this call's staging folder; a published folder no longer has that name.
+            if (!Filesystem::deleteDirectory($staging) && is_dir($staging)) {
+                throw new \RuntimeException($failure->getMessage() . ' The unfinished export folder '
+                    . basename($staging) . ' could not be removed from the sample-data folder. Delete it.', 0, $failure);
+            }
+            throw $failure;
+        }
+        return $published;
+    }
+
+    private function exportInto(string $staging): void
+    {
         $tables = [...$this->tables, 'group_permission'];
         $this->startExportSnapshot();
         $transactional = true;
@@ -437,10 +490,6 @@ final readonly class SampleDataStore
                 $this->execute('UNLOCK TABLES', 'unlock legacy sample tables');
             }
         }
-        if (!rename($staging, $published)) {
-            throw new \RuntimeException('Unable to publish the sample export.');
-        }
-        return $published;
     }
 
     private function startExportSnapshot(): void
@@ -455,14 +504,18 @@ final readonly class SampleDataStore
     {
         foreach ($tables as $table) {
             $name = $this->quotedTable($table);
+            // Left out: gperm_id, and generated columns, which an import cannot write.
+            $omitted = $table === 'group_permission' ? ['gperm_id' => true] : [];
+            foreach ($this->columns($table) as $column => $field) {
+                if ($field['generated']) {
+                    $omitted[$column] = true;
+                }
+            }
             $result = $this->query("SELECT * FROM $name" . $this->scope($table), "export $table");
             $rows = [];
             try {
                 while ($row = $this->db->fetchArray($result)) {
-                    if ($table === 'group_permission') {
-                        unset($row['gperm_id']);
-                    }
-                    $rows[] = $row;
+                    $rows[] = array_diff_key($row, $omitted);
                 }
                 if (method_exists($this->db, 'errno') && $this->db->errno()) {
                     throw new \RuntimeException("Failed while reading sample data for $table.");
@@ -472,7 +525,7 @@ final readonly class SampleDataStore
             }
             $yaml = Yaml::dump($rows);
             if (!is_string($yaml) || strlen($yaml) > 2097152 || file_put_contents("$staging/$table.yml", $yaml) !== strlen($yaml)) {
-                throw new \RuntimeException("Unable to write an importable fixture for $table. The partial export is unusable.");
+                throw new \RuntimeException("Unable to write an importable fixture for $table. Nothing was exported.");
             }
         }
     }
@@ -511,7 +564,9 @@ final readonly class SampleDataStore
      * Refuses when deleting from the table can cascade into another table (ON DELETE CASCADE,
      * SET NULL or SET DEFAULT). Reads the InnoDB catalog, which also shows child tables in
      * schemas the account cannot see but needs the global PROCESS privilege; without it, the
-     * referential constraints the account can see.
+     * referential constraints the account can see. MySQL leaves out of those the child tables the
+     * account has no privilege on, so without PROCESS a cascade from such a table, for instance in
+     * another schema, is not detected.
      *
      * @return bool false when neither source could be read: the incoming foreign keys are unknown
      */
@@ -588,6 +643,18 @@ final readonly class SampleDataStore
     private function scope(string $table): string
     {
         return $table === 'group_permission' ? ' WHERE gperm_modid = ' . $this->moduleId : '';
+    }
+
+    /**
+     * A table name a manifest may list: an identifier other than group_permission, and not one such
+     * as '42', which would become an integer key of the replacement plan.
+     *
+     * @phpstan-assert-if-true string $table
+     */
+    private static function moduleTable(mixed $table): bool
+    {
+        return is_string($table) && self::identifier($table) && is_string(array_key_first([$table => true]))
+            && strtolower($table) !== 'group_permission';
     }
 
     private static function identifier(string $name): bool

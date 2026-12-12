@@ -233,7 +233,7 @@ $define('_CO_MTOOLS_ERROR_FOLDER_RENAME_FAILED', 'Could not rename upload folder
 $define('_CO_MTOOLS_ERROR_NO_PDF', 'TCPDF for XOOPS is not installed in /class/libraries/vendor/tecnickcom/tcpdf/ <br> Please read the /docs/readme.txt or click on the Help tab to learn how to get it!');
 
 // 1.8.0
-$define('_CO_MTOOLS_SAVE_SAMPLEDATA_FAILURE', 'Export incomplete, do not use it: these files could not be written: %s');
+$define('_CO_MTOOLS_SAVE_SAMPLEDATA_FAILURE', 'The export failed, and nothing was exported: %s');
 $define('_CO_MTOOLS_EXPORT_SCHEMA_UNAVAILABLE', 'Exporting the database schema is not available.');
 $define('_CO_MTOOLS_PERMISSION_RESTORE_FAILED', 'The block permissions could not be saved, and the previous permissions could not be restored. Check the block permissions.');
 $define('_CO_MTOOLS_PERMISSION_SAVE_FAILED', 'The block permissions could not be saved; the previous permissions were kept.');
@@ -245,3 +245,4 @@ $define('_CO_MTOOLS_LOAD_SAMPLEDATA_MIXED_PERMISSIONS', 'The permission sample f
 $define('_CO_MTOOLS_SAMPLEDATA_FOREIGN_KEYS_UNVERIFIED', 'The foreign keys referencing %s could not be read, so it was not checked whether deleting their rows changed rows in other tables.');
 $define('_CO_MTOOLS_LOAD_SAMPLEDATA_EMPTY_PERMISSIONS', 'The permission sample file holds no valid grant, so it was skipped; the permissions of the module were left unchanged.');
 $define('_CO_MTOOLS_PERMISSION_SAVE_PARTIAL', 'Some block permissions were saved and others could not be; those blocks kept their previous permissions. Check the block permissions.');
+$define('_CO_MTOOLS_PERMISSION_DELETE_FAILED', 'The block was deleted, but its permissions could not be removed. Check the block permissions.');

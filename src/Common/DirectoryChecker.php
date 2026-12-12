@@ -16,7 +16,6 @@ namespace Xoops\ModuleTools\Common;
  * @author    XOOPS Development Team
  */
 
-use Xoops\Helpers\Utility\Filesystem;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\PackageLanguage;
 use Xoops\ModuleTools\Internal\PathContainment;
@@ -77,13 +76,23 @@ class DirectoryChecker
             }
         } else {
             $currentMode = mb_substr(\decoct(\fileperms($path)), 2);
-            $path_status = "<img src='$pathIcon16/0.png' >";
-            $path_status .= $displayPath . ' ' . sprintf(
-                self::message('NOTWRITABLE', 'should be writable as %s; current mode is %s'),
-                \decoct($mode),
-                $currentMode
-            );
-            $path_status .= ' ' . self::actionForm('mtools_setdirperm', (string)$path, $redirectFile, self::message('SETMPERM', 'Set the permission'), $mode);
+            $hasMode     = (\fileperms($path) & 0777) === $mode;
+            if ($hasMode && ($mode & 0222) === 0) {
+                // A read-only mode was asked for, and the directory has it.
+                $path_status = "<img src='$pathIcon16/1.png' >";
+                $path_status .= "$displayPath (" . self::message('AVAILABLE', 'available') . ') ';
+            } else {
+                $path_status = "<img src='$pathIcon16/0.png' >";
+                $path_status .= $displayPath . ' ' . sprintf(
+                    self::message('NOTWRITABLE', 'should be writable as %s; current mode is %s'),
+                    \decoct($mode),
+                    $currentMode
+                );
+                // Setting the mode it already has would change nothing.
+                if (!$hasMode) {
+                    $path_status .= ' ' . self::actionForm('mtools_setdirperm', (string)$path, $redirectFile, self::message('SETMPERM', 'Set the permission'), $mode);
+                }
+            }
         }
 
         return $path_status;
@@ -108,10 +117,9 @@ class DirectoryChecker
             return;
         }
 
-        $mode = PathContainment::normalizeMode($_POST['mode'] ?? '0755');
-        if ($mode === null) {
-            return;
-        }
+        // An invalid mode is refused by createDirectory()/setDirectoryPermissions(), after the
+        // checks below, so the administrator is told the action failed.
+        $mode         = $_POST['mode'] ?? '0755';
         $path         = (string)($_POST['path'] ?? '');
         $redirectFile = self::safeRedirect($redirectFile);
 
@@ -165,16 +173,50 @@ class DirectoryChecker
             }
             $missing[] = $dir;
         }
+        // Each level this call creates is made writable for its owner (whatever the umask) until
+        // its child exists, as a mode such as 0555 would refuse the next level; the mode is then
+        // set deepest first, with chmod(), so the umask does not change it. Only levels this call
+        // created are changed: one another request made meanwhile is left as it is.
+        $created = [];
         foreach (\array_reverse($missing) as $dir) {
-            if (
-                !self::isAllowedPath($dir, $allowedBasePath)
-                || (!Filesystem::mkdir($dir, $mode, false) && !\is_dir($dir))
-            ) {
-                return false;
+            if (!self::isAllowedPath($dir, $allowedBasePath)) {
+                return self::removeCreated($created, $mode);
+            }
+            // Native mkdir(): false for a level another request made meanwhile.
+            if (@\mkdir($dir, $mode | 0700)) {
+                $created[] = $dir;
+                if (!@\chmod($dir, $mode | 0700)) {
+                    return self::removeCreated($created, $mode);
+                }
+            } elseif (!\is_dir($dir)) {
+                return self::removeCreated($created, $mode);
+            }
+        }
+        foreach (\array_reverse($created) as $dir) {
+            if (!@\chmod($dir, $mode)) {
+                return self::removeCreated($created, $mode);
             }
         }
 
         return true;
+    }
+
+    /**
+     * Undoes a failed createDirectory() call, deepest first: each level it created is removed, or,
+     * where that fails (another request put something in it), given the requested mode, so none
+     * keeps the temporary owner-write bit. Always false.
+     *
+     * @param list<string> $created shallowest first
+     */
+    private static function removeCreated(array $created, int $mode): bool
+    {
+        foreach (\array_reverse($created) as $dir) {
+            if (!@\rmdir($dir)) {
+                @\chmod($dir, $mode);
+            }
+        }
+
+        return false;
     }
 
     /**

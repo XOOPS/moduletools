@@ -55,7 +55,7 @@ final class StandardGatewayAndExportTest extends TestCase
     #[Test]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function failedFetchLeavesTheSampleExportUnpublished(): void
+    public function theSampleExportIsPublishedWholeOrNotAtAll(): void
     {
         // The factory selects its connection once per process.
         $preload = \XoopsPreload::getInstance();
@@ -70,6 +70,7 @@ final class StandardGatewayAndExportTest extends TestCase
         $module = new \XoopsModule();
         $module->setInfo('tables', ['items']);
         $module->setVar('mid', 1);
+        $module->setVar('dirname', 'sample');
         $root = sys_get_temp_dir() . '/mt-export-' . bin2hex(random_bytes(6));
         $language = $root . '/testdata/english';
         mkdir($language, 0777, true);
@@ -78,25 +79,46 @@ final class StandardGatewayAndExportTest extends TestCase
             public function getModule(): \XoopsModule { return $this->module; }
             public function dirname(): string { return 'sample'; }
             public function loadLanguage(string $name): void {}
-            public function path(string $path): string { return $this->root . '/' . $path; }
+            public function path(string $path = ''): string { return $this->root . '/' . $path; }
             public function url(string $path): string { return $path; }
         };
         $GLOBALS['xoopsUserIsAdmin'] = true;
         $GLOBALS['xoopsSecurity'] = new class {
             public function check(): bool { return true; }
         };
+        require_once XOOPS_ROOT_PATH . '/kernel/user.php';
+        $user = $this->createMock(\XoopsUser::class);
+        $user->method('isAdmin')->with(1)->willReturn(true);
+        $GLOBALS['xoopsUser'] = $user;
         try {
+            // Neither engine can be read, so the tables are read under read locks; the read of
+            // items fails part way: nothing is published and no staging folder stays.
             try {
                 (new TestdataSample($helper))->saveData();
                 self::fail('Expected the export result redirect.');
             } catch (\RedirectHeaderException $e) {
-                self::assertStringContainsString('items.yml', $e->getMessage());
+                self::assertStringContainsString('nothing was exported: Failed while reading sample data for items.', $e->getMessage());
             }
             self::assertSame([], glob($language . '/Exports-*'));
-            $staging = glob($language . '/.partial-*');
-            self::assertCount(1, $staging);
-            self::assertFileDoesNotExist($staging[0] . '/items.yml');
-            self::assertFileExists($staging[0] . '/group_permission.yml');
+            self::assertSame([], glob($language . '/.partial-*'));
+            $locks = preg_grep('/^(LOCK|UNLOCK) TABLES/', $db->statements);
+            self::assertSame(
+                ['LOCK TABLES `' . $db->prefix('items') . '` READ, `' . $db->prefix('group_permission') . '` READ', 'UNLOCK TABLES'],
+                array_values($locks),
+            );
+
+            $db->failFetch = false;
+            try {
+                (new TestdataSample($helper))->saveData();
+                self::fail('Expected the export result redirect.');
+            } catch (\RedirectHeaderException $e) {
+                self::assertStringNotContainsString('nothing was exported', $e->getMessage());
+            }
+            $exports = glob($language . '/Exports-*');
+            self::assertCount(1, $exports);
+            self::assertSame([['id' => 1]], \Xmf\Yaml::readWrapped($exports[0] . '/items.yml'));
+            self::assertFileExists($exports[0] . '/group_permission.yml');
+            self::assertSame([], glob($language . '/.partial-*'));
         } finally {
             \Xoops\Helpers\Utility\Filesystem::deleteDirectory($root);
         }
@@ -128,6 +150,10 @@ final class SnapshotReadDatabase extends \XoopsTestStubDatabase
             if (!$fail) {
                 $rows[] = ['gperm_itemid' => 4, 'gperm_groupid' => 5];
             }
+        } elseif (str_starts_with($sql, 'SHOW COLUMNS')) {
+            $rows = str_contains($sql, $this->prefix('items'))
+                ? [['Field' => 'id', 'Type' => 'int', 'Null' => 'NO', 'Extra' => 'auto_increment']]
+                : [];
         } elseif (str_contains($sql, $this->prefix('items'))) {
             $rows = [['id' => 1]];
             $fail = $this->failFetch;
@@ -135,6 +161,15 @@ final class SnapshotReadDatabase extends \XoopsTestStubDatabase
             $rows = [];
         }
         return (object) ['rows' => $rows, 'fail' => $fail];
+    }
+
+    /** @var list<string> statements run through exec() */
+    public array $statements = [];
+
+    public function exec(string $sql): bool
+    {
+        $this->statements[] = $sql;
+        return true;
     }
 
     public function isResultSet($result): bool { return is_object($result); }

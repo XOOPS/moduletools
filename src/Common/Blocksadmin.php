@@ -284,10 +284,19 @@ class Blocksadmin
             throw new \RuntimeException("Query Failed! SQL: $sql Error: " . $this->db->error());
         }
         // The block's own permission and template rows go with it; nothing else references them.
-        $this->blockPermissions()->delete('block_read', (int) $bid);
+        // The block is gone already: a gateway that throws is reported like a failed delete.
+        try {
+            $permissionsDeleted = $this->blockPermissions()->delete('block_read', (int) $bid);
+        } catch (\Throwable) {
+            $permissionsDeleted = false;
+        }
         $sql = \sprintf("DELETE FROM `%s` WHERE tpl_refid = %u AND tpl_type = 'block'", $this->db->prefix('tplfile'), $bid);
         $this->db->exec($sql);
 
+        if (!$permissionsDeleted) {
+            $this->helper->redirect('admin/blocksadmin.php?op=list', 5, PackageLanguage::label('', 'PERMISSION_DELETE_FAILED', 'The block was deleted, but its permissions could not be removed. Check the block permissions.'));
+            return;
+        }
         $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
     }
 

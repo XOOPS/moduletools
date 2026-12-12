@@ -12,7 +12,7 @@ declare(strict_types=1);
 // moduletools); else, for a copy in a XOOPS core's xoops_lib/local/moduletools, xoops_lib/vendor/.
 foreach ([dirname(__DIR__, 2) . '/vendor/autoload.php', dirname(__DIR__, 4) . '/autoload.php', dirname(__DIR__, 4) . '/vendor/autoload.php'] as $autoload) {
     if (is_file($autoload)) {
-        require $autoload;
+        require_once $autoload;
         break;
     }
 }

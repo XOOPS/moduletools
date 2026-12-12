@@ -56,6 +56,9 @@ final class SampleForeignKeyTest extends TestCase
             }
             public function fetchArray($result): ?array
             {
+                if (str_starts_with($result, 'SHOW COLUMNS')) {
+                    return null;
+                }
                 return str_contains($result, 'SELECT ENGINE') ? ['ENGINE' => 'InnoDB'] : $this->foreignKeyRow;
             }
         };
@@ -121,13 +124,22 @@ final class SampleForeignKeyTest extends TestCase
         // Behavior, not wording.
         $sample = new TestdataSample($helper);
 
-        // 1. The InnoDB catalog does not list the table, and the referential constraints the
-        //    account can see hold no cascading key: the clear runs (a missing privilege never refuses).
+        // 1. Neither the InnoDB catalog nor the referential constraints can be read: the clear
+        //    runs (a missing privilege never refuses) and says the foreign keys were not checked.
         $sample->clearData();
         $writes = self::destructive($db->writes);
-        self::assertCount(2, $writes, 'no cascading key visible: the table is cleared');
+        self::assertCount(2, $writes, 'foreign keys unreadable: the table is cleared');
         self::assertStringStartsWith('DELETE FROM', $writes[0]);
         self::assertSame('COMMIT', $writes[1]);
+        self::assertStringContainsString('could not be read', $helper->message);
+
+        // 1b. The catalog does not list the table, and the referential constraints the account
+        //     can see answer with their one row, holding no cascading key: cleared, nothing to report.
+        $db->writes = [];
+        $db->foreignKeyRow = ['child_name' => null];
+        $sample->clearData();
+        self::assertCount(2, self::destructive($db->writes), 'no cascading key visible: the table is cleared');
+        self::assertStringNotContainsString('could not be read', $helper->message);
 
         // 2. Another table references the fixture table with a cascading key: refuse.
         $db->writes = [];

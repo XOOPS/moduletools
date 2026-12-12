@@ -75,7 +75,7 @@ final class ModuleToolsConformanceTest extends TestCase
                 mkdir($catalog, 0700, true);
                 file_put_contents($catalog . '/common.php', "<?php define('_CO_MTOOLS_SAMPLE_LABEL', '$language');");
             }
-            require $dir . $classFile;
+            require_once $dir . $classFile;
             $GLOBALS['xoopsConfig']['language'] = 'french';
             define('_CO_CONSUMER_SAMPLE_LABEL', '_CO_CONSUMER_SAMPLE_LABEL');
             self::assertSame('_CO_CONSUMER_SAMPLE_LABEL', PackageLanguage::label('CONSUMER', 'SAMPLE_LABEL', 'fallback'));
@@ -105,9 +105,14 @@ final class ModuleToolsConformanceTest extends TestCase
             self::assertSame(0, PathContainment::normalizeMode('0000'));
             self::assertSame(0, PathContainment::normalizeMode(0));
             self::assertSame(0777, PathContainment::normalizeMode(0777));
-            foreach (['0700', 0700] as $valid) {
+            foreach (['0750', 0700] as $valid) {
                 self::assertTrue(DirectoryChecker::setDirectoryPermissions($folder, $valid, $dir));
                 self::assertTrue(FileChecker::setFilePermissions($file, $valid, $dir));
+                if (DIRECTORY_SEPARATOR === '/') {
+                    clearstatcache();
+                    self::assertSame(\is_int($valid) ? $valid : 0750, fileperms($folder) & 0777);
+                    self::assertSame(\is_int($valid) ? $valid : 0750, fileperms($file) & 0777);
+                }
             }
             foreach ([-1, 01000, '1000', '0788', '755x', ' 755', 7.5, true, null, []] as $bad) {
                 self::assertNull(PathContainment::normalizeMode($bad));

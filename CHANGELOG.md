@@ -55,10 +55,17 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `createDirectory()`, `setDirectoryPermissions()` and `Common\FileChecker::setFilePermissions()`
   take any mode from 0 to 0777, as an int or as an octal string of one to four digits (`'755'`,
   `'0700'`), and `DirectoryChecker::handleRequest()` any such mode as the posted string; they
-  refuse any other value (false, or no action). They accepted only 0644, 0664, 0755 and 0775 and used 0755 (files: 0644) for anything
-  else. So 0777 and 0700 are now applied as given (by `createDirectory()` through `mkdir()`, which
-  the process umask still narrows), and a decimal int such as `755` is refused instead of becoming
-  0755.
+  refuse any other value (false; `handleRequest()` redirects with its "cannot be created" or
+  "cannot be set" message, after the webmaster and token checks). They accepted only 0644, 0664,
+  0755 and 0775 and used 0755 (files: 0644) for anything else. So 0777 and 0700 are now applied as
+  given, and a decimal int such as `755` is refused instead of becoming 0755. `createDirectory()`
+  keeps each level it creates writable for its owner until the next level exists, then sets each to
+  the mode with `chmod()`, deepest first, so the process umask does not narrow it and a mode such
+  as 0555 works for a nested path. Only levels the call created are changed. When a level cannot
+  be created or its mode cannot be set, the levels the call created are removed, or given the mode
+  where they cannot be removed. `getDirectoryStatus()` compares the mode bits, so 0000
+  matches, offers no "Set the permission" button for a directory that already has the mode, and
+  shows a directory that has a read-only mode it asks for as available.
 - `Common\DirectoryChecker::handleRequest()` ignores a request whose `op`, `path` or `mode` field is
   not a string, instead of casting an array to `"Array"` with a warning. A form posts strings; a
   mode that code puts into `$_POST` as an int is ignored too.
@@ -102,22 +109,26 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   and module links, and in `orderBlock()` the other blocks of the list, before and after the
   failing one. It ran `DELETE` and `INSERT` statements without checking them.
 - `Common\Blocksadmin::deleteBlock()` removes the block's read grants through the core permission
-  handler instead of a `DELETE` on the database connection given to `Blocksadmin`.
+  handler instead of a `DELETE` on the database connection given to `Blocksadmin`, and says when
+  they could not be removed ("Check the block permissions") instead of reporting success.
 - `Common\Blocksadmin` labels use the module's `_CO_<DIRNAME>_*` constant, else the package's
   `_CO_MTOOLS_*` text, else English. A module without its own constant stopped with a fatal error.
-  The two permission-failure messages use the package text only.
+  The four permission-failure messages (not saved, not saved and not restored, saved in part, and
+  block deleted without its grants) use the package text only.
   The icon `src` attributes are quoted and escaped.
 - **Sample data.** `Common\TestdataSample::loadData()` replaces the module's tables and, when the
   module ships a `group_permission.yml` with valid grants of one module, its grants, with `DELETE`
   and `INSERT`; it truncated the tables. When every table written is InnoDB this runs in one transaction: a failure after the
-  first write is rolled back, and the message says so (when the rollback cannot be confirmed, it
-  says to check the tables against the backup). When one is not (on a stock XOOPS site
+  first write is rolled back, and the message says so (when the rollback cannot be confirmed,
+  also when the `ROLLBACK` itself throws, it says to check the tables against the backup). When one is not (on a stock XOOPS site
   `group_permission` is MyISAM), or its storage engine cannot be read, it runs without a
   transaction and the message says that a failure could not have been rolled back; a failure after
   the first write is reported as not rolled back, with the tables that may be partly replaced.
   Before the first write it stops, changing nothing, when a module table's fixture is missing, is a
   link that leads outside the sample folder, or is not a list of rows, a row of a module table names
-  a column the table does not have, a foreign key of another table that the account can see would
+  a column the table does not have or holds `null` for a `NOT NULL` column (other than an
+  AUTO_INCREMENT column, which MySQL fills in) or names a generated column, the columns of a table
+  cannot be read completely, a foreign key of another table that the account can see would
   cascade or set NULL on delete, the module's grants name an item that was not locked when the
   import began, or, in a transaction, a table's storage engine is no longer InnoDB (or can no
   longer be read) when it is read again under the lock; the grants are held by a named lock per
@@ -136,13 +147,14 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   An unreadable engine means no transaction; foreign keys
   that cannot be read leave the transaction in place, because an InnoDB cascade inside it is rolled
   back with it. The engine check under the lock described above still refuses.
-  Known limits: without PROCESS, a cascade from a table in a database the account cannot see goes
-  unnoticed. Triggers are not checked: delete and insert triggers on the tables written run as
+  Known limits: without PROCESS, a cascade from a table the account has no privilege on (for
+  instance in another database) goes unnoticed. Triggers are not checked: delete and insert triggers on the tables written run as
   usual (and delete triggers now fire on module tables, which 1.7.4's `TRUNCATE` did not), and what
   a trigger writes to a table that is not InnoDB is not rolled back. Without a transaction (a stock
   `group_permission` is MyISAM), the check that the module's grants name only locked items runs
   once, just before the module's grants are deleted: a grant that another writer adds in between,
-  for an item the import did not lock, is deleted with them.
+  for an item the import did not lock, is deleted with them; and nothing keeps two imports or
+  clears of the same module from interleaving: run one at a time.
 - `Common\TestdataSample::loadData()` without a `group_permission.yml` leaves the module's grants
   as they are; it deleted them and inserted none. A permission row is skipped and counted, instead
   of stopping the import or failing its insert, when it is not a map of column names to scalar
@@ -162,25 +174,30 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   administrator of the module, besides the request token.
 - `Common\TestdataSample::loadData()` and `clearData()` stop with a message, changing nothing, when
   the helper's module is not the installed module of that directory name, its id is not a positive
-  integer, or its `tables` list is not a list of table names: a name that is not one, a name listed
+  integer, or its `tables` list is not a list of table names: a name that is not one, a name that
+  PHP turns into an integer array key (`42`), a name listed
   twice (in any letter case), and `group_permission`, which `group_permission.yml` covers, are
   refused. `loadData()` also needs the core group permission handler, with or without a permission
   file. Both show their result through the module helper's `redirect()` when it has one, else
   through `redirect_header()`, which they called directly.
-- `Common\TestdataSample::saveData()` writes the export to a `.partial-…` folder and renames it to
-  `Exports-<date>` only when every table's save reports success; the written files are not read
-  back. When a save returns false, the message lists the files concerned instead of a success
-  message; an exception from a save is not caught. It no longer creates the `testdata/<language>`
-  folder, so without it the export fails; 1.7.4 created it, and each export folder, with an
-  `index.html`, and an export folder now holds only the YAML files. A second export in the same
-  second finds its `Exports-<date>` name taken: it fails, and its `.partial-…` folder stays. The
-  success message is the export's; it showed the import message.
-- The import, clear and export-success messages of `Common\TestdataSample` (and the notes added
-  to them) use the module's `_CO_<DIRNAME>_*` constant, else the package's `_CO_MTOOLS_*` text,
-  else English. A module without `_CO_<DIRNAME>_LOAD_SAMPLEDATA_SUCCESS` or `_CLEAR_SAMPLEDATA_OK`
-  stopped with a fatal error. The export-failure and `exportSchema()` messages use the package
-  text only, and a refusal or failure of the import or clear itself (a missing fixture, an unknown
-  column, a cascade, a failure after the first write) is shown in English. When folders could not
+- `Common\TestdataSample::saveData()` reads the module's tables and its grants from one consistent
+  snapshot, or, when one of them is not InnoDB (a stock `group_permission` is MyISAM), under read
+  locks on all of them together, which needs the `LOCK TABLES` privilege; 1.7.4 read them one after
+  the other through XMF `TableLoad`. It writes them to a `.partial-…` folder of the module's
+  `testdata/<language>` folder, which must stay inside the module, and renames it to
+  `Exports-<date>-<random>` only when every file is complete; a failed export removes its
+  `.partial-…` folder (or names it when it cannot be removed), and the message gives the reason
+  instead of a success message. A fixture
+  larger than 2 MiB fails the export. It also requires the user to be an administrator of the
+  module, as `loadData()` does. Generated columns are left out of a table's fixture, as an import
+  cannot write them. An export folder holds only the YAML files (1.7.4 added an
+  `index.html`). The success message is the export's; it showed the import message.
+- The import, clear and export messages of `Common\TestdataSample` (and the notes added to them)
+  use the module's `_CO_<DIRNAME>_*` constant, else the package's `_CO_MTOOLS_*` text, else
+  English. A module without `_CO_<DIRNAME>_LOAD_SAMPLEDATA_SUCCESS` or `_CLEAR_SAMPLEDATA_OK`
+  stopped with a fatal error. The `exportSchema()` message uses the package text only, and the
+  reason a refusal or failure of the import, clear or export itself gives (a missing fixture, an
+  unknown column, a cascade, a failure after the first write) is shown in English. When folders could not
   be copied after an import, the message lists the tables already replaced and the files written.
 - `Common\TestdataSample::exportSchema()` checks the request as the other actions do and redirects
   with "Exporting the database schema is not available."; it showed an empty page.
@@ -190,7 +207,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   carries `data-mtools-copy` (was `data-url` with an `onclick` attribute), and every link the
   classes `mtools-share mtools-share-<network>`. The share URLs come from helpers' `Url::share()`:
   a URL that is not `http(s)` gives empty share links and a copy link without `data-mtools-copy`,
-  which copies nothing, and the WhatsApp text has no leading space when the title is empty.
+  which copies nothing, and the WhatsApp text has no leading space when the title is empty. Under a
+  Content-Security-Policy that blocks inline scripts the share links work, but the copy link copies
+  nothing unless the policy allows the inline script.
 - `Common\UpdateChecker::checkVerModule()` returns null when the helper's module is not installed
   and no repository is given. It guessed the repository from the library's own folder name and
   compared against version 0.0.0.

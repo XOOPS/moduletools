@@ -16,7 +16,6 @@ namespace Xoops\ModuleTools\Common;
  * @author    XOOPS Development Team
  */
 
-use Xmf\Database\TableLoad;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\PackageLanguage;
 use Xoops\ModuleTools\Internal\SampleFolders;
@@ -54,11 +53,6 @@ class TestdataSample
             $this->language = $siteLanguage . '/';
         }
     }
-
-    // XMF TableLoad for SAMPLE data
-
-    /** @var null|(\Closure(string, string, ?object, list<string>): bool) */
-    private static ?\Closure $saver = null;
 
     public function loadData(): void
     {
@@ -132,55 +126,24 @@ class TestdataSample
     }
 
     /**
-     * Exports every table and this module's grants to a new Exports-<date> folder. Each write is
-     * checked; a folder with a failed table is reported as unusable, not as a success.
+     * Exports every table and this module's grants, from one consistent read, to a new
+     * Exports-<date>-<random> folder of the module's testdata/<language>/ (see
+     * SampleDataStore::export()). A failed export publishes nothing and is reported; its unfinished
+     * folder is removed, or named in the message when it cannot be.
      */
     public function saveData(): void
     {
-        $this->assertAuthorized();
-        $tables = \array_map(strval(...), (array) $this->modHelper->getModule()->getInfo('tables'));
-
-        // Written to a ".partial-" folder and renamed only when every file is complete, so an
-        // Exports-<date> folder is never a half export.
-        $languageFolder = $this->modHelper->path('testdata/' . $this->language);
-        // The staging folder is new for this run (mkdir() fails on an existing one), so two
-        // exports in the same second cannot write into each other.
-        $name           = 'Exports-' . \date('Y-m-d-H-i-s');
-        $exportFolder   = $languageFolder . '/.partial-' . $name . '-' . \bin2hex(\random_bytes(4)) . '/';
-        $failed         = [];
-        if (!\is_dir($languageFolder) || !@\mkdir($exportFolder, 0755)) {
-            $failed[] = $exportFolder;
-        } else {
-            foreach ($tables as $table) {
-                if (!self::save($table, $exportFolder . $table . '.yml', null, [])) {
-                    $failed[] = $table . '.yml';
-                }
-            }
-
-            // save permissions
-            $criteria = new \CriteriaCompo();
-            $criteria->add(new \Criteria('gperm_modid', $this->modHelper->getModule()->getVar('mid')));
-            if (!self::save('group_permission', $exportFolder . 'group_permission.yml', $criteria, ['gperm_id'])) {
-                $failed[] = 'group_permission.yml';
-            }
-            // Same parent folder, so a plain rename (helpers' rename() moves files only).
-            if ([] === $failed && !\rename(\rtrim($exportFolder, '/'), $languageFolder . '/' . $name)) {
-                $failed[] = $name;
-            }
+        $this->assertAuthorizedOrThrow();
+        try {
+            $this->store()->export($this->fixtureDirectory(true));
+        } catch (\Throwable $error) {
+            $this->redirect(5, \sprintf(
+                $this->label('SAVE_SAMPLEDATA_FAILURE', 'The export failed, and nothing was exported: %s'),
+                HtmlBuilder::escape($error->getMessage()),
+            ));
+            return;
         }
-
-        if ([] !== $failed) {
-            \redirect_header(
-                $this->modHelper->url('admin/index.php'),
-                5,
-                \sprintf(
-                    PackageLanguage::label('', 'SAVE_SAMPLEDATA_FAILURE', 'Export incomplete, do not use it: these files could not be written: %s'),
-                    HtmlBuilder::escape(\implode(', ', $failed)),
-                ),
-            );
-        }
-
-        \redirect_header($this->modHelper->url('admin/index.php'), 1, PackageLanguage::label($this->moduleDirNameUpper, 'SAVE_SAMPLEDATA_SUCCESS', 'Export Tables to YAML successfully'));
+        $this->redirect(1, $this->label('SAVE_SAMPLEDATA_SUCCESS', 'Export Tables to YAML successfully'));
     }
 
     /**
@@ -208,14 +171,6 @@ class TestdataSample
         }
         $note = $this->replacementNotes($outcome);
         $this->redirect($note === '' ? 1 : 5, $this->label('CLEAR_SAMPLEDATA_OK', 'Sample data cleared.') . $note);
-    }
-
-    /** @param list<string> $skipColumns */
-    private static function save(string $table, string $file, ?object $criteria, array $skipColumns): bool
-    {
-        self::$saver ??= TableLoad::saveTableToYamlFile(...);
-
-        return (self::$saver)($table, $file, $criteria, $skipColumns);
     }
 
     /**

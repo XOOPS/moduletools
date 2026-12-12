@@ -28,6 +28,9 @@ final class ModeVersionAndShareLinkTest extends TestCase
             self::assertFalse(DirectoryChecker::createDirectory($root . '/bad', 01777, $root));
             self::assertDirectoryDoesNotExist($root . '/bad');
             self::assertTrue(DirectoryChecker::createDirectory($root . '/ok', '0700', $root));
+            if (DIRECTORY_SEPARATOR === '/') {
+                self::assertSame(0700, fileperms($root . '/ok') & 0777);
+            }
         } finally {
             if (is_dir($root . '/ok')) {
                 rmdir($root . '/ok');

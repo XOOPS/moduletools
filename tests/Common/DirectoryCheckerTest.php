@@ -172,6 +172,97 @@ final class DirectoryCheckerTest extends TestCase
         }
     }
 
+    public function testAnInvalidModeIsReportedAfterTheChecks(): void
+    {
+        $target = $this->uploadPath() . '/dc-mode-' . uniqid('', true);
+        $_POST  = ['op' => 'mtools_createdir', 'path' => $target, 'mode' => '1777'];
+        $security = new class {
+            public bool $checked = false;
+
+            public function check(): bool
+            {
+                $this->checked = true;
+                return true;
+            }
+        };
+        $GLOBALS['xoopsSecurity'] = $security;
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['2', '1']);
+
+        try {
+            DirectoryChecker::handleRequest('/admin/index.php');
+            self::fail('handleRequest() must redirect with the failure');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('The directory cannot be created', $e->getMessage());
+            self::assertTrue($security->checked, 'the token is checked before the mode');
+            self::assertDirectoryDoesNotExist($target);
+        } finally {
+            $_POST = [];
+            unset($GLOBALS['xoopsUser'], $GLOBALS['xoopsSecurity']);
+            @rmdir($target);
+        }
+    }
+
+    public function testAFailedCreationRemovesTheLevelsItMade(): void
+    {
+        $base = sys_get_temp_dir() . '/dc-fail-' . uniqid('', true);
+        mkdir($base);
+
+        try {
+            // "a" is created; the next level's name is too long for any file system.
+            self::assertFalse(DirectoryChecker::createDirectory($base . '/a/' . str_repeat('x', 300), 0555, $base));
+            self::assertDirectoryDoesNotExist($base . '/a');
+        } finally {
+            @rmdir($base . '/a');
+            @rmdir($base);
+        }
+    }
+
+    public function testANestedReadOnlyModeIsAppliedToEveryNewLevel(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            self::markTestSkipped('Windows does not keep POSIX directory modes.');
+        }
+        $base = sys_get_temp_dir() . '/dc-ro-' . uniqid('', true);
+        mkdir($base);
+
+        try {
+            self::assertTrue(DirectoryChecker::createDirectory($base . '/a/b', 0555, $base));
+            self::assertSame(0555, fileperms($base . '/a') & 0777);
+            self::assertSame(0555, fileperms($base . '/a/b') & 0777);
+            // The umask does not narrow a mode that is applied.
+            $umask = umask(0077);
+            try {
+                self::assertTrue(DirectoryChecker::createDirectory($base . '/c', 0775, $base));
+            } finally {
+                umask($umask);
+            }
+            self::assertSame(0775, fileperms($base . '/c') & 0777);
+
+            // It has the read-only mode it asks for: no button to set it again.
+            $html = (string) DirectoryChecker::getDirectoryStatus($base . '/a', 0555, '/admin/index.php');
+            self::assertStringNotContainsString('mtools_setdirperm', $html);
+            self::assertStringContainsString('1.png', $html);
+            $html = (string) DirectoryChecker::getDirectoryStatus($base . '/a', 0755, '/admin/index.php');
+            self::assertStringContainsString('mtools_setdirperm', $html);
+            // Mode 0000 is compared as bits, not as the strings "000" and "0".
+            self::assertTrue(DirectoryChecker::setDirectoryPermissions($base . '/c', 0000, $base));
+            // PHP 8.2 keeps the earlier fileperms() of c in its stat cache after chmod(); a real
+            // status page is a new request after the redirect.
+            clearstatcache();
+            $html = (string) DirectoryChecker::getDirectoryStatus($base . '/c', 0000, '/admin/index.php');
+            self::assertStringNotContainsString('mtools_setdirperm', $html);
+            self::assertStringContainsString('1.png', $html);
+        } finally {
+            @chmod($base . '/c', 0700);
+            @chmod($base . '/a/b', 0700);
+            @chmod($base . '/a', 0700);
+            @rmdir($base . '/a/b');
+            @rmdir($base . '/a');
+            @rmdir($base . '/c');
+            @rmdir($base);
+        }
+    }
+
     public function testSetDirectoryPermissionsRefusesAFile(): void
     {
         $base = sys_get_temp_dir() . '/dc-file-' . uniqid('', true);
