@@ -13,12 +13,6 @@ parameters:
 			path: src/Admin/Export.php
 
 		-
-			message: '#^Method Xoops\\ModuleTools\\Admin\\Export\:\:setOuptutMethods\(\) has parameter \$methods with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Admin/Export.php
-
-		-
 			message: '#^Property Xoops\\ModuleTools\\Admin\\Export\:\:\$excluded type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -313,12 +307,6 @@ parameters:
 			path: src/Common/DirectoryChecker.php
 
 		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\DirectoryChecker\:\:normalizeMode\(\) has parameter \$mode with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/DirectoryChecker.php
-
-		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\DirectoryChecker\:\:setDirectoryPermissions\(\) has parameter \$target with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -350,12 +338,6 @@ parameters:
 
 		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\FileChecker\:\:fileExists\(\) has parameter \$file_path with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/FileChecker.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\FileChecker\:\:normalizeMode\(\) has parameter \$mode with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Common/FileChecker.php
@@ -577,31 +559,7 @@ parameters:
 			path: src/Common/TestdataButtons.php
 
 		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
 			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:__construct\(\) has parameter \$modHelper with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:loadTableFromArrayWithReplace\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Common/TestdataSample.php
-
-		-
-			message: '#^Method Xoops\\ModuleTools\\Common\\TestdataSample\:\:loadTableFromArrayWithReplace\(\) has parameter \$replace with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Common/TestdataSample.php

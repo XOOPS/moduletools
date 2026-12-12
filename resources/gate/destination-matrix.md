@@ -9,6 +9,7 @@
 | `Xoops\ModuleTools\Admin\Export::render()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\Export::setNotDisplayFields()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\Export::setOuptutMethods()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\Export::setOutputMethods()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn` | type | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn::$align` | property | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn::$caption` | property | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
@@ -438,6 +439,7 @@
 | `Xoops\ModuleTools\Permission\ItemPermission::grantedItems()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
 | `Xoops\ModuleTools\Permission\ItemPermission::isGranted()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
 | `Xoops\ModuleTools\Permission\ItemPermission::replace()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
+| `Xoops\ModuleTools\Permission\ItemPermission::replaceWithOutcome()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
 | `Xoops\ModuleTools\Permission\PermissionGatewayInterface` | type | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
 | `Xoops\ModuleTools\Permission\PermissionGatewayInterface::add()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |
 | `Xoops\ModuleTools\Permission\PermissionGatewayInterface::checkRight()` | method | blocked-on-upstream (provisional-adapter) | delegate-now | `Xmf\Permissions\CoreGroupPermissionGateway` | provisional | 0 | `tests/Permission/ItemPermissionTest.php` |

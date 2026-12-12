@@ -4,7 +4,236 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [Unreleased]
+## [1.8.0] — 2026-12-12
+
+### Changed
+- **Requires `xoops/helpers` ^1.2 and `xoops/xmf` ^1.4** (were ^1.1 and ^1.3.3), for the helpers and
+  XMF classes this release delegates to (`Xmf\Highlighter::applyPlainText()`,
+  `Xmf\Permissions\GroupPermissionSynchronizer` are new in XMF 1.4). `xoops/smartyextensions` is
+  suggested for its `render_pagination` template plugin.
+- `Admin\Export::render()` writes the columns in the order of the `$fields` list given to the
+  constructor, a field listed twice once, and skips names the object does not have. It followed the
+  object's field order. The names in `$fields` are compared with the field names as strings; 1.7.4
+  compared them strictly, type included.
+- `Bootstrap::checkRuntime()` / `assertRuntime()` and `Module\Dependency::checkModule()` /
+  `requireModule()` drop a pre-release suffix (`-alpha`, `-beta`, `-rc`, with an optional number)
+  only where it ends the version: `1.0-rc1-hotfix` is compared as it is, no longer as `1.0-hotfix`.
+  Both classes now share one normalizer.
+- `Common\Breadcrumb::render()` uses the package's own
+  `resources/templates/moduletools_common_breadcrumb.tpl` when the module registers no template of
+  the name it was given (default `<dirname>_common_breadcrumb.tpl`), instead of failing with `Unable
+  to load 'db:…'`. A template object without `templateExists()` always gets the package template.
+- `Common\LetterChoice::render()` uses the package's
+  `resources/templates/moduletools_letterschoice.tpl` when the module registers no
+  `<dirname>_letterschoice.tpl`, instead of failing. Without a `$url`, the constructor reads
+  `SCRIPT_NAME` through `Xmf\Request` (filtered, and `''` with no warning when the server sets
+  none).
+- `Common\Output::metaKeywords()` and `metaDescription()` without a theme object assign
+  `xoops_meta_keywords` and `xoops_meta_description`, the variables core and the themes read. They
+  assigned `xoops_metaKeywords` and `xoops_metaDescription`, which nothing reads.
+- `Common\Output::navigationTarget()` returns the fallback for an `http(s)` URL that is not valid
+  (helpers' `Str::isHttpUrl()`) or holds a backslash, a space or a control character. It returned
+  any string that began with `http://` or `https://`. `localPath()` keeps its rules; both now
+  delegate to helpers' `Service\Url`.
+- `Admin\ObjectController` redirects after a save or a deletion through helpers'
+  `Url::onSiteTarget()`. A local path is kept, as before. An absolute URL is kept when its scheme,
+  host and port are `XOOPS_URL`'s and its path, after `.` and `..` segments are resolved, is the
+  site's path or lies under it; the path is compared case-sensitively, where 1.7.4 compared the
+  whole URL prefix case-insensitively. `XOOPS_URL` without a trailing slash is now kept, and a URL
+  with user information is refused. Any other target gives the script's own path.
+- `Admin\ObjectController`, `Admin\ObjectTable`, `Admin\SingleView` and `Form\ObjectFormBuilder`
+  read `SCRIPT_NAME` through `Xmf\Request::getString()` instead of `xoops_getenv()`, so markup in it
+  is removed.
+- `Common\Highlighter::highlight()` delegates to `Xmf\Highlighter::applyPlainText()`: text that is
+  not valid UTF-8 is highlighted too (it was returned escaped, without marks), and the terms are
+  deduplicated case-insensitively and at most 32 of them used, the longest first (length in bytes,
+  which for text outside ASCII is not the number of characters).
+- `Common\PaginationState` takes a limit of 0 or less as one item per page; it used 20. Its
+  arithmetic is now helpers' `Utility\Pagination`, in integers, so very large item counts give the
+  right number of pages; `limitClause()` stays here.
+- **Directory and file modes.** `Common\DirectoryChecker::getDirectoryStatus()`,
+  `createDirectory()`, `setDirectoryPermissions()` and `Common\FileChecker::setFilePermissions()`
+  take any mode from 0 to 0777, as an int or as an octal string of one to four digits (`'755'`,
+  `'0700'`), and `DirectoryChecker::handleRequest()` any such mode as the posted string; they
+  refuse any other value (false; `handleRequest()` redirects with its "cannot be created" or
+  "cannot be set" message, after the webmaster and token checks). They accepted only 0644, 0664,
+  0755 and 0775 and used 0755 (files: 0644) for anything else. So 0777 and 0700 are now applied as
+  given, and a decimal int such as `755` is refused instead of becoming 0755. `createDirectory()`
+  keeps each level it creates writable for its owner until the next level exists, then sets each to
+  the mode with `chmod()`, deepest first, so the process umask does not narrow it and a mode such
+  as 0555 works for a nested path. Only levels the call created are changed. When a level cannot
+  be created or its mode cannot be set, the levels the call created are removed, or given the mode
+  where they cannot be removed. `getDirectoryStatus()` compares the mode bits, so 0000
+  matches, offers no "Set the permission" button for a directory that already has the mode, and
+  shows a directory that has a read-only mode it asks for as available.
+- `Common\DirectoryChecker::handleRequest()` ignores a request whose `op`, `path` or `mode` field is
+  not a string, instead of casting an array to `"Array"` with a warning. A form posts strings; a
+  mode that code puts into `$_POST` as an int is ignored too.
+- `Common\DirectoryChecker` and `Common\FileChecker` check that a path stays inside its allowed base
+  through helpers' `Filesystem::isWithin()`: the base must be an existing directory, and a path
+  through a dangling link is refused.
+- `Common\SysUtility::rcopy()` and `rmove()`, and the sample folders that
+  `Module\Installer::copyTestFolders()` and `TestdataSample::loadData()` copy, use helpers' strict
+  directory copy: the source tree is checked first, so a link or junction anywhere in it fails the
+  copy before any file is written. 1.7.4 stopped at the link, after copying the entries before it.
+- `Common\SysUtility::prepareFolder()` delegates to `createFolder()`, so a `Stringable` path is
+  accepted.
+- `Common\Cloner::clone()` and the recursive copies of `Common\FilesManagement` (`recurseCopy()`,
+  `xcopy()`, `rcopy()`, `rmove()`), which refuse a target inside the source or the reverse, read a
+  backslash as part of a name on Linux and macOS, where it is not a separator; only on Windows is it
+  taken as `/`. 1.7.4 took it as `/` everywhere, so on Linux it refused to copy or clone `mod` into
+  a sibling folder named `mod\x`.
+- `Common\TestdataButtons::hideButtons()`, `showButtons()` and `setSampleButtonConfig()` redirect
+  through the module helper's `redirect()`, so a helper that overrides it is used. The button
+  labels fall back to English when the package catalog is not loaded; they stopped with a fatal
+  error.
+- `Common\ModuleFeedback::getFormFeedback()` and `Common\SysUtility::getServerStats()` take a label
+  the module does not define from the package catalog of the site language, loaded when needed,
+  else English; they loaded the package's English catalog.
+- `Admin\ObjectController`, `Admin\ObjectTable`, `Admin\SingleView` and `Form\ObjectFormBuilder` no
+  longer fall back to `$_ENV['SCRIPT_NAME']` when the server sets none (`xoops_getenv()` did).
+- `Permission\ItemPermission::replace()` goes through XMF's `GroupPermissionSynchronizer`. It writes
+  nothing when the item already has exactly the requested groups. Otherwise it grants the missing
+  groups first, then rewrites the item, in ascending group id order. When a write fails it tries to
+  put the previous grants back and returns false, whether or not that worked
+  (`replaceWithOutcome()` tells the two apart); a gateway call that throws counts as a failed call.
+  With `XoopsPermissionGateway` the item holds a named lock on the handler's connection while it is
+  rewritten, which keeps out other writers that take the same lock, and nothing is written (false)
+  when the current grants cannot be read or the lock is not acquired.
+- `Common\Blocksadmin` saves block read permissions through `ItemPermission` (system module). A
+  failed save stops with an error, once the whole request has been processed, instead of reporting
+  success: "the previous permissions were kept" when the failing blocks' grants were put back and no
+  other block got new grants; "Some block permissions were saved and others could not be" when
+  `orderBlock()` saved new grants for other blocks of the list; "Check the block permissions" when a
+  block's previous grants could not be put back. What was saved stays saved: the block's settings
+  and module links, and in `orderBlock()` the other blocks of the list, before and after the
+  failing one. It ran `DELETE` and `INSERT` statements without checking them.
+- `Common\Blocksadmin::deleteBlock()` removes the block's read grants through the core permission
+  handler instead of a `DELETE` on the database connection given to `Blocksadmin`, and says when
+  they could not be removed ("Check the block permissions") instead of reporting success.
+- `Common\Blocksadmin` labels use the module's `_CO_<DIRNAME>_*` constant, else the package's
+  `_CO_MTOOLS_*` text, else English. A module without its own constant stopped with a fatal error.
+  The four permission-failure messages (not saved, not saved and not restored, saved in part, and
+  block deleted without its grants) use the package text only.
+  The icon `src` attributes are quoted and escaped.
+- **Sample data.** `Common\TestdataSample::loadData()` replaces the module's tables and, when the
+  module ships a `group_permission.yml` with valid grants of one module, its grants, with `DELETE`
+  and `INSERT`; it truncated the tables. When every table written is InnoDB this runs in one transaction: a failure after the
+  first write is rolled back, and the message says so (when the rollback cannot be confirmed,
+  also when the `ROLLBACK` itself throws, it says to check the tables against the backup). When one is not (on a stock XOOPS site
+  `group_permission` is MyISAM), or its storage engine cannot be read, it runs without a
+  transaction and the message says that a failure could not have been rolled back; a failure after
+  the first write is reported as not rolled back, with the tables that may be partly replaced.
+  Before the first write it stops, changing nothing, when a module table's fixture is missing, is a
+  link that leads outside the sample folder, or is not a list of rows, a row of a module table names
+  a column the table does not have or holds `null` for a `NOT NULL` column (other than an
+  AUTO_INCREMENT column, which MySQL fills in) or names a generated column, the columns of a table
+  cannot be read completely, a foreign key of another table that the account can see would
+  cascade or set NULL on delete, the module's grants name an item that was not locked when the
+  import began, or, in a transaction, a table's storage engine is no longer InnoDB (or can no
+  longer be read) when it is read again under the lock; the grants are held by a named lock per
+  item while they are replaced. A fixture's rows may be keyed by any integers (`1`, `3`, `7`): they
+  are taken in file order and the keys ignored; a fixture with other keys is refused. The keys of
+  the module's `tables` list are ignored too. A YAML `null` is written as SQL `NULL` and `true` /
+  `false` as `1` / `0`; 1.7.4 wrote `''` for `null` and `false`. The tables' AUTO_INCREMENT
+  counters keep their values; 1.7.4's `TRUNCATE` reset them.
+- Sample data needs no global privilege: the rights a site's own database account has on its
+  database are enough. The storage engine comes from `information_schema.TABLES`, else
+  `SHOW TABLE STATUS`; the foreign keys of an InnoDB table from the InnoDB catalog
+  (`INNODB_TABLES`/`INNODB_FOREIGN`, which need the PROCESS privilege and also show child tables in
+  schemas the account cannot see), else `information_schema.REFERENTIAL_CONSTRAINTS` (the child
+  tables the account can see). An engine or foreign keys that cannot be read (the query fails, or
+  its result row cannot be fetched) are reported in the message instead of refusing the import.
+  An unreadable engine means no transaction; foreign keys
+  that cannot be read leave the transaction in place, because an InnoDB cascade inside it is rolled
+  back with it. The engine check under the lock described above still refuses.
+  Known limits: without PROCESS, a cascade from a table the account has no privilege on (for
+  instance in another database) goes unnoticed. Triggers are not checked: delete and insert triggers on the tables written run as
+  usual (and delete triggers now fire on module tables, which 1.7.4's `TRUNCATE` did not), and what
+  a trigger writes to a table that is not InnoDB is not rolled back. Without a transaction (a stock
+  `group_permission` is MyISAM), the check that the module's grants name only locked items runs
+  once, just before the module's grants are deleted: a grant that another writer adds in between,
+  for an item the import did not lock, is deleted with them; and nothing keeps two imports or
+  clears of the same module from interleaving: run one at a time.
+- `Common\TestdataSample::loadData()` without a `group_permission.yml` leaves the module's grants
+  as they are; it deleted them and inserted none. A permission row is skipped and counted, instead
+  of stopping the import or failing its insert, when it is not a map of column names to scalar
+  values, or has no name, a group id below 1, a negative item id, a module id that is not a
+  positive integer, a column `group_permission` does not have, or a value outside its column's
+  range (integer range, `VARCHAR` length, NULL in a `NOT NULL` column). The message gives their
+  number; `gperm_id` is dropped from every row first. A `group_permission.yml`
+  with no rows (also an empty file) or no valid grant is skipped: the module's tables are
+  imported, its grants left as they are, and the message says so, with the number of invalid
+  rows. One whose valid grants name more than one module id is skipped the same way, and its rows
+  are not counted; invalid rows do not count toward that. A grant without `gperm_modid` is valid:
+  the one-module check compares only the module ids the grants name, and every imported grant gets
+  the importing module's id, so a file whose grants all lack it is imported.
+- `Common\TestdataSample::clearData()` follows the same transaction rule and still leaves the
+  permissions alone. It deletes the rows instead of truncating the tables, so AUTO_INCREMENT
+  counters keep their values. `loadData()` and `clearData()` also require the user to be an
+  administrator of the module, besides the request token.
+- `Common\TestdataSample::loadData()` and `clearData()` stop with a message, changing nothing, when
+  the helper's module is not the installed module of that directory name, its id is not a positive
+  integer, or its `tables` list is not a list of table names: a name that is not one, a name that
+  PHP turns into an integer array key (`42`), a name listed
+  twice (in any letter case), and `group_permission`, which `group_permission.yml` covers, are
+  refused. `loadData()` also needs the core group permission handler, with or without a permission
+  file. Both show their result through the module helper's `redirect()` when it has one, else
+  through `redirect_header()`, which they called directly.
+- `Common\TestdataSample::saveData()` reads the module's tables and its grants from one consistent
+  snapshot, or, when one of them is not InnoDB (a stock `group_permission` is MyISAM), under read
+  locks on all of them together, which needs the `LOCK TABLES` privilege; 1.7.4 read them one after
+  the other through XMF `TableLoad`. It writes them to a `.partial-…` folder of the module's
+  `testdata/<language>` folder, which must stay inside the module, and renames it to
+  `Exports-<date>-<random>` only when every file is complete; a failed export removes its
+  `.partial-…` folder (or names it when it cannot be removed), and the message gives the reason
+  instead of a success message. A fixture
+  larger than 2 MiB fails the export. It also requires the user to be an administrator of the
+  module, as `loadData()` does. Generated columns are left out of a table's fixture, as an import
+  cannot write them. An export folder holds only the YAML files (1.7.4 added an
+  `index.html`). The success message is the export's; it showed the import message.
+- The import, clear and export messages of `Common\TestdataSample` (and the notes added to them)
+  use the module's `_CO_<DIRNAME>_*` constant, else the package's `_CO_MTOOLS_*` text, else
+  English. A module without `_CO_<DIRNAME>_LOAD_SAMPLEDATA_SUCCESS` or `_CLEAR_SAMPLEDATA_OK`
+  stopped with a fatal error. The `exportSchema()` message uses the package text only, and the
+  reason a refusal or failure of the import, clear or export itself gives (a missing fixture, an
+  unknown column, a cascade, a failure after the first write) is shown in English. When folders could not
+  be copied after an import, the message lists the tables already replaced and the files written.
+- `Common\TestdataSample::exportSchema()` checks the request as the other actions do and redirects
+  with "Exporting the database schema is not available."; it showed an empty page.
+- `Common\SocialBookmarks::render()` puts no `style` or event handler attributes on the links except
+  each network's color. Every bar carries one `<style>` block and one `<script>` that adds a single
+  click listener per page, so each bar works whichever bars of the request are shown. The copy link
+  carries `data-mtools-copy` (was `data-url` with an `onclick` attribute), and every link the
+  classes `mtools-share mtools-share-<network>`. The share URLs come from helpers' `Url::share()`:
+  a URL that is not `http(s)` gives empty share links and a copy link without `data-mtools-copy`,
+  which copies nothing, and the WhatsApp text has no leading space when the title is empty. Under a
+  Content-Security-Policy that blocks inline scripts the share links work, but the copy link copies
+  nothing unless the policy allows the inline script.
+- `Common\UpdateChecker::checkVerModule()` returns null when the helper's module is not installed
+  and no repository is given. It guessed the repository from the library's own folder name and
+  compared against version 0.0.0.
+- `ConsumerBridgeGenerator` creates the module's bridge directories with mode 0755; it used 0777.
+- `Bootstrap::VERSION` is 1.8.0 and `Bootstrap::API_VERSION` 1.3.0, for
+  `ItemPermission::replaceWithOutcome()` and `Export::setOutputMethods()`. A module that calls them
+  asks for `minimumApiVersion: '1.3.0'`.
+
+### Deprecated
+- `Admin\Export::setOuptutMethods()`: use `setOutputMethods()`. The old name logs a deprecation
+  through the XOOPS logger and stores the map as before, unchecked: `render()` ignores entries for
+  fields it does not export and method names that are not strings.
+- `Common\TestdataSample::exportSchema()`, which was never implemented.
+
+### Added
+- `Admin\Export::setOutputMethods()`, the correctly spelled `setOuptutMethods()`. It throws
+  `\InvalidArgumentException`, keeping the previous map, for a key that is not a field of the
+  handler's object (`create(false)`), or, when the constructor was given a `$fields` list, is not in
+  that list, and for a method name that is not a string. A field hidden with
+  `setNotDisplayFields()` is accepted, and whether the object has the method is not checked
+  (`render()` prints the stored value when it has not).
+- `Permission\ItemPermission::replaceWithOutcome()`: `replace()` that returns one of the outcome
+  constants of XMF's `GroupPermissionSynchronizer` (`UNCHANGED`, `REPLACED`, `NOT_REMOVED`,
+  `RESTORED`, `RESTORE_FAILED`, `READ_FAILED`, `LOCK_TIMEOUT`).
 
 ## [1.7.4] — 2026-11-21
 

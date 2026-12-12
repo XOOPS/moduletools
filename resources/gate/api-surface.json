@@ -113,6 +113,25 @@
                     "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
+                },
+                "setOutputMethods": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "methods",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [
+                        "\\InvalidArgumentException"
+                    ],
+                    "documented_false_or_null": false
                 }
             }
         },
@@ -1177,7 +1196,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.2.0'"
+                    "value": "'1.3.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,
@@ -1193,7 +1212,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.7.4'"
+                    "value": "'1.8.0'"
                 }
             },
             "properties": [],
@@ -7912,6 +7931,39 @@
                         }
                     ],
                     "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "replaceWithOutcome": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "itemId",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "groupIds",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
                 }
