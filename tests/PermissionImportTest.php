@@ -497,6 +497,57 @@ final class PermissionImportTest extends TestCase
         }
     }
 
+    public function testARowWithoutARequiredColumnIsRefusedBeforeTheFirstWrite(): void
+    {
+        $db = new ImportDatabase();
+        $db->engines = ['test_items' => 'MyISAM'];
+        // A row may leave out an AUTO_INCREMENT, nullable, generated or defaulted column, and a
+        // NOT NULL ENUM without a default (status), which MySQL fills in with its first member.
+        $this->fixture('items', [['body' => 'x']]);
+        $store = new SampleDataStore($db, 2, ['items']);
+        $store->load($this->directory, new ImportPermissionHandler($db));
+        self::assertSame(['delete:items', 'insert:items'], $db->events);
+
+        // In strict SQL mode MySQL refuses the INSERT; on MyISAM the DELETE would stay.
+        $db->events = [];
+        $db->noDefault = ['body'];
+        $this->fixture('items', [['id' => 1, 'title' => 'One', 'body' => 'x'], ['id' => 2, 'title' => 'Two']]);
+        try {
+            $store->load($this->directory, new ImportPermissionHandler($db));
+            self::fail('A row without a NOT NULL column that has no default must be refused.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('The required column body of items is missing from a row. No sample rows were modified.', $e->getMessage());
+        }
+        self::assertSame([], $db->events);
+    }
+
+    public function testAGrantWithoutARequiredColumnIsSkippedAndCounted(): void
+    {
+        $db = new ImportDatabase();
+        // gperm_modid is filled in for every grant, so it may be left out even without a default.
+        $db->noDefault = ['body', 'gperm_modid'];
+        $this->fixture('group_permission', [self::GRANT + ['body' => 'x'], array_replace(self::GRANT, ['gperm_groupid' => 3])]);
+        $store = new SampleDataStore($db, 2, []);
+        self::assertSame(self::expected(['group_permission'], 'replaced', 1), $store->load($this->directory, new ImportPermissionHandler($db)));
+        self::assertSame(
+            ["INSERT INTO `test_group_permission` (`gperm_itemid`, `gperm_groupid`, `gperm_name`, `body`, `gperm_modid`) VALUES ('8', '2', 'read', 'x', '2')"],
+            $db->inserts,
+        );
+    }
+
+    public function testAGrantWithoutASourceModuleJoinsTheGrantsOfOneSourceModule(): void
+    {
+        $db = new ImportDatabase();
+        // A grant without gperm_modid names no source module, so the fixture is not mixed.
+        $this->fixture('group_permission', [self::GRANT, array_replace(self::GRANT, ['gperm_groupid' => 3, 'gperm_modid' => 4])]);
+        $store = new SampleDataStore($db, 2, []);
+        self::assertSame(self::expected(['group_permission'], 'replaced'), $store->load($this->directory, new ImportPermissionHandler($db)));
+        self::assertSame([
+            "INSERT INTO `test_group_permission` (`gperm_itemid`, `gperm_groupid`, `gperm_name`, `gperm_modid`) VALUES ('8', '2', 'read', '2')",
+            "INSERT INTO `test_group_permission` (`gperm_itemid`, `gperm_groupid`, `gperm_name`, `gperm_modid`) VALUES ('8', '3', 'read', '2')",
+        ], $db->inserts);
+    }
+
     public function testColumnsThatCannotBeReadCompletelyStopTheImport(): void
     {
         $db = new ImportDatabase();
@@ -599,6 +650,8 @@ final class ImportDatabase
     public bool $failFetch = false;
     /** SHOW COLUMNS returns its first column, then its fetch fails */
     public bool $failColumnsFetch = false;
+    /** @var list<string> NOT NULL columns SHOW COLUMNS gives no default */
+    public array $noDefault = [];
     /** ROLLBACK throws, as a connection that reports errors as exceptions does */
     public bool $rollbackThrows = false;
     private int $errorNumber = 0;
@@ -683,10 +736,20 @@ final class ImportDatabase
                 'gperm_itemid' => 'mediumint unsigned', 'gperm_modid' => 'mediumint(5) unsigned',
                 'gperm_name' => 'varchar(50)', 'id' => 'int unsigned', 'title' => 'varchar(255)',
                 'body' => 'text', 'created' => 'timestamp', 'slug' => 'varchar(64)',
+                'status' => "enum('draft','published')",
             ];
-            $extra = ['id' => 'auto_increment', 'slug' => 'STORED GENERATED'];
+            $extra = ['gperm_id' => 'auto_increment', 'id' => 'auto_increment', 'slug' => 'STORED GENERATED'];
+            // SHOW COLUMNS gives Default NULL for a column without a default.
+            $defaults = [
+                'gperm_groupid' => '0', 'gperm_itemid' => '0', 'gperm_modid' => '0', 'gperm_name' => '',
+                'body' => '', 'created' => 'current_timestamp()',
+            ];
             foreach ($columns as $column => $type) {
-                $rows[] = ['Field' => $column, 'Type' => $type, 'Null' => $column === 'title' ? 'YES' : 'NO', 'Extra' => $extra[$column] ?? ''];
+                $rows[] = [
+                    'Field' => $column, 'Type' => $type, 'Null' => $column === 'title' ? 'YES' : 'NO',
+                    'Default' => in_array($column, $this->noDefault, true) ? null : $defaults[$column] ?? null,
+                    'Extra' => $extra[$column] ?? '',
+                ];
             }
             if ($this->failColumnsFetch) {
                 $rows = array_slice($rows, 0, 1);

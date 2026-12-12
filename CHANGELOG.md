@@ -127,7 +127,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   Before the first write it stops, changing nothing, when a module table's fixture is missing, is a
   link that leads outside the sample folder, or is not a list of rows, a row of a module table names
   a column the table does not have or holds `null` for a `NOT NULL` column (other than an
-  AUTO_INCREMENT column, which MySQL fills in) or names a generated column, the columns of a table
+  AUTO_INCREMENT column, which MySQL fills in) or names a generated column, a row leaves out a
+  `NOT NULL` column that has no default (and is not AUTO_INCREMENT, generated or `ENUM`), whatever
+  the server's SQL mode, the columns of a table
   cannot be read completely, a foreign key of another table that the account can see would
   cascade or set NULL on delete, the module's grants name an item that was not locked when the
   import began, or, in a transaction, a table's storage engine is no longer InnoDB (or can no
@@ -160,7 +162,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   of stopping the import or failing its insert, when it is not a map of column names to scalar
   values, or has no name, a group id below 1, a negative item id, a module id that is not a
   positive integer, a column `group_permission` does not have, or a value outside its column's
-  range (integer range, `VARCHAR` length, NULL in a `NOT NULL` column). The message gives their
+  range (integer range, `VARCHAR` length, NULL in a `NOT NULL` column), or leaves out a column
+  the import refuses to leave out (see above; `gperm_modid` is filled in). The message gives their
   number; `gperm_id` is dropped from every row first. A `group_permission.yml`
   with no rows (also an empty file) or no valid grant is skipped: the module's tables are
   imported, its grants left as they are, and the message says so, with the number of invalid

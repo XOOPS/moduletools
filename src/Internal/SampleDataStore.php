@@ -140,11 +140,11 @@ final readonly class SampleDataStore
 
     /**
      * A grant group_permission can store: a name, a group id of at least 1, an item id of at
-     * least 0, a source module id (when given) of at least 1; only columns the table has, and
-     * every value within its column's range (integer range, character length, NULL only where
-     * allowed). gperm_id is dropped before.
+     * least 0, a source module id (when given) of at least 1; only columns the table has, every
+     * value within its column's range (integer range, character length, NULL only where allowed),
+     * and every required column but gperm_modid given. gperm_id is dropped before.
      *
-     * @param array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool}> $columns
+     * @param array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool, required: bool}> $columns
      */
     private static function validGrant(mixed $row, array $columns): bool
     {
@@ -162,6 +162,12 @@ final readonly class SampleDataStore
                 return false;
             }
         }
+        // gperm_modid is filled in for every grant later.
+        foreach ($columns as $column => $field) {
+            if ($field['required'] && $column !== 'gperm_modid' && !array_key_exists($column, $row)) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -170,7 +176,7 @@ final readonly class SampleDataStore
      * integer columns by their range, CHAR/VARCHAR by length, NULL only in a nullable column.
      * Other types are not checked.
      *
-     * @param array{type: string, nullable: bool, autoIncrement: bool, generated: bool} $column
+     * @param array{type: string, nullable: bool, autoIncrement: bool, generated: bool, required: bool} $column
      */
     private static function fits(array $column, mixed $value): bool
     {
@@ -194,8 +200,11 @@ final readonly class SampleDataStore
      * The table's columns, as SHOW COLUMNS gives them; a column without a type is not range-checked.
      * autoIncrement: MySQL fills in a NULL written to it. generated: a VIRTUAL or STORED generated
      * column, which refuses any written value (not DEFAULT_GENERATED, an expression default).
+     * required: a row must give it, as a NOT NULL column without a default that MySQL does not
+     * fill in (not AUTO_INCREMENT, generated or ENUM); in strict SQL mode an INSERT that leaves it
+     * out is refused.
      *
-     * @return array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool}>
+     * @return array<string, array{type: string, nullable: bool, autoIncrement: bool, generated: bool, required: bool}>
      */
     private function columns(string $table): array
     {
@@ -204,11 +213,19 @@ final readonly class SampleDataStore
         try {
             while (is_array($field = $this->db->fetchArray($result))) {
                 $extra = strtolower((string) ($field['Extra'] ?? ''));
+                $nullable = ($field['Null'] ?? 'YES') !== 'NO';
+                $autoIncrement = str_contains($extra, 'auto_increment');
+                $generated = preg_match('/\b(virtual|stored|persistent) generated\b/', $extra) === 1;
+                $type = strtolower((string) ($field['Type'] ?? ''));
                 $columns[(string) $field['Field']] = [
-                    'type' => strtolower((string) ($field['Type'] ?? '')),
-                    'nullable' => ($field['Null'] ?? 'YES') !== 'NO',
-                    'autoIncrement' => str_contains($extra, 'auto_increment'),
-                    'generated' => preg_match('/\b(virtual|stored|persistent) generated\b/', $extra) === 1,
+                    'type' => $type,
+                    'nullable' => $nullable,
+                    'autoIncrement' => $autoIncrement,
+                    'generated' => $generated,
+                    // SHOW COLUMNS gives Default NULL for a column without a default. An ENUM
+                    // without one takes its first member, in strict SQL mode too.
+                    'required' => !$nullable && ($field['Default'] ?? null) === null && !$autoIncrement && !$generated
+                        && !str_starts_with($type, 'enum('),
                 ];
             }
             // A fetch that fails part way would leave columns out of the list.
@@ -307,9 +324,9 @@ final readonly class SampleDataStore
      * without one, after the same checks, and a failure after the first write is reported as not
      * rolled back. Needs no global privilege: an engine or foreign keys the account cannot read
      * are reported, not refused. It refuses, before the first write, a cascading foreign key it
-     * can see, an unknown column, NULL in a column that requires a value, a grant item that was not
-     * locked, and, in a transaction, a table whose engine is no longer InnoDB (or can no longer be
-     * read) under the lock. Without a transaction nothing serializes two replacements of the same
+     * can see, an unknown column, NULL in a column that requires a value, a row that leaves out a
+     * NOT NULL column without a default, a grant item that was not locked, and, in a transaction,
+     * a table whose engine is no longer InnoDB (or can no longer be read) under the lock. Without a transaction nothing serializes two replacements of the same
      * module: run one import or clear at a time.
      *
      * @param array<string, list<array<string, mixed>>> $fixtures
@@ -363,6 +380,11 @@ final readonly class SampleDataStore
                         }
                         if ($value === null && !$fields[$column]['nullable'] && !$fields[$column]['autoIncrement']) {
                             throw new \RuntimeException("NULL in the required column $column of $table. No sample rows were modified.");
+                        }
+                    }
+                    foreach ($fields as $column => $field) {
+                        if ($field['required'] && !array_key_exists($column, $row)) {
+                            throw new \RuntimeException("The required column $column of $table is missing from a row. No sample rows were modified.");
                         }
                     }
                 }
