@@ -76,7 +76,10 @@ class Breadcrumb
         require_once $xoops->path('class/template.php');
         $breadcrumbTpl = new \XoopsTpl();
         $breadcrumbTpl->assign('breadcrumb', $this->bread);
-        $html = $breadcrumbTpl->fetch('db:' . $this->template);
+        // The module's template when it registers one, else the package default.
+        $html = $breadcrumbTpl->fetch(
+            \Xoops\ModuleTools\Internal\Presentation\PackageTemplate::resolve($breadcrumbTpl, $this->template, 'moduletools_common_breadcrumb.tpl')
+        );
         unset($breadcrumbTpl);
 
         return $html;

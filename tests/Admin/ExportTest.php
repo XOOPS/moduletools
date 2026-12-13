@@ -24,6 +24,9 @@ final class ExportTest extends TestCase
         yield 'negative number stays numeric' => ['-12.5', '-12.5'];
         yield 'positive sign is still a formula' => ['+1', "'+1"];
         yield 'positive exponent is still a formula' => ['+1e3', "'+1e3"];
+        yield 'formula after leading spaces' => [' =1+2', "' =1+2"];
+        yield 'at after leading spaces' => ['  @SUM(1)', "'  @SUM(1)"];
+        yield 'text after leading spaces' => ['  hello', '  hello'];
         yield 'unsigned number' => ['1e3', '1e3'];
         yield 'plain text' => ['hello', 'hello'];
         yield 'empty' => ['', ''];

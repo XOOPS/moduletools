@@ -17,6 +17,11 @@ if (!class_exists('XoopsObjectTree')) {
 if (!class_exists('XoopsPersistableObjectHandler')) {
     class XoopsPersistableObjectHandler
     {
+        /** A new object of the handler's class, as in core. */
+        public function create($isNew = true)
+        {
+            return new XoopsObject();
+        }
     }
 }
 

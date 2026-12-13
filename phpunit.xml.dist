@@ -8,6 +8,10 @@
     <testsuites>
         <testsuite name="ModuleTools">
             <directory>tests</directory>
+            <!-- These need a XOOPS core (kernel classes or a database); they run in a core checkout. -->
+            <exclude>tests/ModuleToolsConformanceTest.php</exclude>
+            <exclude>tests/SampleForeignKeyTest.php</exclude>
+            <exclude>tests/StandardGatewayAndExportTest.php</exclude>
         </testsuite>
     </testsuites>
     <source>
