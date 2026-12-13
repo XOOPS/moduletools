@@ -145,7 +145,7 @@ foreach ([
         'coupling'           => ['xoops-runtime'],
         'target_package'     => 'xoops/xmf',
         'target_symbol'      => 'Xmf\\Permissions\\CoreGroupPermissionGateway',
-        'target_min_version' => '1.5',
+        'target_min_version' => '1.4',
         'target_owner'       => 'XMF permissions maintainers',
         'target_status'      => 'provisional',
         'availability'       => 'delegate-now',

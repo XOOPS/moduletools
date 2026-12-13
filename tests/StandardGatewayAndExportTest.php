@@ -49,7 +49,9 @@ final class StandardGatewayAndExportTest extends TestCase
         $db->failFetch = false;
         $db->events = [];
         self::assertSame(GroupPermissionSynchronizer::RESTORED, $permission->replaceWithOutcome('view', 4, [3]));
-        self::assertSame([$acquire, 'snapshot', 'add 3', 'delete', 'add 2', 'add 5', $release], $db->events);
+        // The failed add changed nothing: a fresh read under the lock still shows groups 2 and 5,
+        // so they are left alone (XMF 1.4.0).
+        self::assertSame([$acquire, 'snapshot', 'add 3', 'snapshot', $release], $db->events);
     }
 
     #[Test]

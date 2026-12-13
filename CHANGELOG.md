@@ -15,6 +15,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   constructor, a field listed twice once, and skips names the object does not have. It followed the
   object's field order. The names in `$fields` are compared with the field names as strings; 1.7.4
   compared them strictly, type included.
+- `Admin\Export` CSV cells go through helpers' `Str::escapeCsvCell()`. A cell whose first
+  character after leading ASCII white space is `=`, `+`, `-` or `@` now gets the `'` prefix too
+  (`" =1+2"`); 1.7.4 looked at the first character only. A value that starts with `-` and is
+  numeric is still left alone.
 - `Bootstrap::checkRuntime()` / `assertRuntime()` and `Module\Dependency::checkModule()` /
   `requireModule()` drop a pre-release suffix (`-alpha`, `-beta`, `-rc`, with an optional number)
   only where it ends the version: `1.0-rc1-hotfix` is compared as it is, no longer as `1.0-hotfix`.
@@ -36,7 +40,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   any string that began with `http://` or `https://`. `localPath()` keeps its rules; both now
   delegate to helpers' `Service\Url`.
 - `Admin\ObjectController` redirects after a save or a deletion through helpers'
-  `Url::onSiteTarget()`. A local path is kept, as before. An absolute URL is kept when its scheme,
+  `Url::onSiteTarget()`. A target, local or absolute, whose path (the part before any `?` or `#`)
+  holds an encoded slash or backslash (`%2f`, `%5c`, any case), or that starts or ends with a
+  space, gives the script's own path. Otherwise a local path is kept, as before. An absolute URL is
+  kept when its scheme,
   host and port are `XOOPS_URL`'s and its path, after `.` and `..` segments are resolved, is the
   site's path or lies under it; the path is compared case-sensitively, where 1.7.4 compared the
   whole URL prefix case-insensitively. `XOOPS_URL` without a trailing slash is now kept, and a URL
@@ -46,8 +53,11 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   is removed.
 - `Common\Highlighter::highlight()` delegates to `Xmf\Highlighter::applyPlainText()`: text that is
   not valid UTF-8 is highlighted too (it was returned escaped, without marks), and the terms are
-  deduplicated case-insensitively and at most 32 of them used, the longest first (length in bytes,
-  which for text outside ASCII is not the number of characters).
+  deduplicated case-insensitively (without the mbstring extension, only ASCII case variants count
+  as one term) and at most 32 of them used, the longest first. In valid UTF-8
+  text, length counts characters, and a term that is not valid UTF-8 is left out. In other text,
+  length counts bytes, only ASCII letters match case-insensitively, and a match never splits a
+  valid UTF-8 character.
 - `Common\PaginationState` takes a limit of 0 or less as one item per page; it used 20. Its
   arithmetic is now helpers' `Utility\Pagination`, in integers, so very large item counts give the
   right number of pages; `limitClause()` stays here.
@@ -94,9 +104,15 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   longer fall back to `$_ENV['SCRIPT_NAME']` when the server sets none (`xoops_getenv()` did).
 - `Permission\ItemPermission::replace()` goes through XMF's `GroupPermissionSynchronizer`. It writes
   nothing when the item already has exactly the requested groups. Otherwise it grants the missing
-  groups first, then rewrites the item, in ascending group id order. When a write fails it tries to
-  put the previous grants back and returns false, whether or not that worked
-  (`replaceWithOutcome()` tells the two apart); a gateway call that throws counts as a failed call.
+  groups first, then rewrites the item, in ascending group id order. When granting the missing
+  groups or the delete fails, it reads the grants again. If they are still the previous ones, it
+  leaves them alone (`RESTORED` after a failed grant, `NOT_REMOVED` after a failed delete).
+  Otherwise it tries to put them back. When a grant fails after the delete, it puts the previous
+  grants back directly. It returns false in every one of these cases. `RESTORE_FAILED` means that
+  read or the restore failed, and the item may lack grants or hold extra ones. A gateway call that
+  throws counts as a failed call. The
+  permission name must match `[A-Za-z][A-Za-z0-9_]{0,63}` exactly; a trailing line break is
+  refused too.
   With `XoopsPermissionGateway` the item holds a named lock on the handler's connection while it is
   rewritten, which keeps out other writers that take the same lock, and nothing is written (false)
   when the current grants cannot be read or the lock is not acquired.

@@ -85,7 +85,8 @@ final readonly class ObjectController
                     if ('' === $name) {
                         continue;
                     }
-                    // replace() restores the previous grants on failure; the object stays saved,
+                    // replace() keeps or puts back the previous grants on failure where it can
+                    // (replaceWithOutcome() says whether it could); the object stays saved,
                     // so report the failure instead of redirecting with a success message.
                     if (!$permissions->replace($name, (int) $object->getVar($key, 'n'), array_map(intval(...), (array) ($_POST[$name] ?? [])))) {
                         return false;
@@ -187,7 +188,9 @@ final readonly class ObjectController
 
     /**
      * A redirect target that stays on this site: a local path, or an absolute URL under XOOPS_URL
-     * (the referer is absolute by nature). Anything else falls back to the current script.
+     * (the referer is absolute by nature). Anything else falls back to the current script, as
+     * does a target whose path holds an encoded slash or backslash (%2f, %5c) or that starts or
+     * ends with a space.
      */
     private static function onSiteTarget(string $target): string
     {

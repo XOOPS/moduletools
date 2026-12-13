@@ -227,6 +227,9 @@ final class DirectoryCheckerTest extends TestCase
 
         try {
             self::assertTrue(DirectoryChecker::createDirectory($base . '/a/b', 0555, $base));
+            // PHP 8.2 keeps the fileperms() that the path check took of a new level in its stat
+            // cache after chmod() (the disk has 0555); a real status page is a new request.
+            clearstatcache();
             self::assertSame(0555, fileperms($base . '/a') & 0777);
             self::assertSame(0555, fileperms($base . '/a/b') & 0777);
             // The umask does not narrow a mode that is applied.

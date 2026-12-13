@@ -85,8 +85,11 @@ final readonly class ItemPermission
      *
      * For the core gateway, XMF's own core gateway is built over the same handler (and so the
      * same connection): an unreadable current state writes nothing, and the item is locked
-     * against other writers while it is rewritten. Any other gateway is adapted. A failed
-     * grant puts the previous grants back.
+     * against other writers while it is rewritten. Any other gateway is adapted. When granting
+     * the missing groups or the delete fails, the grants are read again and left alone if they
+     * are still the previous ones (RESTORED, or NOT_REMOVED after the delete), else put back.
+     * When a grant fails after the delete, they are put back directly (RESTORED). When that read
+     * or the restore fails, the item may lack grants or hold extra ones (RESTORE_FAILED).
      *
      * @param list<int> $groupIds
      */
@@ -119,7 +122,7 @@ final readonly class ItemPermission
 
     private function assertName(string $name): void
     {
-        if (1 !== preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name)) {
+        if (1 !== preg_match('/\A[A-Za-z][A-Za-z0-9_]{0,63}\z/', $name)) {
             throw new \InvalidArgumentException('Invalid permission name.');
         }
     }

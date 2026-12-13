@@ -566,7 +566,8 @@ final class PermissionImportTest extends TestCase
     public function testATableNameThatBecomesAnIntegerKeyIsRefused(): void
     {
         try {
-            new SampleDataStore(new ImportDatabase(), 2, ['42']);
+            // The constructor refuses it, so clear() is never reached.
+            (new SampleDataStore(new ImportDatabase(), 2, ['42']))->clear();
             self::fail('A table name such as 42 must be refused.');
         } catch (\RuntimeException $e) {
             self::assertSame('The module sample-data manifest contains an invalid table.', $e->getMessage());
