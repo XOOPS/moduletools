@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [Unreleased]
+
+### Changed
+
+- Allow `xoops/helpers` ^2.0 alongside ^1.2. Existing 1.x installations can keep their current major version.
+
 ## [1.8.0] — 2026-12-13
 
 ### Changed
