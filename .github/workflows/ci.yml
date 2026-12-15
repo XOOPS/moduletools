@@ -37,16 +37,17 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Install dependencies
-        if: ${{ !matrix.helpers }}
-        run: composer install --prefer-dist --no-interaction --no-progress
-
-      - name: Install dependencies with Helpers ${{ matrix.helpers }}
-        if: matrix.helpers
-        run: composer update --with "xoops/helpers:${{ matrix.helpers }}" --prefer-dist --no-interaction --no-progress
-
       - name: Validate composer.json
         run: composer validate --strict
+
+      - name: Select Helpers version for this job
+        if: matrix.helpers
+        env:
+          HELPERS_VERSION: ${{ matrix.helpers }}
+        run: composer require "xoops/helpers:$HELPERS_VERSION" --no-update --no-interaction
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Quality gate
         run: composer qa
