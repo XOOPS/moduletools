@@ -12,12 +12,17 @@ permissions:
 
 jobs:
   qa:
-    name: QA (PHP ${{ matrix.php }})
+    name: QA (PHP ${{ matrix.php }}${{ matrix.helpers && format(' / Helpers {0}', matrix.helpers) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ['8.2', '8.3', '8.4', '8.5']
+        include:
+          - php: '8.3'
+            helpers: '1.2.1'
+          - php: '8.4'
+            helpers: '2.0.x-dev'
 
     steps:
       - uses: actions/checkout@v7
@@ -32,11 +37,17 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
       - name: Validate composer.json
         run: composer validate --strict
+
+      - name: Select Helpers version for this job
+        if: matrix.helpers
+        env:
+          HELPERS_VERSION: ${{ matrix.helpers }}
+        run: composer require "xoops/helpers:$HELPERS_VERSION" --no-update --no-interaction
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Quality gate
         run: composer qa
