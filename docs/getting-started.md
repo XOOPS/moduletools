@@ -327,7 +327,8 @@ match (\Xmf\Request::getCmd('op', '')) {
 };
 ```
 
-Import and clear share a per-module database lock. A busy or unavailable lock stops
+Drain older workers before enabling sample replacement during a rolling upgrade.
+Import and clear share a per-module lock scoped to the current database. A busy or unavailable lock stops
 replacement before any writes. Back up the tables first. Non-transactional engines
 cannot roll back partial writes. Both operations refuse a known cascading delete.
 When metadata visibility is limited, the result reports unverified tables even

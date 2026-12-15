@@ -333,7 +333,7 @@ final readonly class SampleDataStore
             return ['untransacted' => [], 'unverifiedForeignKeys' => []];
         }
         $scope = $this->db->prefix('modules') . ':samples:' . $this->moduleId;
-        $name = $this->db->quote(hash('sha256', $scope));
+        $name = "SHA2(CONCAT(DATABASE(), '/', " . $this->db->quote($scope) . "), 256)";
         $release = false;
         try {
             $lock = $this->firstRow("SELECT GET_LOCK($name, 5) AS sample_lock", $release);
@@ -433,7 +433,12 @@ final readonly class SampleDataStore
             foreach ($fixtures as $table => $rows) {
                 $name = $this->quotedTable($table);
                 $touched[] = $table;
-                $this->execute("DELETE FROM $name" . $this->scope($table), "clear $table");
+                $scope = $this->scope($table);
+                if ($table === 'group_permission') {
+                    // A new item can appear after the census on non-transactional tables.
+                    $scope .= ' AND gperm_itemid IN (' . implode(',', array_keys($lockedItems)) . ')';
+                }
+                $this->execute("DELETE FROM $name" . $scope, "clear $table");
                 foreach ($rows as $row) {
                     $keys = implode('`, `', array_keys($row));
                     // A YAML true/false is 1/0, as for a boolean column; (string) false would be ''.
@@ -683,6 +688,10 @@ final readonly class SampleDataStore
         try {
             $result = $this->db->query($sql);
         } catch (\Throwable) {
+            if ($release !== null) {
+                // An unconfirmed query must not release another hold on this session.
+                error_log('ModuleTools could not confirm sample lock acquisition. Close this database session.');
+            }
             return false;
         }
         if ($result === false) {

@@ -72,6 +72,8 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::expected(['group_permission'], 'replaced'), $store->load($this->directory, $handler));
         self::assertSame(['+3', '+8', 'start', 'fk:group_permission', 'census', 'delete:group_permission', 'insert:group_permission', 'commit', '-8', '-3'], $db->events);
 
+        self::assertSame('DELETE FROM `test_group_permission` WHERE gperm_modid = 2 AND gperm_itemid IN (3,8)', $db->lastDelete);
+        self::assertStringContainsString('DATABASE()', $db->lockQuery);
         $db->events = [];
         $db->changed = true;
         try {
@@ -694,6 +696,8 @@ final class ImportDatabase
     public array $cascades = [];
     /** the referential-constraints query succeeds, but fetching its row fails */
     public bool $failFetch = false;
+    public string $lastDelete = '';
+    public string $lockQuery = '';
     public bool $sampleBusy = false;
     public bool $lostAnswer = false;
     /** @var list<string> */
@@ -726,6 +730,9 @@ final class ImportDatabase
             }
         } elseif (in_array($verb, ['delete', 'insert'], true)) {
             $this->events[] = "$verb:$table";
+            if ($verb === 'delete') {
+                $this->lastDelete = $sql;
+            }
             if ($verb === 'insert') {
                 $this->inserts[] = $sql;
                 return $table !== $this->failInsertInto;
@@ -744,6 +751,7 @@ final class ImportDatabase
         $rows = [];
         if (str_contains($sql, ' AS sample_lock')) {
             $acquire = str_contains($sql, 'GET_LOCK');
+            $this->lockQuery = $sql;
             $this->sampleLocks[] = $acquire ? 'acquire' : 'release';
             if (!$acquire || !$this->lostAnswer) {
                 $rows[] = ['sample_lock' => $acquire && $this->sampleBusy ? 0 : 1];
