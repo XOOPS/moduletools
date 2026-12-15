@@ -50,6 +50,8 @@ final class ModeVersionAndShareLinkTest extends TestCase
         SocialBookmarks::render('https://example.org/a', 'A');
         $bar = SocialBookmarks::render('https://example.org/b', 'B', ['copy']);
         self::assertStringContainsString('<style>', $bar);
+        self::assertStringContainsString('href="https://example.org/b"', $bar);
+        self::assertStringContainsString(trim((string) file_get_contents(dirname(__DIR__) . '/resources/social-bookmarks.js')), $bar);
         self::assertStringContainsString('if(!window.mtoolsCopy){window.mtoolsCopy=1;', $bar);
         self::assertStringContainsString('data-mtools-copy="https://example.org/b"', $bar);
     }

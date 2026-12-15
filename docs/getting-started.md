@@ -327,9 +327,13 @@ match (\Xmf\Request::getCmd('op', '')) {
 };
 ```
 
-`loadData()` and `clearData()` refuse, changing nothing, when another table's foreign key would
-cascade on delete. Two cases are not checked: a cascade from a table in a database the site's
-database account cannot see, and triggers on the tables written (they run as usual).
+Import and clear share a per-module database lock. A busy or unavailable lock stops
+replacement before any writes. Back up the tables first. Non-transactional engines
+cannot roll back partial writes. Both operations refuse a known cascading delete.
+When metadata visibility is limited, the result reports unverified tables even
+if no cascade was visible. This warning comes after replacement. Check foreign
+keys and triggers before starting. A mixed-source permission file leaves grants
+unchanged and still reports the number of invalid rows.
 
 The admin buttons appear when the `displaySampleButton` preference (see `StandardConfig`) is on:
 
@@ -337,6 +341,13 @@ The admin buttons appear when the `displaySampleButton` preference (see `Standar
 // admin/index.php
 \Xoops\ModuleTools\Common\TestdataButtons::loadButtonConfig($adminObject, $helper, $helper->getConfig('displaySampleButton'));
 ```
+
+## Copy links with a strict script policy
+
+Serve `resources/social-bookmarks.js` from your own public assets directory
+and load it once with a deferred script tag. It handles all share bars when
+inline scripts are blocked. A browser without clipboard support can still
+copy the link address from the context menu.
 
 ## Language constants
 
