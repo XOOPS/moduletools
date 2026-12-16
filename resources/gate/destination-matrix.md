@@ -338,6 +338,7 @@
 | `Xoops\ModuleTools\Common\TestdataSample::$xoopsConfig` | property | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 5 | `missing` |
 | `Xoops\ModuleTools\Common\TestdataSample::__construct()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |
 | `Xoops\ModuleTools\Common\TestdataSample::clearData()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |
+| `Xoops\ModuleTools\Common\TestdataSample::dataSets()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |
 | `Xoops\ModuleTools\Common\TestdataSample::exportSchema()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |
 | `Xoops\ModuleTools\Common\TestdataSample::generateData()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |
 | `Xoops\ModuleTools\Common\TestdataSample::loadData()` | method | migrate-to-target (await-4.0) | migrate-on-4.0 | `Xmf\Module\Testdata` | provisional | 0 | `missing` |

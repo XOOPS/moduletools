@@ -1,0 +1,314 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Internal;
+
+/*
+ You may not change or alter any portion of this comment or credits
+ of supporting developers from this source code or any supporting source code
+ which is considered copyrighted (c) material of the original comment or credit authors.
+*/
+
+/**
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @author    XOOPS Development Team
+ */
+
+use Xmf\Yaml;
+use Xoops\Helpers\Utility\Filesystem;
+
+/**
+ * @internal The client selects an id, never a filesystem path.
+ * @phpstan-type Entry array{path: string, language: string, label: string, created: string, version: string, count: int, local: bool, fingerprint: string}
+ */
+final readonly class SampleSets
+{
+    public function __construct(private string $root, private string $receipts)
+    {
+        if (!is_dir($root) || PathContainment::isLink($root) || !PathContainment::isSafePath($root)) {
+            throw new \RuntimeException('Invalid testdata directory.');
+        }
+    }
+
+    /** @return array<string, Entry> */
+    public function scan(): array
+    {
+        $sets = [];
+        foreach ($this->directories($this->root) as $language => $directory) {
+            if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $language)) {
+                continue;
+            }
+            $this->collect($sets, $directory, $language, $language);
+        }
+
+        return $sets;
+    }
+
+    /** @return array<string, string> */
+    private function directories(string $parent): array
+    {
+        $paths = [];
+        foreach (scandir($parent) ?: [] as $name) {
+            $path = $parent . '/' . $name;
+            if (
+                !str_starts_with($name, '.') && !str_contains($name, '..') && !str_contains($name, '\\')
+                && strtolower($name) !== 'uploads' && is_dir($path) && $this->safe($path)
+            ) {
+                $paths[(string) $name] = $path;
+            }
+        }
+
+        return $paths;
+    }
+
+    private function safe(string $path): bool
+    {
+        return !PathContainment::isLink($path) && Filesystem::isWithin($path, $this->root);
+    }
+
+    /** @param array<string, Entry> $sets */
+    private function collect(array &$sets, string $path, string $id, string $language): void
+    {
+        $files = [];
+        foreach (scandir($path) ?: [] as $name) {
+            if ('.' === $name || '..' === $name) {
+                continue;
+            }
+            $file = $path . '/' . $name;
+            if (!$this->safe($file)) {
+                return;
+            }
+            if (is_file($file) && preg_match('/\.ya?ml$/iD', $name)) {
+                $files[] = $file;
+            }
+        }
+        if ([] !== $files) {
+            $manifest = $path . '/manifest.json';
+            $raw = is_file($manifest) && filesize($manifest) <= 65536 ? (string) file_get_contents($manifest) : '';
+            $meta = json_decode($raw, true);
+            $created = is_string($meta['created'] ?? null) ? $meta['created'] : gmdate('Y-m-d\TH:i:s\Z', (int) filemtime($files[0]));
+            $label = is_string($meta['label'] ?? null) ? trim($meta['label']) : '';
+            $rows = $meta['rows'] ?? null;
+            if (!is_array($rows) || [] === $rows || count(array_filter($rows, 'is_int')) !== count($rows)) {
+                $rows = [];
+                foreach ($files as $file) {
+                    $data = filesize($file) <= 2097152 ? Yaml::readWrapped($file) : null;
+                    $rows[] = is_array($data) ? count($data) : 0;
+                }
+            }
+            $receipt = $this->receipt($id);
+            $fingerprint = hash('sha256', $raw);
+            $local = 1 === preg_match('~^[^/]+/Exports-\d{4}(?:-\d{2}){5}-[a-f0-9]{8}$~D', $id)
+                && '' !== $raw && is_file($receipt) && !PathContainment::isLink($receipt)
+                && hash_equals($fingerprint, (string) file_get_contents($receipt));
+            if ('' === $label) {
+                $label = str_starts_with(basename($path), 'Exports-') ? $created : basename($path);
+            }
+            $sets[$id] = [
+                'path' => $path, 'language' => $language, 'created' => $created,
+                'label' => $label,
+                'version' => is_string($meta['module_version'] ?? null) ? $meta['module_version'] : '',
+                'count' => (int) array_sum($rows), 'local' => $local, 'fingerprint' => $fingerprint,
+            ];
+        }
+        foreach ($this->directories($path) as $name => $subdir) {
+            $this->collect($sets, $subdir, $id . '/' . $name, $language);
+        }
+    }
+
+    /** @return Entry */
+    public function resolve(string $id): array
+    {
+        clearstatcache(true);
+        if (str_contains($id, '..') || PathContainment::isLink($this->root)) {
+            throw new \RuntimeException('Invalid sample data set.');
+        }
+        return $this->scan()[$id] ?? throw new \RuntimeException('Unknown sample data set.');
+    }
+
+    private function receipt(string $id): string
+    {
+        if (PathContainment::isLink($this->receipts)) {
+            throw new \RuntimeException('Invalid local receipt directory.');
+        }
+        return $this->receipts . '/moduletools-' . hash('sha256', realpath($this->root) . '/' . $id) . '.sha256';
+    }
+
+    /**
+     * Finish the still-private staging directory before the store publishes it.
+     *
+     * @param array<string, array<string, string>> $uploads Table => column => relative upload folder.
+     */
+    public function manifest(string $staging, string $id, string $label, string $version, array $uploads = []): void
+    {
+        $rows = [];
+        $language = dirname($id);
+        $files = [];
+        $checksums = [];
+        foreach (scandir($staging) ?: [] as $name) {
+            if (!str_ends_with($name, '.yml')) {
+                continue;
+            }
+            $table = substr($name, 0, -4);
+            $records = Yaml::readWrapped($staging . '/' . $name);
+            if (!is_array($records)) {
+                throw new \RuntimeException('Cannot count the exported rows.');
+            }
+            $rows[$table] = count($records);
+            $checksums[$name] = hash_file('sha256', $staging . '/' . $name);
+            foreach ($uploads[$table] ?? [] as $column => $folder) {
+                foreach (array_unique(array_column($records, $column)) as $filename) {
+                    if (is_string($filename) && '' !== $filename) {
+                        $relative = ltrim($folder . '/' . $filename, '/');
+                        $files[$relative] = $this->exportFile($relative, $staging);
+                    }
+                }
+            }
+        }
+        $manifest = json_encode([
+            'label' => trim($label), 'language' => $language, 'created' => gmdate('Y-m-d\TH:i:s\Z'),
+            'module_version' => $version, 'rows' => $rows, 'uploads' => $files, 'checksums' => $checksums,
+        ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+        if ([] === $rows || strlen($manifest) > 65536 || file_put_contents($staging . '/manifest.json', $manifest) !== strlen($manifest)) {
+            throw new \RuntimeException('Cannot write the export manifest.');
+        }
+        $receipt = $this->receipt($id);
+        $handle = fopen($receipt, 'xb');
+        if (!$handle) {
+            throw new \RuntimeException('Cannot register the local export.');
+        }
+        try {
+            if (fwrite($handle, hash('sha256', $manifest)) !== 64) {
+                throw new \RuntimeException('Cannot register the local export.');
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    private function exportFile(string $relative, string $staging): string
+    {
+        $source = XOOPS_UPLOAD_PATH . '/' . basename(dirname($this->root));
+        $file = $source . '/' . $relative;
+        $target = $staging . '/uploads/' . $relative;
+        if (
+            !Webmaster::isCurrentUser() || !self::validAsset($relative) || !is_file($file)
+            || !Filesystem::isWithin($file, $source) || PathContainment::isLink($source) || PathContainment::isLink($file)
+            || !$this->safe($target) || (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true))
+            || !copy($file, $target)
+        ) {
+            throw new \RuntimeException('Cannot export a referenced upload.');
+        }
+
+        return (string) hash_file('sha256', $target);
+    }
+
+    /** @return list<array{string, string}> */
+    public function uploadPairs(string $directory): array
+    {
+        $source = $directory . '/uploads';
+        if (!file_exists($source) && !PathContainment::isLink($source)) {
+            return [];
+        }
+        if (!$this->safe($source) || !is_dir($source)) {
+            throw new \RuntimeException('Unsafe upload directory.');
+        }
+        $this->validateAssets($source, '');
+        $target = XOOPS_UPLOAD_PATH . '/' . basename(dirname($this->root));
+        if (PathContainment::isLink($target) || !Filesystem::isWithin($target, XOOPS_UPLOAD_PATH)) {
+            throw new \RuntimeException('Unsafe upload destination.');
+        }
+
+        return [[$source, $target]];
+    }
+
+    private function validateAssets(string $source, string $prefix): void
+    {
+        foreach (scandir($source . '/' . $prefix) ?: [] as $name) {
+            if ('.' === $name || '..' === $name) {
+                continue;
+            }
+            $relative = $prefix . $name;
+            $path = $source . '/' . $relative;
+            if (!$this->safe($path)) {
+                throw new \RuntimeException('Unsafe sample upload path.');
+            }
+            if (is_dir($path)) {
+                $this->validateAssets($source, $relative . '/');
+            } elseif (!is_file($path) || !self::validAsset($relative)) {
+                throw new \RuntimeException('Unexpected sample upload.');
+            }
+        }
+    }
+
+    private static function validAsset(string $relative): bool
+    {
+        return 1 === preg_match('~^(?:[\w-]+/)*[\w -]+\.(?:jpg|jpeg|png|webp|gif|pdf|txt|zip)$~iuD', $relative);
+    }
+
+    /**
+     * Inspect the entire tree before the first unlink. A receipt authenticates the manifest,
+     * which identifies the original files, including every upload.
+     */
+    public function delete(string $id): void
+    {
+        $set = $this->resolve($id);
+        if (!$set['local']) {
+            throw new \RuntimeException('Only a local export can be deleted.');
+        }
+        $directory = $set['path'];
+        $manifest = $directory . '/manifest.json';
+        $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+        $expected = ['manifest.json' => $set['fingerprint']];
+        foreach ($data['rows'] as $name => $count) {
+            $expected[$name . '.yml'] = $data['checksums'][$name . '.yml'];
+        }
+        foreach ($data['uploads'] ?? [] as $name => $hash) {
+            $expected['uploads/' . $name] = $hash;
+        }
+        $paths = [];
+        $this->inspect($directory, '', $expected, $paths);
+        if ([] !== $expected) {
+            throw new \RuntimeException('The export is incomplete.');
+        }
+        foreach ($paths as $path) {
+            if (!$this->safe($path) || !(is_dir($path) ? rmdir($path) : unlink($path))) {
+                throw new \RuntimeException('Unable to finish deleting the export.');
+            }
+        }
+        if (!$this->safe($directory) || !rmdir($directory) || !unlink($this->receipt($id))) {
+            throw new \RuntimeException('Unable to finish removing the export.');
+        }
+    }
+
+    /**
+     * @param array<string, ?string> $expected
+     * @param list<string> $paths
+     */
+    private function inspect(string $root, string $prefix, array &$expected, array &$paths): void
+    {
+        foreach (scandir($root . '/' . $prefix) ?: [] as $name) {
+            if ('.' === $name || '..' === $name) {
+                continue;
+            }
+            $relative = $prefix . $name;
+            $path = $root . '/' . $relative;
+            if (!$this->safe($path)) {
+                throw new \RuntimeException('Linked files and folders are not permitted.');
+            }
+            if (is_dir($path) && str_starts_with($relative . '/', 'uploads/')) {
+                $this->inspect($root, $relative . '/', $expected, $paths);
+            } elseif (is_file($path) && array_key_exists($relative, $expected)) {
+                if (null !== $expected[$relative] && $expected[$relative] !== hash_file('sha256', $path)) {
+                    throw new \RuntimeException('Unexpected export file contents.');
+                }
+                unset($expected[$relative]);
+            } else {
+                throw new \RuntimeException('Unexpected entry in the export.');
+            }
+            $paths[] = $path;
+        }
+    }
+}

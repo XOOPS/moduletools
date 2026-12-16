@@ -104,6 +104,7 @@
         "symbols/Xoops\\ModuleTools\\Testdata\\StrictYamlParser:added",
         "symbols/Xoops\\ModuleTools\\Testdata\\TableSpec:added",
         "symbols/Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter:added",
-        "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/generateData:added"
+        "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/generateData:added",
+        "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/dataSets:added"
     ]
 }

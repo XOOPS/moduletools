@@ -25,6 +25,7 @@ use Xoops\ModuleTools\Testdata\GenerationMode;
 use Xoops\ModuleTools\Testdata\Generator;
 use Xoops\ModuleTools\Testdata\XoopsDbRowWriter;
 use Xoops\ModuleTools\Internal\SampleFolders;
+use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\PathContainment;
 
@@ -112,14 +113,69 @@ class TestdataSample
     public function loadData(): void
     {
         $this->assertAuthorizedOrThrow();
+        $this->importSamples();
+    }
+
+    /** Handle the datasets operation before the consumer sends its admin header. */
+    public function dataSets(): string
+    {
+        try {
+            if (!self::runtimeUserIsAdmin() || 'POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+                throw new \RuntimeException('Administrator POST required.');
+            }
+            $store = $this->store();
+            $module = $this->modHelper->getModule();
+            if (!$module->getInfo('testdata_sets')) {
+                throw new \RuntimeException('Data set management is unavailable.');
+            }
+            $catalog = SampleDataStore::catalog($this->modHelper->path('testdata'));
+            $form = new SampleSetForm($this->moduleDirName, self::runtimeSecurity());
+            $version = (string) $module->getVar('version');
+            $task = $_POST['task'] ?? null;
+            $id = $_POST['dataset'] ?? '';
+            if ('export' === $task) {
+                $form->authorize($_POST);
+                $label = $_POST['label'] ?? '';
+                if (!is_string($label) || mb_strlen($label) > 100 || preg_match('/[\x00-\x1F]/', $label)) {
+                    throw new \RuntimeException('Invalid export label.');
+                }
+                $uploads = $module->getInfo('testdata_uploads') ?: [];
+                $store->export($this->fixtureDirectory(true), $label, $version, $uploads);
+                $this->redirect(1, $this->label('SAVE_SAMPLEDATA_SUCCESS', 'Tables exported.'));
+                return '';
+            }
+            if (!is_string($id) || !is_string($task)) {
+                throw new \RuntimeException('Invalid data set request.');
+            }
+            $confirmation = $form->confirm($catalog, $id, $task, $version, $_POST);
+            if (null !== $confirmation) {
+                return $confirmation;
+            }
+            if ('delete' === $task) {
+                $catalog->delete($id);
+                $this->redirect(1, $this->label('DATASET_DELETED', 'Data set removed.'));
+            } else {
+                $set = $catalog->resolve($id);
+                $pairs = $id === $set['language'] ? null : $catalog->uploadPairs($set['path']);
+                $this->importSamples($set['path'], $pairs);
+            }
+            return '';
+        } catch (\Throwable $error) {
+            return '<p role="alert">' . HtmlBuilder::escape($error->getMessage()) . '</p>';
+        }
+    }
+
+    /** @param null|list<array{string, string}> $pairs */
+    private function importSamples(?string $directory = null, ?array $pairs = null): void
+    {
         try {
             $store = $this->store();
-            $configurator = new Configurator($this->modHelper->path());
+            $pairs ??= (new Configurator($this->modHelper->path()))->copyTestFolders;
             $handler = xoops_getHandler('groupperm');
             if (!is_object($handler)) {
                 throw new \RuntimeException('The XOOPS group permission handler is unavailable.');
             }
-            $import = $store->load($this->fixtureDirectory(), $handler);
+            $import = $store->load($directory ?? $this->fixtureDirectory(), $handler);
         } catch (\Throwable $error) {
             $this->redirect(5, HtmlBuilder::escape($error->getMessage()));
             return;
@@ -137,7 +193,7 @@ class TestdataSample
         $notes .= $this->replacementNotes($import);
         $files = [];
         try {
-            $failed = array_column(SampleFolders::copy($configurator->copyTestFolders, static function (string $path) use (&$files): void {
+            $failed = array_column(SampleFolders::copy($pairs, static function (string $path) use (&$files): void {
                 $files[] = $path;
             }), 1);
         } catch (\Throwable $error) {
@@ -190,7 +246,8 @@ class TestdataSample
     {
         $this->assertAuthorizedOrThrow();
         try {
-            $this->store()->export($this->fixtureDirectory(true));
+            $module = $this->modHelper->getModule();
+            $this->store()->export($this->fixtureDirectory(true), '', (string) $module->getVar('version'), $module->getInfo('testdata_uploads') ?: []);
         } catch (\Throwable $error) {
             $this->redirect(5, \sprintf(
                 $this->label('SAVE_SAMPLEDATA_FAILURE', 'The export failed, and nothing was exported: %s'),
@@ -290,6 +347,9 @@ class TestdataSample
                 if (!mkdir($path, 0755) && !is_dir($path)) {
                     throw new \RuntimeException('Cannot create the sample-data directory.');
                 }
+            }
+            if (PathContainment::isLink($path)) {
+                throw new \RuntimeException('Linked sample data directories are not permitted.');
             }
             $real = realpath($path);
             if ($real === false || !is_dir($real) || !PathContainment::isInside($real, $root)) {

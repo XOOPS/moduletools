@@ -12,6 +12,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Offer Generate test data in both sample button renderers when the module has a valid map and Faker is installed. Disable unsupported languages and confirm Replace separately with table and rollback details.
 - Serialize generation with sample imports and clears. Refuse unsafe replacements and retain the database connection after transaction completion.
 
+- Select sample data by language and label. Export per-table counts, module version and declared files. Confirm imports with a version warning and delete only verified local exports.
+
 ## [1.8.2] — 2026-12-15
 
 ### Fixed

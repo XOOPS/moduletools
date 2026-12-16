@@ -17,6 +17,27 @@ legacy `mtools_setup` table are intentionally not part of this library.
 - [Migrating a module](docs/migrating-a-module.md) — replacing copied `Common` classes / the mTools module
 - [Compatibility policy](docs/compatibility-policy.md) — what stays, for how long
 
+## Sample data sets
+
+After wiring your admin dispatcher, set $modversion['testdata_sets'] = true in
+xoops_version.php. In testdata/index.php, dispatch the datasets operation to
+(new \Xoops\ModuleTools\Common\TestdataSample($helper))->dataSets() before
+sending the admin header, as in the generation example below. Both button
+renderers then show the selector. Older dispatchers keep their original links.
+
+Place default YAML in testdata/english/ or another language directory. Put
+named sets in subdirectories. A manifest.json records label, language, UTC
+creation time, module_version and rows per table. Legacy sets remain importable.
+Deleting requires the matching export receipt under XOOPS_VAR_PATH/data and
+unchanged files. A shipped folder cannot opt into deletion by naming itself
+like an export.
+
+Defaults use the configured copyTestFolders pairs. Named sets use their own
+uploads/ and restore into the module upload folder. For example, declare
+$modversion['testdata_uploads'] = ['demo_files' => ['filename' => 'files']]
+to include files referenced by that column under uploads/demo/files/. Only
+webmasters copy files. Keep other files and executable content out of samples.
+
 ## Generate test data
 
 On a test site, install fakerphp/faker ^1.24 and ship a format 1 map in

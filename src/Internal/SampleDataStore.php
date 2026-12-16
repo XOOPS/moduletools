@@ -36,8 +36,12 @@ final readonly class SampleDataStore
     private array $tables;
 
     /** @param array<int|string, mixed> $tables the manifest's table names; its keys are ignored */
-    public function __construct(private object $db, private int $moduleId, array $tables)
-    {
+    public function __construct(
+        private object $db,
+        private int $moduleId,
+        array $tables,
+        private ?string $varPath = null,
+    ) {
         if ($moduleId < 1) {
             throw new \RuntimeException('The module has no valid sample-data manifest.');
         }
@@ -52,6 +56,25 @@ final readonly class SampleDataStore
             throw new \RuntimeException('The module sample-data manifest contains duplicate tables.');
         }
         $this->tables = $names;
+    }
+
+    private static function receiptDirectory(?string $varPath): string
+    {
+        $varPath ??= defined('XOOPS_VAR_PATH') ? constant('XOOPS_VAR_PATH') : null;
+        if (!is_string($varPath) || trim($varPath) === '') {
+            throw new \RuntimeException('Sample data requires an injected variable directory or XOOPS_VAR_PATH.');
+        }
+        $directory = rtrim($varPath, '/\\') . '/data';
+        if (!is_dir($directory) || PathContainment::isLink($directory) || !Filesystem::isWithin($directory, $varPath)) {
+            throw new \RuntimeException('The sample export receipt directory is missing or invalid.');
+        }
+
+        return $directory;
+    }
+
+    public static function catalog(string $root, ?string $varPath = null): SampleSets
+    {
+        return new SampleSets($root, self::receiptDirectory($varPath));
     }
 
     /**
@@ -117,6 +140,12 @@ final readonly class SampleDataStore
     private function fixtureRows(string $directory, string $table): ?array
     {
         $file = $directory . '/' . $table . '.yml';
+        if (!file_exists($file) && !is_link($file)) {
+            $file = $directory . '/' . $table . '.yaml';
+        }
+        if (PathContainment::isLink($file)) {
+            throw new \RuntimeException("Linked sample fixture for $table.");
+        }
         $real = realpath($file);
         if ($real === false && !file_exists($file) && !is_link($file)) {
             return null;
@@ -540,10 +569,12 @@ final readonly class SampleDataStore
      * $directory. The files are written to a .partial- folder first, which is removed when the
      * export fails, and renamed only when every file is complete.
      *
+     * @param array<string, array<string, string>> $uploads
      * @return string the published folder
      */
-    public function export(string $directory): string
+    public function export(string $directory, string $label = '', string $version = '', array $uploads = []): string
     {
+        $catalog = self::catalog(dirname($directory), $this->varPath);
         $suffix = date('Y-m-d-H-i-s') . '-' . bin2hex(random_bytes(4));
         $staging = $directory . '/.partial-' . $suffix;
         $published = $directory . '/Exports-' . $suffix;
@@ -552,6 +583,8 @@ final readonly class SampleDataStore
         }
         try {
             $this->exportInto($staging);
+            $id = basename($directory) . '/' . basename($published);
+            $catalog->manifest($staging, $id, $label, $version, $uploads);
             if (!rename($staging, $published)) {
                 throw new \RuntimeException('Unable to publish the sample export.');
             }

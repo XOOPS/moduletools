@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Internal;
+
+use PHPUnit\Framework\TestCase;
+use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Common\TestdataSample;
+use Xoops\ModuleTools\Internal\SampleSetForm;
+use Xoops\ModuleTools\Internal\SampleSets;
+
+/**
+ * @category  Test
+ * @package   ModuleTools
+ * @author    XOOPS Development Team
+ * @copyright (c) 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @link      https://xoops.org
+ */
+final class SampleSetsTest extends TestCase
+{
+    private const ID = 'english/Exports-2026-12-16-14-12-01-abc01234';
+    private string $tmp;
+    private string $root;
+    private SampleSets $sets;
+    private SampleSetForm $form;
+
+    protected function setUp(): void
+    {
+        $this->tmp = sys_get_temp_dir() . '/mt-sets-' . bin2hex(random_bytes(8));
+        $this->root = $this->tmp . '/testdata';
+        mkdir($this->root . '/english/shipped', 0755, true);
+        mkdir($this->root . '/arabic');
+        mkdir($this->root . '/uploads');
+        foreach (['english', 'english/shipped', 'arabic', 'uploads'] as $set) {
+            file_put_contents($this->root . '/' . $set . '/items.yml', "- id: 1\n- id: 2\n");
+        }
+        $this->sets = new SampleSets($this->root, $this->tmp);
+        $this->form = new SampleSetForm('demo', new class {
+            private array $tokens = [];
+
+            public function createToken(int $timeout, string $name): string
+            {
+                return $this->tokens[$name] = 'valid';
+            }
+
+            public function check(bool $clear, string $value, string $name): bool
+            {
+                if (($this->tokens[$name] ?? '') !== $value) {
+                    return false;
+                }
+                unset($this->tokens[$name]);
+                return true;
+            }
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        Filesystem::deleteDirectory($this->tmp);
+    }
+
+    private function export(): string
+    {
+        $dir = $this->root . '/' . self::ID;
+        mkdir($dir);
+        file_put_contents($dir . '/items.yml', "- id: 42\n");
+        $this->sets->manifest($dir, self::ID, 'My <set>', '2.0 RC1');
+        return $dir;
+    }
+
+    public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
+    {
+        $sets = $this->sets->scan();
+        self::assertSame(['arabic', 'english', 'english/shipped'], array_keys($sets));
+        self::assertSame(2, $sets['arabic']['count']);
+        $html = $this->form->render($this->sets, 'arabic', 'index.php');
+        self::assertStringContainsString('value="arabic" data-local="0" selected', $html);
+        self::assertStringContainsString('value="delete" disabled', $html);
+        self::assertStringContainsString('<optgroup label="english">', $html);
+        self::assertStringContainsString('value="english" data-local="0" selected', $this->form->render($this->sets, 'french', 'index.php'));
+    }
+
+    public function testImportNamesTheSetAndWarnsOnDifferentModuleVersion(): void
+    {
+        $this->export();
+        $html = $this->form->render($this->sets, 'english', 'index.php');
+        self::assertStringContainsString('data-local="1"', $html);
+        $post = ['XOOPS_TOKEN_REQUEST' => 'valid'];
+        $confirm = $this->form->confirm($this->sets, self::ID, 'import', '2.0 RC2', $post);
+        self::assertStringContainsString('My &lt;set&gt;', $confirm);
+        self::assertStringContainsString('ALL current module data', $confirm);
+        self::assertStringContainsString('2.0 RC1', $confirm);
+        self::assertStringContainsString('2.0 RC2', $confirm);
+        $this->expectException(\RuntimeException::class);
+        $this->form->confirm($this->sets, self::ID, 'delete', '2.0 RC2', $post + ['confirm' => '1']);
+    }
+
+    public function testDeletesOnlyTheConfirmedLocalSet(): void
+    {
+        $dir = $this->export();
+        $this->form->render($this->sets, 'english', 'index.php');
+        $post = ['XOOPS_TOKEN_REQUEST' => 'valid'];
+        $html = $this->form->confirm($this->sets, self::ID, 'delete', '2.0', $post);
+        self::assertStringContainsString('My &lt;set&gt;', $html);
+        self::assertFileExists($dir . '/items.yml');
+        self::assertNull($this->form->confirm($this->sets, self::ID, 'delete', '2.0', $post + ['confirm' => '1']));
+        $this->sets->delete(self::ID);
+        self::assertDirectoryDoesNotExist($dir);
+        self::assertFileExists($this->root . '/english/items.yml');
+        self::assertFileExists($this->root . '/uploads/items.yml');
+    }
+
+    public function testNamedSetOwnsOnlyTheReferencedUploads(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['1']);
+        $module = basename($this->tmp);
+        $root = $this->tmp . '/' . $module . '/testdata';
+        $dir = $root . '/' . self::ID;
+        mkdir($dir, 0755, true);
+        file_put_contents($dir . '/items.yml', "- id: 1\n  filename: sample.txt\n");
+        mkdir($this->tmp . '/images');
+        file_put_contents($this->tmp . '/images/sample.txt', 'keep');
+        file_put_contents($this->tmp . '/images/other.txt', 'unrelated');
+        $sets = new SampleSets($root, $this->tmp);
+        try {
+            $sets->manifest($dir, self::ID, '', '2.0', ['items' => ['filename' => 'images']]);
+            self::assertFileExists($dir . '/uploads/images/sample.txt');
+            self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');
+            $pairs = $sets->uploadPairs($dir);
+            self::assertSame($dir . '/uploads', $pairs[0][0]);
+            self::assertSame(realpath($this->tmp), realpath($pairs[0][1]));
+            $sets->delete(self::ID);
+            self::assertFileExists($this->tmp . '/images/sample.txt');
+            self::assertFileExists($this->tmp . '/images/other.txt');
+        } finally {
+            unset($GLOBALS['xoopsUser']);
+        }
+    }
+
+    public function testRejectsUnknownName(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->sets->delete('english/unknown');
+    }
+
+    public function testRejectsTraversal(): void
+    {
+        $this->export();
+        $this->expectException(\RuntimeException::class);
+        $this->sets->delete('english/../' . self::ID);
+    }
+
+    public function testRejectsShippedSet(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->sets->delete('english/shipped');
+    }
+
+    public function testRejectsLanguageDefault(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->sets->delete('english');
+    }
+
+    public function testDatedNameAndCopiedManifestDoNotConferOwnership(): void
+    {
+        $dir = $this->export();
+        $shipped = str_replace('abc01234', 'abcd1234', self::ID);
+        rename($dir, $this->root . '/' . $shipped);
+        $this->expectException(\RuntimeException::class);
+        $this->sets->delete($shipped);
+    }
+
+    public function testRejectsUnexpectedFilesBeforeRemovingAnything(): void
+    {
+        $dir = $this->export();
+        file_put_contents($dir . '/zzz.txt', 'keep');
+        $this->expectException(\RuntimeException::class);
+        try {
+            $this->sets->delete(self::ID);
+        } finally {
+            self::assertFileExists($dir . '/items.yml');
+            self::assertFileExists($dir . '/manifest.json');
+        }
+    }
+
+    public function testRefusesALinkToAnExternalDirectory(): void
+    {
+        $dir = $this->export();
+        $link = $dir . '/uploads';
+        if ('\\' === DIRECTORY_SEPARATOR) {
+            $process = proc_open(
+                [
+                    'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+                    'New-Item -ItemType Junction -Path uploads -Target (Resolve-Path -LiteralPath ../../uploads).Path -ErrorAction Stop',
+                ],
+                [1 => ['file', 'NUL', 'w']],
+                $pipes,
+                $dir,
+            );
+            self::assertIsResource($process);
+            self::assertSame(0, proc_close($process));
+        } else {
+            self::assertTrue(symlink($this->root . '/uploads', $link));
+        }
+        $this->expectException(\RuntimeException::class);
+        try {
+            $this->sets->delete(self::ID);
+        } finally {
+            self::assertFileExists($this->root . '/uploads/items.yml');
+            self::assertFileExists($dir . '/items.yml');
+            DIRECTORY_SEPARATOR === '\\' ? rmdir($link) : unlink($link);
+        }
+    }
+
+    public function testRejectsBadToken(): void
+    {
+        $this->export();
+        $this->form->render($this->sets, 'english', 'index.php');
+        $this->expectException(\RuntimeException::class);
+        $this->form->confirm($this->sets, self::ID, 'delete', '2.0', ['XOOPS_TOKEN_REQUEST' => 'wrong']);
+    }
+
+    public function testNonAdministratorCannotDispatch(): void
+    {
+        $admin = $GLOBALS['xoopsUserIsAdmin'] ?? false;
+        $method = $_SERVER['REQUEST_METHOD'] ?? null;
+        $GLOBALS['xoopsUserIsAdmin'] = false;
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        try {
+            $helper = new class {
+                public function dirname(): string
+                {
+                    return 'demo';
+                }
+
+                public function loadLanguage(string $catalog): void
+                {
+                }
+
+                public function path(string $path): string
+                {
+                    return $path;
+                }
+            };
+            self::assertStringContainsString('Administrator POST required', (new TestdataSample($helper))->dataSets());
+        } finally {
+            $GLOBALS['xoopsUserIsAdmin'] = $admin;
+            $_SERVER['REQUEST_METHOD'] = $method;
+        }
+    }
+}

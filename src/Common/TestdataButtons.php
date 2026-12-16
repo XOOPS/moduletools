@@ -17,6 +17,8 @@ namespace Xoops\ModuleTools\Common;
  */
 
 use Xmf\Yaml;
+use Xoops\ModuleTools\Internal\SampleDataStore;
+use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xoops\ModuleTools\Testdata\FakerAvailability;
 use Xoops\ModuleTools\Testdata\FieldMap;
 use Xoops\Helpers\Utility\HtmlBuilder;
@@ -48,6 +50,18 @@ class TestdataButtons
         $tables = $module instanceof \XoopsModule ? $module->getInfo('tables') : null;
 
         return is_array($tables) && FieldMap::hasValidMap($helper->path(), $helper->dirname(), array_values($tables));
+    }
+
+    private static function selector(\Xmf\Module\Helper $helper): string
+    {
+        $module = $helper->getModule();
+        if (!$module instanceof \XoopsModule || !$module->getInfo('testdata_sets')) {
+            return '';
+        }
+        $sets = SampleDataStore::catalog($helper->path('testdata'));
+        $form = new SampleSetForm($helper->dirname(), self::runtimeSecurity());
+
+        return $form->render($sets, self::runtimeLanguage(), $helper->url('testdata/index.php?op=datasets'));
     }
 
     /** Emit the button CSS only once per request. */
@@ -117,8 +131,13 @@ class TestdataButtons
             \xoops_loadLanguage('admin/modulesadmin', 'system');
             // The data links carry the token too, so a testdata/index.php may validate it
             // directly (the reference endpoint additionally confirms load/clear via xoops_confirm()).
-            $adminObject->addItemButton(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load' . $tokenParam), 'add');
-            $adminObject->addItemButton(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save' . $tokenParam), 'add');
+            $selector = self::selector($helper);
+            if ('' !== $selector) {
+                echo $selector;
+            } else {
+                $adminObject->addItemButton(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load' . $tokenParam), 'add');
+                $adminObject->addItemButton(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save' . $tokenParam), 'add');
+            }
             if (self::canGenerate($helper)) {
                 $adminObject->addItemButton(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'), 'add');
             }
@@ -167,8 +186,13 @@ class TestdataButtons
 
         $out = self::sampleDataStyle() . '<div class="xo-sampledata">';
         if ($show) {
-            $out .= $btn(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load&amp;XOOPS_TOKEN_REQUEST=' . $token));
-            $out .= $btn(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save&amp;XOOPS_TOKEN_REQUEST=' . $token));
+            $selector = self::selector($helper);
+            if ('' !== $selector) {
+                $out .= $selector;
+            } else {
+                $out .= $btn(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load&amp;XOOPS_TOKEN_REQUEST=' . $token));
+                $out .= $btn(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save&amp;XOOPS_TOKEN_REQUEST=' . $token));
+            }
             if (self::canGenerate($helper)) {
                 $out .= $btn(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'));
             }

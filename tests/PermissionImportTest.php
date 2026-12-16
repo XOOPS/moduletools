@@ -625,15 +625,33 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::outcome(), (new SampleDataStore(new ImportDatabase(), 2, ['042']))->clear());
     }
 
+    public function testExportWithoutAVariablePathStopsBeforeAnyWrite(): void
+    {
+        $db = new ImportDatabase();
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('XOOPS_VAR_PATH');
+        try {
+            (new SampleDataStore($db, 2, ['items']))->export($this->directory);
+        } finally {
+            self::assertSame([], $db->events);
+            self::assertSame(['.', '..'], scandir($this->directory));
+        }
+    }
+
     public function testAnExportIsPublishedWholeOrLeavesNothing(): void
     {
         $db = new ImportDatabase();
-        $store = new SampleDataStore($db, 2, ['items']);
+        mkdir($this->directory . '/data');
+        $store = new SampleDataStore($db, 2, ['items'], $this->directory);
         $published = $store->export($this->directory);
         try {
             self::assertStringStartsWith($this->directory . '/Exports-', $published);
             self::assertFileExists($published . '/items.yml');
             self::assertFileExists($published . '/group_permission.yml');
+            $manifest = json_decode(file_get_contents($published . '/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+            self::assertEquals(['items' => 1, 'group_permission' => 1], $manifest['rows']);
+            self::assertSame(basename($this->directory), $manifest['language']);
+            self::assertCount(1, glob($this->directory . '/data/moduletools-*.sha256') ?: []);
             self::assertSame([], glob($this->directory . '/.partial-*'));
             self::assertSame(['start', 'read:items', 'read:group_permission', 'rollback'], $db->events, 'read in one snapshot');
             // An import cannot write a generated column or gperm_id, so neither is exported.
@@ -654,6 +672,7 @@ final class PermissionImportTest extends TestCase
             self::assertSame([], glob($this->directory . '/.partial-*', GLOB_ONLYDIR) ?: [], 'staging removed');
             self::assertCount(1, glob($this->directory . '/Exports-*', GLOB_ONLYDIR) ?: [], 'earlier export kept');
         } finally {
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($this->directory . '/data');
             $folders = [...(glob($this->directory . '/Exports-*') ?: []), ...(glob($this->directory . '/.partial-*') ?: [])];
             foreach ($folders as $folder) {
                 \Xoops\Helpers\Utility\Filesystem::deleteDirectory($folder);

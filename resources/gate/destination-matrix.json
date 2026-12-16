@@ -14734,6 +14734,39 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\TestdataSample::dataSets()",
+            "kind": "method",
+            "disposition": "migrate-to-target",
+            "qualifier": "await-4.0",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "xoops/xmf",
+            "target_symbol": "Xmf\\Module\\Testdata",
+            "target_min_version": "2.0",
+            "target_owner": "XMF module tooling maintainers",
+            "target_status": "provisional",
+            "availability": "migrate-on-4.0",
+            "migration": [
+                "manual-recipe"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "The target is absent from XMF 1.5 and must be proven in the PHP 8.4 tree.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\TestdataSample::exportSchema()",
             "kind": "method",
             "disposition": "migrate-to-target",
