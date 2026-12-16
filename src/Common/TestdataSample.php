@@ -120,7 +120,9 @@ class TestdataSample
     public function dataSets(): string
     {
         try {
-            if (!self::runtimeUserIsAdmin() || 'POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            $method = $_SERVER['REQUEST_METHOD'] ?? '';
+            $selector = 'GET' === $method && 'selector' === ($_GET['view'] ?? '') && !isset($_GET['task']);
+            if (!self::runtimeUserIsAdmin() || (!$selector && 'POST' !== $method)) {
                 throw new \RuntimeException('Administrator POST required.');
             }
             $store = $this->store();
@@ -130,6 +132,9 @@ class TestdataSample
             }
             $catalog = SampleDataStore::catalog($this->modHelper->path('testdata'));
             $form = new SampleSetForm($this->moduleDirName, self::runtimeSecurity());
+            if ($selector) {
+                return $form->render($catalog, rtrim($this->language, '/'), '?op=datasets');
+            }
             $version = (string) $module->getVar('version');
             $task = $_POST['task'] ?? null;
             $id = $_POST['dataset'] ?? '';

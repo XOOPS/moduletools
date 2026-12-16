@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+if (!function_exists('xoops_loadLanguage')) {
+    function xoops_loadLanguage(string $name, string $module): bool
+    {
+        unset($name, $module);
+
+        return true;
+    }
+}
+
 if (!class_exists('XoopsObject')) {
     class XoopsObject
     {

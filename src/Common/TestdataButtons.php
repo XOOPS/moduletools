@@ -52,10 +52,16 @@ class TestdataButtons
         return is_array($tables) && FieldMap::hasValidMap($helper->path(), $helper->dirname(), array_values($tables));
     }
 
-    private static function selector(\Xmf\Module\Helper $helper): string
+    private static function hasSelector(\Xmf\Module\Helper $helper): bool
     {
         $module = $helper->getModule();
-        if (!$module instanceof \XoopsModule || !$module->getInfo('testdata_sets')) {
+
+        return $module instanceof \XoopsModule && $module->getInfo('testdata_sets');
+    }
+
+    private static function selector(\Xmf\Module\Helper $helper): string
+    {
+        if (!self::hasSelector($helper)) {
             return '';
         }
         $sets = SampleDataStore::catalog($helper->path('testdata'));
@@ -71,21 +77,21 @@ class TestdataButtons
      * Give Xmf's `.xo-buttons a.ui-corner-all` links real button chrome. Some
      * cpanel admin themes don't ship the jQuery-UI styling these rely on, so the
      * buttons render as bare links; this makes them look like buttons everywhere.
+     * @legacy-global-accessor
      */
-    private static function emitButtonStyle(): void
+    private static function registerButtonStyle(): void
     {
-        if (self::$styleEmitted) {
+        $theme = $GLOBALS['xoTheme'] ?? null;
+        if (!is_object($theme) || !is_callable([$theme, 'addStylesheet'])) {
             return;
         }
-        self::$styleEmitted = true;
-        echo '<style>'
-            . '.xo-buttons{margin:6px 0 14px}'
+        $css = '.xo-buttons{margin:6px 0 14px}'
             . '.xo-buttons a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 0 6px;'
             . 'margin-inline-end:6px;border:1px solid #cdd5df;border-radius:6px;background:#f8f9fa;color:#212529;'
             . 'text-decoration:none;font-weight:500;line-height:1.2}'
             . '.xo-buttons a:hover{background:#eef1f4;text-decoration:none}'
-            . '.xo-buttons img{vertical-align:middle;border:0}'
-            . '</style>';
+            . '.xo-buttons img{vertical-align:middle;border:0}';
+        $theme->addStylesheet('', [], $css, 'moduletools-buttons');
     }
 
     /**
@@ -100,7 +106,7 @@ class TestdataButtons
         \Xmf\Module\Helper $helper,
         ?int $displayFlag = null,
     ): void {
-        self::emitButtonStyle();
+        self::registerButtonStyle();
 
         // These shared labels belong to ModuleTools rather than to the consumer
         // module, so load the package catalog without inventing a module Helper.
@@ -131,9 +137,13 @@ class TestdataButtons
             \xoops_loadLanguage('admin/modulesadmin', 'system');
             // The data links carry the token too, so a testdata/index.php may validate it
             // directly (the reference endpoint additionally confirms load/clear via xoops_confirm()).
-            $selector = self::selector($helper);
-            if ('' !== $selector) {
-                echo $selector;
+            if (self::hasSelector($helper)) {
+                // XMF buttons accept links only. renderHtml() embeds the same form inline.
+                $adminObject->addItemButton(
+                    PackageLanguage::label('', 'DATASET_SET', 'Data set'),
+                    $helper->url('testdata/index.php?op=datasets&view=selector'),
+                    'add',
+                );
             } else {
                 $adminObject->addItemButton(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load' . $tokenParam), 'add');
                 $adminObject->addItemButton(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save' . $tokenParam), 'add');
