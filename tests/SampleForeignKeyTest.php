@@ -56,6 +56,9 @@ final class SampleForeignKeyTest extends TestCase
             }
             public function fetchArray($result): ?array
             {
+                if (str_contains($result, ' AS sample_lock')) {
+                    return ['sample_lock' => 1];
+                }
                 if (str_starts_with($result, 'SHOW COLUMNS')) {
                     return null;
                 }
@@ -134,12 +137,12 @@ final class SampleForeignKeyTest extends TestCase
         self::assertStringContainsString('could not be read', $helper->message);
 
         // 1b. The catalog does not list the table, and the referential constraints the account
-        //     can see answer with their one row, holding no cascading key: cleared, nothing to report.
+        //     can see answer with their one row, holding no cascading key: cleared, but unverified.
         $db->writes = [];
         $db->foreignKeyRow = ['child_name' => null];
         $sample->clearData();
         self::assertCount(2, self::destructive($db->writes), 'no cascading key visible: the table is cleared');
-        self::assertStringNotContainsString('could not be read', $helper->message);
+        self::assertStringContainsString('could not be read', $helper->message);
 
         // 2. Another table references the fixture table with a cascading key: refuse.
         $db->writes = [];

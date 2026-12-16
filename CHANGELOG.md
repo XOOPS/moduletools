@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [Unreleased]
+
+### Fixed
+
+- Serialize sample imports and clears per module. Report incomplete foreign key checks and invalid permission rows in mixed fixtures.
+- Support an external copy listener and manual link copying in social bookmarks.
+
 ## [1.8.1] — 2026-12-15
 
 ### Changed

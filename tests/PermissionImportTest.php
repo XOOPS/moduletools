@@ -72,6 +72,8 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::expected(['group_permission'], 'replaced'), $store->load($this->directory, $handler));
         self::assertSame(['+3', '+8', 'start', 'fk:group_permission', 'census', 'delete:group_permission', 'insert:group_permission', 'commit', '-8', '-3'], $db->events);
 
+        self::assertSame('DELETE FROM `test_group_permission` WHERE gperm_modid = 2 AND gperm_itemid IN (3,8)', $db->lastDelete);
+        self::assertStringContainsString('DATABASE()', $db->lockQuery);
         $db->events = [];
         $db->changed = true;
         try {
@@ -130,8 +132,8 @@ final class PermissionImportTest extends TestCase
             ['gperm_itemid' => 9, 'gperm_groupid' => 0, 'gperm_name' => 'read'],
         ]);
         $store = new SampleDataStore($db, 2, ['items']);
-        // The module's tables are imported; no permission row is counted, locked, read or written.
-        self::assertSame(self::expected(['items'], 'mixed'), $store->load($this->directory, new ImportPermissionHandler($db)));
+        // Count invalid rows, but do not touch permissions from either source.
+        self::assertSame(self::expected(['items'], 'mixed', 1), $store->load($this->directory, new ImportPermissionHandler($db)));
         self::assertSame(['start', 'fk:items', 'delete:items', 'insert:items', 'commit'], $db->events);
         self::assertSame(["INSERT INTO `test_items` (`id`, `title`) VALUES ('1', 'One')"], $db->inserts);
     }
@@ -141,8 +143,52 @@ final class PermissionImportTest extends TestCase
         $db = new ImportDatabase();
         $db->denied = ['INNODB_'];
         $this->fixture('items', [['id' => 1, 'title' => 'One']]);
-        self::assertSame(self::expected(['items'], 'absent'), (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db)));
+        self::assertSame(self::expected(['items'], 'absent', 0, [], ['items']), (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db)));
         self::assertSame(['start', 'fk-visible:items', 'delete:items', 'insert:items', 'commit'], $db->events);
+    }
+
+    public function testClearReportsAnInconclusiveFallback(): void
+    {
+        $db = new ImportDatabase();
+        $db->denied = ['INNODB_'];
+        $store = new SampleDataStore($db, 2, ['items']);
+        self::assertSame(self::outcome([], ['items']), $store->clear());
+    }
+
+    public function testLostLockAnswerReleasesWithoutWriting(): void
+    {
+        $db = new ImportDatabase();
+        $db->lostAnswer = true;
+        try {
+            (new SampleDataStore($db, 2, ['items']))->clear();
+            self::fail('An unreadable lock answer must stop the replacement.');
+        } catch (\RuntimeException $error) {
+            self::assertStringContainsString('lock', $error->getMessage());
+        }
+        self::assertSame([], $db->events);
+        self::assertSame(['acquire', 'release'], $db->sampleLocks);
+    }
+
+    public function testBusyModuleRefusesBothWritersBeforeDeletion(): void
+    {
+        $db = new ImportDatabase();
+        $db->engines = ['test_items' => 'MyISAM'];
+        $db->sampleBusy = true;
+        $store = new SampleDataStore($db, 2, ['items']);
+        $this->fixture('items', [['id' => 1, 'title' => 'One']]);
+        foreach (['load', 'clear'] as $action) {
+            try {
+                $action === 'load' ? $store->load($this->directory, new ImportPermissionHandler($db)) : $store->clear();
+                self::fail('Concurrent replacement must wait or fail.');
+            } catch (\RuntimeException $error) {
+                self::assertStringContainsString('lock', $error->getMessage());
+            }
+        }
+        self::assertSame([], $db->events);
+        self::assertSame(['acquire', 'acquire'], $db->sampleLocks);
+        $db->sampleBusy = false;
+        $store->clear();
+        self::assertSame(['acquire', 'acquire', 'acquire', 'release'], $db->sampleLocks);
     }
 
     public function testACascadeInTheVisibleReferentialConstraintsIsRefused(): void
@@ -314,6 +360,7 @@ final class PermissionImportTest extends TestCase
             );
         }
         self::assertNotContains('rollback', $db->events);
+        self::assertSame(['acquire', 'release'], $db->sampleLocks);
     }
 
     public function testAFailureInATransactionIsRolledBack(): void
@@ -649,6 +696,12 @@ final class ImportDatabase
     public array $cascades = [];
     /** the referential-constraints query succeeds, but fetching its row fails */
     public bool $failFetch = false;
+    public string $lastDelete = '';
+    public string $lockQuery = '';
+    public bool $sampleBusy = false;
+    public bool $lostAnswer = false;
+    /** @var list<string> */
+    public array $sampleLocks = [];
     /** SHOW COLUMNS returns its first column, then its fetch fails */
     public bool $failColumnsFetch = false;
     /** @var list<string> NOT NULL columns SHOW COLUMNS gives no default */
@@ -677,6 +730,9 @@ final class ImportDatabase
             }
         } elseif (in_array($verb, ['delete', 'insert'], true)) {
             $this->events[] = "$verb:$table";
+            if ($verb === 'delete') {
+                $this->lastDelete = $sql;
+            }
             if ($verb === 'insert') {
                 $this->inserts[] = $sql;
                 return $table !== $this->failInsertInto;
@@ -693,7 +749,14 @@ final class ImportDatabase
             }
         }
         $rows = [];
-        if (str_contains($sql, 'GET_LOCK') || str_contains($sql, 'RELEASE_LOCK')) {
+        if (str_contains($sql, ' AS sample_lock')) {
+            $acquire = str_contains($sql, 'GET_LOCK');
+            $this->lockQuery = $sql;
+            $this->sampleLocks[] = $acquire ? 'acquire' : 'release';
+            if (!$acquire || !$this->lostAnswer) {
+                $rows[] = ['sample_lock' => $acquire && $this->sampleBusy ? 0 : 1];
+            }
+        } elseif (str_contains($sql, 'GET_LOCK') || str_contains($sql, 'RELEASE_LOCK')) {
             $item = str_contains($sql, hash('sha256', 'test_group_permission:2:3')) ? 3 : 8;
             $acquire = str_contains($sql, 'GET_LOCK');
             $this->events[] = ($acquire ? '+' : '-') . $item;

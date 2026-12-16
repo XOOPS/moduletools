@@ -28,7 +28,7 @@ final class DirectoryCheckerTest extends TestCase
 
     public function testExistingDirectoryReportsAvailableWithoutACreateButton(): void
     {
-        $existing = $this->uploadPath() . '/dc-existing';
+        $existing = $this->uploadPath() . '/dc-existing-' . getmypid();
         self::assertTrue(DirectoryChecker::createDirectory($existing, 0755));
 
         $html = (string) DirectoryChecker::getDirectoryStatus($existing, 0755, '/admin/index.php');
