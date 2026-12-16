@@ -120,23 +120,45 @@ final class SampleSetsTest extends TestCase
         $root = $this->tmp . '/' . $module . '/testdata';
         $dir = $root . '/' . self::ID;
         mkdir($dir, 0755, true);
-        file_put_contents($dir . '/items.yml', "- id: 1\n  filename: sample.txt\n");
-        mkdir($this->tmp . '/images');
-        file_put_contents($this->tmp . '/images/sample.txt', 'keep');
+        $logo = 'events/logos/AktivtagmitdenNaturfreunden.63a4ad83766f5.jpg';
+        file_put_contents($dir . '/items.yml', "- id: 1\n  filename: $logo\n- id: 2\n  filename: v1.2.pdf\n");
+        mkdir($this->tmp . '/images/events/logos', 0755, true);
+        file_put_contents($this->tmp . '/images/' . $logo, 'keep');
+        file_put_contents($this->tmp . '/images/v1.2.pdf', 'document');
         file_put_contents($this->tmp . '/images/other.txt', 'unrelated');
         $sets = new SampleSets($root, $this->tmp);
         try {
             $sets->manifest($dir, self::ID, '', '2.0', ['items' => ['filename' => 'images']]);
-            self::assertFileExists($dir . '/uploads/images/sample.txt');
+            self::assertSame('keep', file_get_contents($dir . '/uploads/images/' . $logo));
+            self::assertSame('document', file_get_contents($dir . '/uploads/images/v1.2.pdf'));
             self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');
             $pairs = $sets->uploadPairs($dir);
             self::assertSame($dir . '/uploads', $pairs[0][0]);
             self::assertSame(realpath($this->tmp), realpath($pairs[0][1]));
             $sets->delete(self::ID);
-            self::assertFileExists($this->tmp . '/images/sample.txt');
+            self::assertFileExists($this->tmp . '/images/' . $logo);
+            self::assertFileExists($this->tmp . '/images/v1.2.pdf');
             self::assertFileExists($this->tmp . '/images/other.txt');
         } finally {
             unset($GLOBALS['xoopsUser']);
+        }
+    }
+
+    public function testRejectsUnsafeAssetNames(): void
+    {
+        $dir = $this->export();
+        mkdir($dir . '/uploads');
+        foreach (['.hidden.jpg', 'v1..2.pdf', 'file.php', 'file.PHP.jpg'] as $name) {
+            $file = $dir . '/uploads/' . $name;
+            file_put_contents($file, 'unexpected');
+            try {
+                $this->sets->uploadPairs($dir);
+                self::fail('Accepted ' . $name);
+            } catch (\RuntimeException $error) {
+                self::assertSame('Unexpected sample upload.', $error->getMessage());
+            } finally {
+                unlink($file);
+            }
         }
     }
 

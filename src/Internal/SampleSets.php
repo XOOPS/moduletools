@@ -245,7 +245,8 @@ final readonly class SampleSets
 
     private static function validAsset(string $relative): bool
     {
-        return 1 === preg_match('~^(?:[\w-]+/)*[\w -]+\.(?:jpg|jpeg|png|webp|gif|pdf|txt|zip)$~iuD', $relative);
+        return 1 === preg_match('~^(?:[\w-]+/)*[\w -]+(?:\.[\w -]+)*\.(?:jpg|jpeg|png|webp|gif|pdf|txt|zip)$~iuD', $relative)
+            && 0 === preg_match('~\.(?:php\d*|phtml|phar|cgi|pl|shtml)\.~i', $relative);
     }
 
     /**
