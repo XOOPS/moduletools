@@ -1,0 +1,221 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Testdata;
+
+/*
+ You may not change or alter any portion of this comment or credits
+ of supporting developers from this source code or any supporting source code
+ which is considered copyrighted (c) material of the original comment or credit authors.
+*/
+
+/**
+ * RowWriterInterface implementation backed by a XOOPS database connection.
+ *
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
+ * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @author    XOOPS Development Team
+ */
+final class XoopsDbRowWriter implements RowWriterInterface
+{
+    public function __construct(private readonly object $db)
+    {
+    }
+
+    /**
+     * @return array<string, ColumnInfo>
+     */
+    public function getTableColumns(string $table): array
+    {
+        $result = $this->query('SHOW COLUMNS FROM ' . $this->quotedTable($table), "read columns for $table");
+        $columns = [];
+        try {
+            while (\is_array($field = $this->db->fetchArray($result))) {
+                /** @var array<string, mixed> $field */
+                $info = ColumnInfo::fromShowColumnsRow($field);
+                $columns[$info->name] = $info;
+            }
+            if (\method_exists($this->db, 'errno') && $this->db->errno()) {
+                throw new GeneratorException("Failed while reading columns for $table.");
+            }
+        } finally {
+            $this->db->freeRecordSet($result);
+        }
+
+        if ([] === $columns) {
+            throw new GeneratorException("Table $table returned no columns.");
+        }
+
+        return $columns;
+    }
+
+    public function getStorageEngine(string $table): ?string
+    {
+        $name = $this->db->quote($this->db->prefix($table));
+        $queries = [
+            "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = $name",
+            "SHOW TABLE STATUS WHERE Name = $name",
+        ];
+
+        foreach ($queries as $sql) {
+            $row = $this->firstRow($sql);
+            if (!\is_array($row)) {
+                continue;
+            }
+            $engine = $row['ENGINE'] ?? $row['Engine'] ?? null;
+            if (\is_string($engine) && '' !== $engine) {
+                return \strtoupper($engine);
+            }
+        }
+
+        return null;
+    }
+
+    public function beginTransaction(): void
+    {
+        $this->execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ', 'prepare testdata transaction');
+        $this->execute('START TRANSACTION', 'start testdata transaction');
+    }
+
+    public function commit(): void
+    {
+        $this->execute('COMMIT', 'commit testdata transaction');
+    }
+
+    public function rollBack(): bool
+    {
+        try {
+            return (bool) $this->db->exec('ROLLBACK');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public function clearTable(string $table): void
+    {
+        $this->execute('DELETE FROM ' . $this->quotedTable($table), "clear $table");
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    public function insertRow(string $table, array $values): int
+    {
+        if ([] === $values) {
+            throw new GeneratorException("Cannot insert an empty row into $table.");
+        }
+
+        $columnsSql = \implode(', ', \array_map($this->quoteIdentifier(...), \array_keys($values)));
+        $valuesSql  = \implode(', ', \array_map($this->formatValue(...), $values));
+        $sql        = 'INSERT INTO ' . $this->quotedTable($table) . " ($columnsSql) VALUES ($valuesSql)";
+
+        $this->execute($sql, "insert into $table");
+
+        return (int) $this->db->getInsertId();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function fetchColumnValues(string $table, string $column): array
+    {
+        $colSql = $this->quoteIdentifier($column);
+        $sql    = 'SELECT ' . $colSql . ' FROM ' . $this->quotedTable($table) . ' WHERE ' . $colSql . ' IS NOT NULL';
+        $result = $this->query($sql, "read existing values for $table.$column");
+        $values = [];
+        try {
+            while (\is_array($row = $this->db->fetchArray($result))) {
+                $val = $row[$column] ?? null;
+                if (\is_scalar($val)) {
+                    $values[] = (string) $val;
+                }
+            }
+            if (\method_exists($this->db, 'errno') && $this->db->errno()) {
+                throw new GeneratorException("Failed while reading existing values for $table.$column.");
+            }
+        } finally {
+            $this->db->freeRecordSet($result);
+        }
+
+        return $values;
+    }
+
+    private function quotedTable(string $table): string
+    {
+        return $this->quoteIdentifier((string) $this->db->prefix($table));
+    }
+
+    private function quoteIdentifier(string $identifier): string
+    {
+        return '`' . \str_replace('`', '``', $identifier) . '`';
+    }
+
+    private function formatValue(mixed $value): string
+    {
+        if (null === $value) {
+            return 'NULL';
+        }
+        if (\is_bool($value)) {
+            return (string) $this->db->quote((string) (int) $value);
+        }
+        if (\is_scalar($value)) {
+            return (string) $this->db->quote((string) $value);
+        }
+
+        throw new GeneratorException('Generated row values must be scalar or null.');
+    }
+
+    /**
+     * @return null|array<string, mixed>
+     */
+    private function firstRow(string $sql): ?array
+    {
+        try {
+            $result = $this->db->query($sql);
+        } catch (\Throwable) {
+            return null;
+        }
+        if (false === $result) {
+            return null;
+        }
+
+        try {
+            $row = $this->db->fetchArray($result);
+            if (!\is_array($row)) {
+                return [];
+            }
+
+            /** @var array<string, mixed> $row */
+            return $row;
+        } finally {
+            $this->db->freeRecordSet($result);
+        }
+    }
+
+    private function query(string $sql, string $operation): mixed
+    {
+        try {
+            $result = $this->db->query($sql);
+        } catch (\Throwable $error) {
+            throw new GeneratorException("Unable to $operation.", 0, $error);
+        }
+        if (false === $result) {
+            throw new GeneratorException("Unable to $operation.");
+        }
+
+        return $result;
+    }
+
+    private function execute(string $sql, string $operation): void
+    {
+        try {
+            $ok = (bool) $this->db->exec($sql);
+        } catch (\Throwable $error) {
+            throw new GeneratorException("Unable to $operation.", 0, $error);
+        }
+        if (!$ok) {
+            throw new GeneratorException("Unable to $operation.");
+        }
+    }
+}
