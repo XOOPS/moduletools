@@ -17,6 +17,12 @@ namespace Xoops\ModuleTools\Internal;
  */
 
 use Xmf\Yaml;
+use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\GenerationMode;
+use Xoops\ModuleTools\Testdata\GenerationRequest;
+use Xoops\ModuleTools\Testdata\GenerationResult;
+use Xoops\ModuleTools\Testdata\Generator;
+use Xoops\ModuleTools\Testdata\XoopsDbRowWriter;
 use Xmf\Permissions\CoreGroupPermissionGateway;
 use Xoops\Helpers\Utility\Filesystem;
 
@@ -335,6 +341,38 @@ final readonly class SampleDataStore
         if ($fixtures === []) {
             return ['untransacted' => [], 'unverifiedForeignKeys' => []];
         }
+        return $this->withModuleLock(fn () => $this->replaceLocked($fixtures, $lockedItems));
+    }
+
+    /** @param array<string, ?string> $confirmedEngines */
+    public function generate(FieldMap $map, GenerationRequest $request, array $confirmedEngines = []): GenerationResult
+    {
+        return $this->withModuleLock(function () use ($map, $request, $confirmedEngines): GenerationResult {
+            if ($request->mode === GenerationMode::Replace) {
+                foreach ($map->replaceableTables() as $target) {
+                    $table = $target->name();
+                    $engine = $this->storageEngine($table);
+                    $expected = array_key_exists($table, $confirmedEngines) ? $confirmedEngines[$table] : 'INNODB';
+                    if ($expected !== $engine) {
+                        throw new \RuntimeException("The storage engine for $table changed. Review the replacement again.");
+                    }
+                    if ($engine !== 'MYISAM' && !$this->assertNoDeleteCascade($table)) {
+                        throw new \RuntimeException("Cannot verify incoming foreign keys for $table. No data was changed.");
+                    }
+                }
+            }
+
+            return (new Generator(new XoopsDbRowWriter($this->db)))->generate($map, $request);
+        });
+    }
+
+    /**
+     * @template T
+     * @param callable(): T $operation
+     * @return T
+     */
+    private function withModuleLock(callable $operation): mixed
+    {
         $scope = $this->db->prefix('modules') . ':samples:' . $this->moduleId;
         $name = "SHA2(CONCAT(DATABASE(), '/', " . $this->db->quote($scope) . "), 256)";
         $release = false;
@@ -344,7 +382,7 @@ final readonly class SampleDataStore
             if (!isset($lock['sample_lock']) || (int) $lock['sample_lock'] !== 1) {
                 throw new \RuntimeException('Unable to lock the module for sample replacement. Retry later.');
             }
-            return $this->replaceLocked($fixtures, $lockedItems);
+            return $operation();
         } finally {
             if ($release) {
                 try {

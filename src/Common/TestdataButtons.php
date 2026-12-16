@@ -17,6 +17,8 @@ namespace Xoops\ModuleTools\Common;
  */
 
 use Xmf\Yaml;
+use Xoops\ModuleTools\Testdata\FakerAvailability;
+use Xoops\ModuleTools\Testdata\FieldMap;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\PackageLanguage;
 
@@ -36,6 +38,17 @@ class TestdataButtons
      * @var int
      */
     private const HIDE_BUTTONS = 0;
+
+    private static function canGenerate(\Xmf\Module\Helper $helper): bool
+    {
+        if (!FakerAvailability::isAvailable() || !is_file($helper->path(FieldMap::MAP_RELATIVE_PATH))) {
+            return false;
+        }
+        $module = $helper->getModule();
+        $tables = $module instanceof \XoopsModule ? $module->getInfo('tables') : null;
+
+        return is_array($tables) && FieldMap::hasValidMap($helper->path(), $helper->dirname(), array_values($tables));
+    }
 
     /** Emit the button CSS only once per request. */
     private static bool $styleEmitted = false;
@@ -106,6 +119,9 @@ class TestdataButtons
             // directly (the reference endpoint additionally confirms load/clear via xoops_confirm()).
             $adminObject->addItemButton(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load' . $tokenParam), 'add');
             $adminObject->addItemButton(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save' . $tokenParam), 'add');
+            if (self::canGenerate($helper)) {
+                $adminObject->addItemButton(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'), 'add');
+            }
             $adminObject->addItemButton(PackageLanguage::label('', 'CLEAR_SAMPLEDATA', 'Clear Sample Data'), $helper->url('testdata/index.php?op=clear' . $tokenParam), 'alert');
             //    $adminObject->addItemButton(constant('_CO_MTOOLS_EXPORT_SCHEMA'), $helper->url( 'testdata/index.php?op=exportschema'), 'add');
             $adminObject->addItemButton(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons' . $tokenParam, 'delete');
@@ -153,6 +169,9 @@ class TestdataButtons
         if ($show) {
             $out .= $btn(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load&amp;XOOPS_TOKEN_REQUEST=' . $token));
             $out .= $btn(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save&amp;XOOPS_TOKEN_REQUEST=' . $token));
+            if (self::canGenerate($helper)) {
+                $out .= $btn(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'));
+            }
             $out .= $btn(PackageLanguage::label('', 'CLEAR_SAMPLEDATA', 'Clear Sample Data'), $helper->url('testdata/index.php?op=clear&amp;XOOPS_TOKEN_REQUEST=' . $token), 'danger');
             $out .= $btn(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token, 'muted');
         } else {

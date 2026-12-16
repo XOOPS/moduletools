@@ -18,6 +18,12 @@ namespace Xoops\ModuleTools\Common;
 
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\PackageLanguage;
+use Xoops\ModuleTools\Internal\GenerationForm;
+use Xoops\ModuleTools\Testdata\FakerAvailability;
+use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\GenerationMode;
+use Xoops\ModuleTools\Testdata\Generator;
+use Xoops\ModuleTools\Testdata\XoopsDbRowWriter;
 use Xoops\ModuleTools\Internal\SampleFolders;
 use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\PathContainment;
@@ -52,6 +58,55 @@ class TestdataSample
         if (1 === \preg_match('/^[A-Za-z0-9_-]+$/', $siteLanguage) && \is_dir($this->modHelper->path('testdata/' . $siteLanguage))) {
             $this->language = $siteLanguage . '/';
         }
+    }
+
+    /** Return the admin form or confirmation. Successful POSTs redirect to the module admin page. */
+    public function generateData(): string
+    {
+        try {
+            $method = $_SERVER['REQUEST_METHOD'] ?? '';
+            if (!self::runtimeUserIsAdmin() || !in_array($method, ['GET', 'POST'], true) || !FakerAvailability::isAvailable()) {
+                throw new \RuntimeException('Test data generation is unavailable.');
+            }
+            $store = $this->store();
+            $tables = array_values($this->modHelper->getModule()->getInfo('tables'));
+            $map = FieldMap::load($this->modHelper->path(), $this->moduleDirName, $tables);
+            $form = new GenerationForm($map, self::runtimeSecurity(), self::actorUid());
+            if ('GET' === $method) {
+                return $form->render();
+            }
+
+            $engines = [];
+            $request = $form->request($_POST);
+            if (GenerationMode::Add === $request->mode || !isset($_POST['confirm'])) {
+                $form->checkToken($_POST);
+            }
+            if (GenerationMode::Replace === $request->mode) {
+                $generator = new Generator(new XoopsDbRowWriter(\XoopsDatabaseFactory::getDatabaseConnection()));
+                $engines = $generator->inspectNonTransactionalTables($map, $request->mode);
+                $confirmation = $form->confirm(
+                    $request,
+                    $generator->affectedTablesForReplace($map),
+                    $engines,
+                    $_POST,
+                );
+                if (null !== $confirmation) {
+                    return $confirmation;
+                }
+            }
+            $result = $store->generate($map, $request, $engines);
+            $message = sprintf($this->label('GENERATE_SUCCESS', 'Generated %d rows with seed %d.'), $result->totalRowsInserted(), $result->seed);
+            $this->redirect(3, HtmlBuilder::escape(trim($message . ' ' . implode(' ', $result->warnings))));
+            return '';
+        } catch (\Throwable $error) {
+            return '<p role="alert">' . HtmlBuilder::escape($error->getMessage()) . '</p>';
+        }
+    }
+
+    /** @legacy-global-accessor */
+    private static function actorUid(): int
+    {
+        return (int) $GLOBALS['xoopsUser']->getVar('uid');
     }
 
     public function loadData(): void

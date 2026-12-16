@@ -114,6 +114,8 @@ final class XoopsDbRowWriterTest extends TestCase
             'notes'  => null,
         ]);
         $writer->commit();
+        $writer->beginTransaction();
+        self::assertTrue($writer->rollBack());
 
         self::assertSame(1, $newId);
         self::assertSame([
@@ -121,7 +123,10 @@ final class XoopsDbRowWriterTest extends TestCase
             'START TRANSACTION',
             'DELETE FROM `xo_items`',
             "INSERT INTO `xo_items` (`title`, `active`, `notes`) VALUES ('A\\'s article', '1', NULL)",
-            'COMMIT',
+            'COMMIT AND NO CHAIN NO RELEASE',
+            'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ',
+            'START TRANSACTION',
+            'ROLLBACK AND NO CHAIN NO RELEASE',
         ], $db->executed);
     }
 }

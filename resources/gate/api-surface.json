@@ -5902,6 +5902,14 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "generateData": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "loadData": {
                     "static": false,
                     "by_ref": false,

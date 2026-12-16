@@ -17,6 +17,28 @@ legacy `mtools_setup` table are intentionally not part of this library.
 - [Migrating a module](docs/migrating-a-module.md) — replacing copied `Common` classes / the mTools module
 - [Compatibility policy](docs/compatibility-policy.md) — what stays, for how long
 
+## Generate test data
+
+On a test site, install fakerphp/faker ^1.24 and ship a format 1 map in
+your-module/config/testdata-map.yml covering every declared table. Both shared
+TestdataButtons renderers use the module's testdata/index.php entry point.
+After the admin bootstrap, dispatch the generate operation before output.
+
+```php
+if ('generate' === \Xmf\Request::getCmd('op', '')) {
+    $html = (new \Xoops\ModuleTools\Common\TestdataSample($helper))->generateData();
+    xoops_cp_header();
+    echo $html;
+    xoops_cp_footer();
+    return;
+}
+```
+
+Add preserves rows. Replace requires confirmation and clears the listed tables.
+Back up first, especially on MyISAM. The generator leaves uploads and global
+grants alone. Check module-specific permission handling before enabling Replace.
+The success message includes the seed. Relative dates depend on the run time.
+
 ## Requirements
 
 - PHP 8.2+, XOOPS 2.7.5+ or 2.8.0+ (`xoops/xmf` ^1.4, `xoops/helpers` ^1.2 or ^2.0). Smarty is Core's; the

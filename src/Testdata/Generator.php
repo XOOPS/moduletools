@@ -125,6 +125,13 @@ final class Generator
         }
 
         try {
+            if ($transactional) {
+                // Recheck the schema and engines under transaction metadata locks before clearing rows.
+                $tableColumns = $this->validateSchemas($map, $request);
+                if ([] !== $this->inspectNonTransactionalTables($map, $request->mode)) {
+                    throw new GeneratorException('A table changed storage engine before generation.');
+                }
+            }
             if (GenerationMode::Replace === $request->mode) {
                 foreach ($map->replaceableTables() as $tableSpec) {
                     $this->writer->clearTable($tableSpec->name());
@@ -155,6 +162,9 @@ final class Generator
                     }
 
                     $newId = $this->writer->insertRow($tableName, $values);
+                    if ($newId < 1) {
+                        throw new GeneratorException("No generated identifier was returned for $tableName.");
+                    }
                     $insertedKeys[$tableName][] = $newId;
                     ++$rowsInserted[$tableName];
                 }
@@ -183,8 +193,10 @@ final class Generator
 
             throw new GeneratorException(
                 \sprintf(
-                    'Non-transactional testdata generation failed and could not be rolled back (%s). Cause: %s',
+                    'Non-transactional testdata generation failed and could not be rolled back (%s). Cleared tables: %s. Inserted rows: %d. Cause: %s',
                     $this->formatNonTransactionalEngines($untransacted),
+                    implode(', ', $clearedTables) ?: 'none',
+                    array_sum($rowsInserted),
                     $failure->getMessage(),
                 ),
                 0,
@@ -227,6 +239,10 @@ final class Generator
             $key = (string) $tableSpec->key();
             if (!isset($columns[$key])) {
                 throw new GeneratorException(\sprintf('Generated key "%s.%s" does not exist in table schema.', $tableName, $key));
+            }
+
+            if (!$columns[$key]->autoIncrement) {
+                throw new GeneratorException("The generated key $tableName.$key must be auto-incrementing.");
             }
 
             $fields = $tableSpec->fields();

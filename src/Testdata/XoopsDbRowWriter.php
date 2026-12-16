@@ -80,13 +80,13 @@ final class XoopsDbRowWriter implements RowWriterInterface
 
     public function commit(): void
     {
-        $this->execute('COMMIT', 'commit testdata transaction');
+        $this->execute('COMMIT AND NO CHAIN NO RELEASE', 'commit testdata transaction');
     }
 
     public function rollBack(): bool
     {
         try {
-            return (bool) $this->db->exec('ROLLBACK');
+            return (bool) $this->db->exec('ROLLBACK AND NO CHAIN NO RELEASE');
         } catch (\Throwable) {
             return false;
         }

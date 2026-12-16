@@ -66,6 +66,19 @@ $define('_CO_MTOOLS_' . 'LICENSE', 'License');
 $define('_CO_MTOOLS_' . 'SUPPORT', 'Support');
 
 //Sample Data
+$define('_CO_MTOOLS_' . 'GENERATE_DATA', 'Generate test data');
+$define('_CO_MTOOLS_' . 'GENERATE_COUNT', 'Number of records');
+$define('_CO_MTOOLS_' . 'GENERATE_LANGUAGE', 'Language');
+$define('_CO_MTOOLS_' . 'GENERATE_SEED', 'Seed (optional)');
+$define('_CO_MTOOLS_' . 'GENERATE_ADD', 'Add');
+$define('_CO_MTOOLS_' . 'GENERATE_REPLACE', 'Replace');
+$define('_CO_MTOOLS_' . 'GENERATE_NO_TEXT', 'no text generator for this language');
+$define('_CO_MTOOLS_' . 'GENERATE_INVALID', 'Invalid generation options.');
+$define('_CO_MTOOLS_' . 'GENERATE_EXPIRED', 'Invalid or expired form. Open the form again.');
+$define('_CO_MTOOLS_' . 'GENERATE_DELETE', 'Replace deletes all existing rows in these tables.');
+$define('_CO_MTOOLS_' . 'GENERATE_NO_ROLLBACK', 'These writes cannot be rolled back.');
+$define('_CO_MTOOLS_' . 'GENERATE_CONFIRM', 'Confirm replacement');
+$define('_CO_MTOOLS_' . 'GENERATE_SUCCESS', 'Generated %d rows with seed %d.');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_CONFIRM', 'Are you sure to Import Sample Data? (It will delete ALL current data)');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_SUCCESS', 'Sample Date imported  successfully');

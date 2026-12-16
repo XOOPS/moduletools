@@ -269,6 +269,24 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testReplaceRefusesANonIncrementingParentKeyBeforeClearing(): void
+    {
+        $writer = $this->createPublisherWriter('MYISAM');
+        $columns = $writer->getTableColumns('publisher_categories');
+        $columns['categoryid'] = ColumnInfo::fromShowColumnsRow(['Field' => 'categoryid', 'Type' => 'int']);
+        $writer->defineTable('publisher_categories', $columns, 'categoryid', 'MYISAM');
+        $this->expectException(GeneratorException::class);
+        $this->expectExceptionMessage('auto-incrementing');
+        try {
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($this->publisherWorkedExampleYaml()),
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+            );
+        } finally {
+            self::assertSame([], $writer->operations());
+        }
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');
@@ -307,6 +325,7 @@ final class GeneratorTest extends TestCase
             self::fail('Expected partial write exception.');
         } catch (GeneratorException $error) {
             self::assertStringContainsString('could not be rolled back', $error->getMessage());
+            self::assertStringContainsString('Inserted rows: 3', $error->getMessage());
             self::assertSame(
                 ['publisher_rating', 'publisher_files', 'publisher_items', 'publisher_categories'],
                 $error->clearedTables(),
