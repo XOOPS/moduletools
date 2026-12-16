@@ -8,6 +8,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 
+- Keep the database connection open and avoid starting a new transaction when finishing a sample import, clear or export, even with nondefault `completion_type` settings.
 - Serialize sample imports and clears per module. Report incomplete foreign key checks and invalid permission rows in mixed fixtures.
 - Support an external copy listener and manual link copying in social bookmarks.
 

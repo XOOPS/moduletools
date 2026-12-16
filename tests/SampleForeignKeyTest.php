@@ -133,7 +133,7 @@ final class SampleForeignKeyTest extends TestCase
         $writes = self::destructive($db->writes);
         self::assertCount(2, $writes, 'foreign keys unreadable: the table is cleared');
         self::assertStringStartsWith('DELETE FROM', $writes[0]);
-        self::assertSame('COMMIT', $writes[1]);
+        self::assertSame('COMMIT AND NO CHAIN NO RELEASE', $writes[1]);
         self::assertStringContainsString('could not be read', $helper->message);
 
         // 1b. The catalog does not list the table, and the referential constraints the account

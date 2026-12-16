@@ -72,6 +72,7 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::expected(['group_permission'], 'replaced'), $store->load($this->directory, $handler));
         self::assertSame(['+3', '+8', 'start', 'fk:group_permission', 'census', 'delete:group_permission', 'insert:group_permission', 'commit', '-8', '-3'], $db->events);
 
+        self::assertSame('COMMIT AND NO CHAIN NO RELEASE', $db->completion);
         self::assertSame('DELETE FROM `test_group_permission` WHERE gperm_modid = 2 AND gperm_itemid IN (3,8)', $db->lastDelete);
         self::assertStringContainsString('DATABASE()', $db->lockQuery);
         $db->events = [];
@@ -83,6 +84,7 @@ final class PermissionImportTest extends TestCase
             self::assertStringContainsString('changed', $e->getMessage());
         }
         self::assertSame(['+3', '+8', 'start', 'fk:group_permission', 'census', 'rollback', '-8', '-3'], $db->events);
+        self::assertSame('ROLLBACK AND NO CHAIN NO RELEASE', $db->completion);
 
         $db->events = [];
         $db->refuse = true;
@@ -696,6 +698,7 @@ final class ImportDatabase
     public array $cascades = [];
     /** the referential-constraints query succeeds, but fetching its row fails */
     public bool $failFetch = false;
+    public string $completion = '';
     public string $lastDelete = '';
     public string $lockQuery = '';
     public bool $sampleBusy = false;
@@ -724,6 +727,7 @@ final class ImportDatabase
         if ($verb === 'start') {
             $this->events[] = 'start';
         } elseif (in_array($verb, ['commit', 'rollback'], true)) {
+            $this->completion = $sql;
             $this->events[] = $verb;
             if ($verb === 'rollback' && $this->rollbackThrows) {
                 throw new \RuntimeException('Lost connection to the server during ROLLBACK.');
