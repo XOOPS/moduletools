@@ -77,7 +77,7 @@ final readonly class SampleSetForm
             !is_string($token) || '' === $token
             || !$this->security->check(true, $token, $this->scope() . $scope)
         ) {
-            throw new \RuntimeException($this->label('EXPIRED'));
+            throw new \RuntimeException(PackageLanguage::label('', 'DATASET_EXPIRED'));
         }
     }
 
@@ -86,7 +86,7 @@ final readonly class SampleSetForm
     {
         $set = $catalog->resolve($id);
         if (!in_array($task, ['import', 'delete'], true) || ('delete' === $task && !$set['local'])) {
-            throw new \RuntimeException($this->label('PROTECTED'));
+            throw new \RuntimeException(PackageLanguage::label('', 'DATASET_PROTECTED'));
         }
         $scope = '_' . hash('sha256', serialize([$task, $id, $version, $set['fingerprint']]));
         if (isset($post['confirm'])) {

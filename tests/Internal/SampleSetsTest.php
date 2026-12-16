@@ -175,6 +175,17 @@ final class SampleSetsTest extends TestCase
         $this->sets->delete('english/../' . self::ID);
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testProtectedSetErrorKeepsPlainLanguageText(): void
+    {
+        $message = "Protected & locked set's name";
+        define('_CO_MTOOLS_DATASET_PROTECTED', $message);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage($message);
+        $this->form->confirm($this->sets, 'english/shipped', 'delete', '2.0', []);
+    }
+
     public function testRejectsShippedSet(): void
     {
         $this->expectException(\RuntimeException::class);

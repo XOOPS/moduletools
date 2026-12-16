@@ -57,6 +57,19 @@ YAML;
         return new GenerationForm(FieldMap::fromYaml($yaml), $security, 12);
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testGenerationErrorKeepsPlainLanguageText(): void
+    {
+        $message = "Can't generate & verify";
+        define('_CO_MTOOLS_GENERATE_NO_TEXT', $message);
+        $form = $this->form();
+        self::assertStringContainsString('Can&#039;t generate &amp; verify', $form->render());
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+        $form->request(['language' => 'unsupported'] + self::INPUT);
+    }
+
     public function testUnsupportedLanguagesStayVisibleAndAreRefusedOnSubmit(): void
     {
         $form = $this->form();

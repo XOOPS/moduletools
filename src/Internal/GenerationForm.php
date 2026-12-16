@@ -76,7 +76,7 @@ final readonly class GenerationForm
     {
         $language = $post['language'] ?? null;
         if (!is_string($language) || !FakerAvailability::supportsTextLocale($this->map->localeFor($language) ?? '')) {
-            throw new \InvalidArgumentException($this->label('NO_TEXT'));
+            throw new \InvalidArgumentException(PackageLanguage::label('', 'GENERATE_NO_TEXT'));
         }
 
         $mode = is_string($post['mode'] ?? null) ? GenerationMode::tryFrom($post['mode']) : null;
@@ -86,7 +86,7 @@ final readonly class GenerationForm
             null === $mode || !is_string($count) || !ctype_digit($count)
             || !is_string($seed) || ('' !== $seed && !ctype_digit($seed))
         ) {
-            throw new \InvalidArgumentException($this->label('INVALID'));
+            throw new \InvalidArgumentException(PackageLanguage::label('', 'GENERATE_INVALID'));
         }
 
         return new GenerationRequest(
@@ -104,7 +104,7 @@ final readonly class GenerationForm
     {
         $token = $post['XOOPS_TOKEN_REQUEST'] ?? null;
         if (!is_string($token) || '' === $token || !$this->security->check(true, $token, $confirmation ?? $this->scope())) {
-            throw new \RuntimeException($this->label('EXPIRED'));
+            throw new \RuntimeException(PackageLanguage::label('', 'GENERATE_EXPIRED'));
         }
     }
 
