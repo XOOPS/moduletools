@@ -6,6 +6,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.8.2] — 2026-12-15
+
 ### Fixed
 
 - Keep the database connection open and avoid starting a new transaction when finishing a sample import, clear or export, even with nondefault `completion_type` settings.
