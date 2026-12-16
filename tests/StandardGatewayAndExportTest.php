@@ -103,6 +103,7 @@ final class StandardGatewayAndExportTest extends TestCase
             }
             self::assertSame([], glob($language . '/Exports-*'));
             self::assertSame([], glob($language . '/.partial-*'));
+            self::assertContains('ROLLBACK AND NO CHAIN NO RELEASE', $db->statements);
             $locks = preg_grep('/^(LOCK|UNLOCK) TABLES/', $db->statements);
             self::assertSame(
                 ['LOCK TABLES `' . $db->prefix('items') . '` READ, `' . $db->prefix('group_permission') . '` READ', 'UNLOCK TABLES'],

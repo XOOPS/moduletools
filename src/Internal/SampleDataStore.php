@@ -23,6 +23,9 @@ use Xoops\Helpers\Utility\Filesystem;
 /** @internal Sample-data import/export for one installed module. */
 final readonly class SampleDataStore
 {
+    // Override completion_type so the caller keeps its session without starting another transaction.
+    private const ROLLBACK = 'ROLLBACK AND NO CHAIN NO RELEASE';
+
     /** @var list<string> */
     private array $tables;
 
@@ -447,7 +450,7 @@ final readonly class SampleDataStore
                 }
             }
             if ($transaction) {
-                $this->execute('COMMIT', 'commit sample replacement');
+                $this->execute('COMMIT AND NO CHAIN NO RELEASE', 'commit sample replacement');
             }
         } catch (\Throwable $failure) {
             if (!$transaction) {
@@ -462,7 +465,7 @@ final readonly class SampleDataStore
                 ), 0, $failure);
             }
             try {
-                $rolledBack = (bool) $db->exec('ROLLBACK');
+                $rolledBack = (bool) $db->exec(self::ROLLBACK);
             } catch (\Throwable) {
                 $rolledBack = false;
             }
@@ -540,7 +543,7 @@ final readonly class SampleDataStore
                 $this->writeFixtures($staging, $tables);
             }
         } finally {
-            $this->execute('ROLLBACK', 'close the sample export snapshot');
+            $this->execute(self::ROLLBACK, 'close the sample export snapshot');
         }
 
         if (!$transactional) {
