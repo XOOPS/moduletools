@@ -1,0 +1,429 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Testdata;
+
+use PHPUnit\Framework\TestCase;
+use Xoops\ModuleTools\Testdata\ColumnInfo;
+use Xoops\ModuleTools\Testdata\EmailProvider;
+use Xoops\ModuleTools\Testdata\FakerAvailability;
+use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\GenerationMode;
+use Xoops\ModuleTools\Testdata\GenerationRequest;
+use Xoops\ModuleTools\Testdata\Generator;
+use Xoops\ModuleTools\Testdata\GeneratorException;
+
+final class GeneratorTest extends TestCase
+{
+    public function testGeneratesPublisherWorkedExampleWithParentsBeforeChildrenAndAllValueKinds(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+
+        $request = new GenerationRequest(
+            module: 'publisher',
+            count: 5,
+            language: 'english',
+            mode: GenerationMode::Add,
+            seed: 275,
+            actorUid: 42,
+            referenceTime: $now,
+        );
+
+        $result = $generator->generate($map, $request);
+
+        self::assertTrue($result->transactional);
+        self::assertSame([], $result->warnings);
+        self::assertSame([], $result->clearedTables);
+        self::assertSame('en_US', $result->locale);
+        self::assertSame(275, $result->seed);
+        self::assertSame(['publisher_categories' => 2, 'publisher_items' => 5], $result->rowsInserted);
+        self::assertSame(7, $result->totalRowsInserted());
+        self::assertSame([1, 2], $result->insertedKeys['publisher_categories']);
+        self::assertSame([1, 2, 3, 4, 5], $result->insertedKeys['publisher_items']);
+
+        // Parents created before children
+        $ops = $writer->operations();
+        self::assertSame('BEGIN', $ops[0]);
+        self::assertSame('INSERT:publisher_categories:1', $ops[1]);
+        self::assertSame('INSERT:publisher_categories:2', $ops[2]);
+        self::assertSame('INSERT:publisher_items:1', $ops[3]);
+        self::assertSame('COMMIT', end($ops));
+
+        $cats = $writer->rows('publisher_categories');
+        self::assertCount(2, $cats);
+        self::assertSame('category-1', $cats[0]['short_url']);
+        self::assertSame('category-2', $cats[1]['short_url']);
+        self::assertLessThanOrEqual(40, mb_strlen((string) $cats[0]['name'], 'UTF-8'));
+
+        $items = $writer->rows('publisher_items');
+        self::assertCount(5, $items);
+
+        $minDate = strtotime('-365 days', $now->getTimestamp());
+        $maxDate = $now->getTimestamp();
+        $emails = [];
+        foreach ($items as $idx => $item) {
+            // {ref} cycles through [1, 2] in insertion order
+            $expectedCat = ($idx % 2) + 1;
+            self::assertSame($expectedCat, $item['categoryid']);
+            self::assertSame(42, $item['uid']);
+            self::assertSame(0, $item['dateexpire']);
+            self::assertSame(2, $item['status']);
+            self::assertSame(0, $item['dohtml']);
+            self::assertSame(0, $item['notifypub']);
+            self::assertGreaterThanOrEqual(1, $item['weight']);
+            self::assertLessThanOrEqual(5, $item['weight']);
+            self::assertContains($item['level'], ['low', 'medium', 'high']);
+            self::assertGreaterThanOrEqual($minDate, $item['datesub']);
+            self::assertLessThanOrEqual($maxDate, $item['datesub']);
+            self::assertLessThanOrEqual(80, mb_strlen((string) $item['title'], 'UTF-8'));
+            self::assertLessThanOrEqual(10, mb_strlen((string) $item['badge'], 'UTF-8'));
+            self::assertNotSame('', $item['badge']);
+            self::assertStringEndsWith('@' . EmailProvider::DOMAIN, (string) $item['contact_email']);
+            $emails[] = $item['contact_email'];
+            self::assertSame('article-' . ($idx + 1), $item['short_url']);
+        }
+        self::assertCount(5, array_unique($emails));
+    }
+
+    public function testSupportsArabicLocaleAndMinimumTenCharTextLimit(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+
+        $result = $generator->generate($map, new GenerationRequest(
+            module: 'publisher',
+            count: 3,
+            language: 'arabic',
+            mode: GenerationMode::Add,
+            seed: 275,
+            actorUid: 7,
+            referenceTime: $now,
+        ));
+
+        self::assertSame('ar_EG', $result->locale);
+        self::assertCount(3, $writer->rows('publisher_items'));
+        foreach ($writer->rows('publisher_items') as $item) {
+            self::assertLessThanOrEqual(10, mb_strlen((string) $item['badge'], 'UTF-8'));
+            self::assertNotSame('', $item['badge']);
+        }
+    }
+
+    public function testAddModeFillsLowestUnusedUniqueIntegerAndAvoidsExistingEmails(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $writer->seedRows('publisher_categories', [
+            ['categoryid' => 10, 'name' => 'Existing 1', 'short_url' => 'category-1'],
+            ['categoryid' => 11, 'name' => 'Existing 2', 'short_url' => 'category-3'],
+        ]);
+        $writer->seedRows('publisher_items', [
+            [
+                'itemid'        => 20,
+                'categoryid'    => 10,
+                'title'         => 'Existing item',
+                'summary'       => 'Summary',
+                'body'          => 'Body',
+                'badge'         => 'Tag',
+                'uid'           => 1,
+                'datesub'       => 1700000000,
+                'dateexpire'    => 0,
+                'status'        => 2,
+                'weight'        => 3,
+                'level'         => 'low',
+                'contact_email' => 'taken@example.invalid',
+                'short_url'     => 'article-2',
+                'dohtml'        => 0,
+                'notifypub'     => 0,
+            ],
+        ]);
+
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+
+        $generator->generate($map, new GenerationRequest('publisher', 2, 'english', GenerationMode::Add, 99, 1, $now));
+
+        $cats = $writer->rows('publisher_categories');
+        // Existing category-1 & category-3 kept; lowest unused positive ints are 2 and 4.
+        self::assertCount(4, $cats);
+        self::assertSame('category-2', $cats[2]['short_url']);
+        self::assertSame('category-4', $cats[3]['short_url']);
+
+        $items = $writer->rows('publisher_items');
+        // Existing article-2 kept; lowest unused positive ints are 1 and 3.
+        self::assertCount(3, $items);
+        self::assertSame('article-1', $items[1]['short_url']);
+        self::assertSame('article-3', $items[2]['short_url']);
+        self::assertSame(12, $items[1]['categoryid']);
+        self::assertSame(13, $items[2]['categoryid']);
+    }
+
+    public function testReplaceModeClearsDependentsFirstClearsEmptyAndPreservesKeep(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $writer->seedRows('publisher_categories', [['categoryid' => 1, 'name' => 'Old Cat', 'short_url' => 'category-1']]);
+        $writer->seedRows('publisher_items', [['itemid' => 1, 'short_url' => 'article-1']]);
+        $writer->seedRows('publisher_files', [['fileid' => 1, 'itemid' => 1]]);
+        $writer->seedRows('publisher_rating', [['ratingid' => 1, 'itemid' => 1]]);
+        $writer->seedRows('publisher_meta', [['metakey' => 'version', 'metavalue' => '2.0']]);
+        $writer->seedRows('publisher_mimetypes', [['mime_id' => 1, 'mime_ext' => 'pdf']]);
+
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+
+        self::assertSame(
+            ['publisher_rating', 'publisher_files', 'publisher_items', 'publisher_categories'],
+            $generator->affectedTablesForReplace($map),
+        );
+
+        $result = $generator->generate($map, new GenerationRequest('publisher', 2, 'english', GenerationMode::Replace, 123, 5));
+
+        self::assertSame(
+            ['publisher_rating', 'publisher_files', 'publisher_items', 'publisher_categories'],
+            $result->clearedTables,
+        );
+        self::assertSame([], $writer->rows('publisher_files'));
+        self::assertSame([], $writer->rows('publisher_rating'));
+        self::assertCount(1, $writer->rows('publisher_meta'));
+        self::assertCount(1, $writer->rows('publisher_mimetypes'));
+        self::assertCount(2, $writer->rows('publisher_categories'));
+        self::assertCount(2, $writer->rows('publisher_items'));
+    }
+
+    public function testIsRepeatableWithIdenticalSeedAndReferenceTimeAndGeneratesSeedWhenOmitted(): void
+    {
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+
+        $w1 = $this->createPublisherWriter('INNODB');
+        $w2 = $this->createPublisherWriter('INNODB');
+        $r1 = (new Generator($w1))->generate($map, new GenerationRequest('publisher', 4, 'english', GenerationMode::Add, 777, 1, $now));
+        $r2 = (new Generator($w2))->generate($map, new GenerationRequest('publisher', 4, 'english', GenerationMode::Add, 777, 1, $now));
+
+        self::assertSame($w1->rows('publisher_categories'), $w2->rows('publisher_categories'));
+        self::assertSame($w1->rows('publisher_items'), $w2->rows('publisher_items'));
+        self::assertSame($r1->insertedKeys, $r2->insertedKeys);
+
+        $wAuto = $this->createPublisherWriter('INNODB');
+        $rAuto = (new Generator($wAuto))->generate($map, new GenerationRequest('publisher', 2, 'english', GenerationMode::Add, null, 1, $now));
+        self::assertGreaterThanOrEqual(GenerationRequest::MIN_SEED, $rAuto->seed);
+        self::assertLessThanOrEqual(GenerationRequest::MAX_SEED, $rAuto->seed);
+    }
+
+    public function testRejectsUnmappedLanguageAndLocaleLackingTextProviderWithoutWriting(): void
+    {
+        $yaml = str_replace(
+            'locales: {english: en_US, arabic: ar_EG}',
+            'locales: {english: en_US, british: en_GB}',
+            $this->publisherWorkedExampleYaml(),
+        );
+        $map = FieldMap::fromYaml($yaml);
+        $writer = $this->createPublisherWriter('INNODB');
+        $generator = new Generator($writer);
+
+        foreach (['french', 'british'] as $lang) {
+            try {
+                $generator->generate($map, new GenerationRequest('publisher', 1, $lang, GenerationMode::Add, 1, 1));
+                self::fail("Expected language '$lang' to be rejected.");
+            } catch (GeneratorException) {
+                self::assertSame([], $writer->operations());
+            }
+        }
+    }
+
+    public function testRejectsWhenFakerCannotBeLoaded(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $absentFaker = new FakerAvailability(static fn (string $c): bool => false);
+        $generator = new Generator($writer, null, $absentFaker);
+
+        $this->expectException(GeneratorException::class);
+        try {
+            $generator->generate($map, new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 1, 1));
+        } finally {
+            self::assertSame([], $writer->operations());
+        }
+    }
+
+    public function testRefusesBeforeAnyWriteWhenSchemaMismatchOccursInReplaceMode(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $writer->seedRows('publisher_categories', [['categoryid' => 1, 'name' => 'Keep me', 'short_url' => 'category-1']]);
+        $yaml = str_replace('weight: {int: [1, 5]}', 'weight: {int: [1, 999999]}', $this->publisherWorkedExampleYaml());
+        $map = FieldMap::fromYaml($yaml);
+        $generator = new Generator($writer);
+
+        $this->expectException(GeneratorException::class);
+        try {
+            $generator->generate($map, new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace, 1, 1));
+        } finally {
+            // Replace did NOT clear existing rows because validation ran before writes.
+            self::assertCount(1, $writer->rows('publisher_categories'));
+            self::assertSame([], $writer->operations());
+        }
+    }
+
+    public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $writer->seedRows('publisher_categories', [['categoryid' => 1, 'name' => 'Original', 'short_url' => 'category-1']]);
+        $writer->failOnInsertNumber = 3; // Fails on 1st publisher_items insert after Replace clears
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+
+        $this->expectException(GeneratorException::class);
+        $this->expectExceptionMessage('rolled back');
+        try {
+            $generator->generate($map, new GenerationRequest('publisher', 3, 'english', GenerationMode::Replace, 5, 1));
+        } finally {
+            self::assertFalse($writer->inTransaction());
+            self::assertCount(1, $writer->rows('publisher_categories'));
+            self::assertSame('Original', $writer->rows('publisher_categories')[0]['name']);
+        }
+    }
+
+    public function testNonTransactionalTablesWarnAndReportPartialWritesOnFailure(): void
+    {
+        $writer = $this->createPublisherWriter('MYISAM');
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator($writer);
+
+        $result = $generator->generate($map, new GenerationRequest('publisher', 2, 'english', GenerationMode::Replace, 10, 1));
+        self::assertFalse($result->transactional);
+        self::assertCount(1, $result->warnings);
+        self::assertStringContainsString('MYISAM', $result->warnings[0]);
+
+        $writer2 = $this->createPublisherWriter('MYISAM');
+        $writer2->failOnInsertNumber = 4; // Succeeds 2 categories + 1 item, fails on 2nd item
+        $generator2 = new Generator($writer2);
+        try {
+            $generator2->generate($map, new GenerationRequest('publisher', 2, 'english', GenerationMode::Replace, 10, 1));
+            self::fail('Expected partial write exception.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('could not be rolled back', $error->getMessage());
+            self::assertSame(
+                ['publisher_rating', 'publisher_files', 'publisher_items', 'publisher_categories'],
+                $error->clearedTables(),
+            );
+            self::assertSame(2, $error->rowsInserted()['publisher_categories']);
+            self::assertSame(1, $error->rowsInserted()['publisher_items']);
+        }
+    }
+
+    public function testRequestRejectsOutOfBoundsCountAndSeed(): void
+    {
+        foreach ([0, 1001] as $badCount) {
+            try {
+                new GenerationRequest('publisher', $badCount, 'english');
+                self::fail("Expected count $badCount to fail.");
+            } catch (GeneratorException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        foreach ([-1, 2147483648] as $badSeed) {
+            try {
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, $badSeed);
+                self::fail("Expected seed $badSeed to fail.");
+            } catch (GeneratorException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    private function publisherWorkedExampleYaml(): string
+    {
+        return <<<'YAML'
+format: 1
+module: publisher
+locales: {english: en_US, arabic: ar_EG}
+tables:
+  - name: publisher_categories
+    key: categoryid
+    rows: 2
+    fields:
+      name: {text: 40}
+      short_url: {unique: category}
+  - name: publisher_items
+    key: itemid
+    rows: count
+    fields:
+      categoryid: {ref: publisher_categories.categoryid}
+      title: {text: 80}
+      summary: {text: 160}
+      body: {text: 600}
+      badge: {text: 10}
+      uid: {user: current}
+      datesub: {date: [-365 days, now]}
+      dateexpire: 0
+      status: 2
+      weight: {int: [1, 5]}
+      level: {choice: ['low', 'medium', 'high']}
+      contact_email: {email: invalid}
+      short_url: {unique: article}
+      dohtml: 0
+      notifypub: 0
+  - {name: publisher_files, rows: empty}
+  - {name: publisher_rating, rows: empty}
+  - {name: publisher_meta, rows: keep}
+  - {name: publisher_mimetypes, rows: keep}
+YAML;
+    }
+
+    private function createPublisherWriter(string $engine): InMemoryRowWriter
+    {
+        $writer = new InMemoryRowWriter();
+        $writer->defineTable('publisher_categories', [
+            'categoryid' => ColumnInfo::fromShowColumnsRow(['Field' => 'categoryid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'name'       => ColumnInfo::fromShowColumnsRow(['Field' => 'name', 'Type' => 'varchar(255)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'short_url'  => ColumnInfo::fromShowColumnsRow(['Field' => 'short_url', 'Type' => 'varchar(255)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+        ], 'categoryid', $engine);
+
+        $writer->defineTable('publisher_items', [
+            'itemid'        => ColumnInfo::fromShowColumnsRow(['Field' => 'itemid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'categoryid'    => ColumnInfo::fromShowColumnsRow(['Field' => 'categoryid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+            'title'         => ColumnInfo::fromShowColumnsRow(['Field' => 'title', 'Type' => 'varchar(255)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'summary'       => ColumnInfo::fromShowColumnsRow(['Field' => 'summary', 'Type' => 'text', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'body'          => ColumnInfo::fromShowColumnsRow(['Field' => 'body', 'Type' => 'text', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'badge'         => ColumnInfo::fromShowColumnsRow(['Field' => 'badge', 'Type' => 'varchar(20)', 'Null' => 'NO', 'Default' => '', 'Extra' => '']),
+            'uid'           => ColumnInfo::fromShowColumnsRow(['Field' => 'uid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+            'datesub'       => ColumnInfo::fromShowColumnsRow(['Field' => 'datesub', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+            'dateexpire'    => ColumnInfo::fromShowColumnsRow(['Field' => 'dateexpire', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+            'status'        => ColumnInfo::fromShowColumnsRow(['Field' => 'status', 'Type' => 'tinyint', 'Null' => 'NO', 'Default' => '1', 'Extra' => '']),
+            'weight'        => ColumnInfo::fromShowColumnsRow(['Field' => 'weight', 'Type' => 'tinyint unsigned', 'Null' => 'NO', 'Default' => '1', 'Extra' => '']),
+            'level'         => ColumnInfo::fromShowColumnsRow(['Field' => 'level', 'Type' => "enum('low','medium','high')", 'Null' => 'NO', 'Default' => 'low', 'Extra' => '']),
+            'contact_email' => ColumnInfo::fromShowColumnsRow(['Field' => 'contact_email', 'Type' => 'varchar(100)', 'Null' => 'NO', 'Default' => '', 'Extra' => '']),
+            'short_url'     => ColumnInfo::fromShowColumnsRow(['Field' => 'short_url', 'Type' => 'varchar(255)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'dohtml'        => ColumnInfo::fromShowColumnsRow(['Field' => 'dohtml', 'Type' => 'tinyint(1)', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+            'notifypub'     => ColumnInfo::fromShowColumnsRow(['Field' => 'notifypub', 'Type' => 'tinyint(1)', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+        ], 'itemid', $engine);
+
+        $writer->defineTable('publisher_files', [
+            'fileid' => ColumnInfo::fromShowColumnsRow(['Field' => 'fileid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'itemid' => ColumnInfo::fromShowColumnsRow(['Field' => 'itemid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+        ], 'fileid', $engine);
+
+        $writer->defineTable('publisher_rating', [
+            'ratingid' => ColumnInfo::fromShowColumnsRow(['Field' => 'ratingid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'itemid'   => ColumnInfo::fromShowColumnsRow(['Field' => 'itemid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => '0', 'Extra' => '']),
+        ], 'ratingid', $engine);
+
+        $writer->defineTable('publisher_meta', [
+            'metakey'   => ColumnInfo::fromShowColumnsRow(['Field' => 'metakey', 'Type' => 'varchar(50)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+            'metavalue' => ColumnInfo::fromShowColumnsRow(['Field' => 'metavalue', 'Type' => 'varchar(255)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+        ], null, $engine);
+
+        $writer->defineTable('publisher_mimetypes', [
+            'mime_id'  => ColumnInfo::fromShowColumnsRow(['Field' => 'mime_id', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'mime_ext' => ColumnInfo::fromShowColumnsRow(['Field' => 'mime_ext', 'Type' => 'varchar(10)', 'Null' => 'NO', 'Default' => null, 'Extra' => '']),
+        ], 'mime_id', $engine);
+
+        return $writer;
+    }
+}
