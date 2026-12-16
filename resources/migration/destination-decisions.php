@@ -299,4 +299,21 @@ foreach ($simpleCompat as $symbol => [$qualifier, $coupling]) {
     $decisions[$symbol] = $compat(['qualifier' => $qualifier, 'coupling' => $coupling]);
 }
 
+foreach ([
+    'EmailProvider'     => ['EmailProvider'],
+    'FakerAvailability' => ['FakerAvailability'],
+    'FieldMap'          => ['FieldMap', 'FieldMapException', 'FieldSpec', 'StrictYamlParser', 'TableSpec'],
+    'Generator'         => ['GenerationMode', 'GenerationRequest', 'GenerationResult', 'Generator', 'GeneratorException', 'RowWriterInterface'],
+    'XoopsDbRowWriter'  => ['ColumnInfo', 'XoopsDbRowWriter'],
+] as $test => $types) {
+    foreach ($types as $type) {
+        $decisions['Testdata\\' . $type] = $compat([
+            'coupling'           => ['XoopsDbRowWriter' === $type ? 'xoops-runtime' : 'pure-php'],
+            'introduced_version' => '1.9.0',
+            'parity_test'        => 'tests/Testdata/' . $test . 'Test.php',
+            'notes'              => 'Module field maps and optional synthetic test data generation.',
+        ]);
+    }
+}
+
 return $decisions;

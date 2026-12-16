@@ -8866,6 +8866,2013 @@
                 }
             }
         },
+        "Xoops\\ModuleTools\\Testdata\\ColumnInfo": {
+            "kind": "class",
+            "file": "src/Testdata/ColumnInfo.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": {
+                "autoIncrement": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": null
+                },
+                "enumValues": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "default": "null"
+                },
+                "generated": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": null
+                },
+                "intMax": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": "null"
+                },
+                "intMin": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": "null"
+                },
+                "maxLength": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": "null"
+                },
+                "name": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "nullable": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": null
+                },
+                "required": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": null
+                },
+                "type": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                }
+            },
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "nullable",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "autoIncrement",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "generated",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "required",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "maxLength",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "intMin",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "intMax",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "enumValues",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "fitsIntRange": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "min",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "max",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fitsValue": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fromShowColumnsRow": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "row",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\EmailProvider": {
+            "kind": "class",
+            "file": "src/Testdata/EmailProvider.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "DOMAIN": {
+                    "type": null,
+                    "value": "'example.invalid'"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "faker",
+                            "type": "?Faker\\Generator",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "generate": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "maxLength",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "registerExisting": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "emails",
+                            "type": "iterable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "reset": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\FakerAvailability": {
+            "kind": "class",
+            "file": "src/Testdata/FakerAvailability.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "classExists",
+                            "type": "?callable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "filterSupportedLocales": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "localeMap",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "hasTextProvider": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "locale",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isAvailable": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isLoadable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "supportedLocales": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "localeMap",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "supportsTextLocale": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "locale",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\FieldMap": {
+            "kind": "class",
+            "file": "src/Testdata/FieldMap.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "FORMAT_VERSION": {
+                    "type": null,
+                    "value": "1"
+                },
+                "MAP_RELATIVE_PATH": {
+                    "type": null,
+                    "value": "'config/testdata-map.yml'"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "format": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fromYaml": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "yaml",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "expectedModule",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "declaredTables",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "generatedTables": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "hasValidMap": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "modulePath",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "expectedModule",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "declaredTables",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "load": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "modulePath",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "expectedModule",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "declaredTables",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "localeFor": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "language",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "locales": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "module": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "primaryTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "Xoops\\ModuleTools\\Testdata\\TableSpec",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "replaceableTables": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "table": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?Xoops\\ModuleTools\\Testdata\\TableSpec",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "tables": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\FieldMapException": {
+            "kind": "class",
+            "file": "src/Testdata/FieldMapException.php",
+            "final": true,
+            "abstract": false,
+            "extends": [
+                "RuntimeException"
+            ],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": []
+        },
+        "Xoops\\ModuleTools\\Testdata\\FieldSpec": {
+            "kind": "class",
+            "file": "src/Testdata/FieldSpec.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "KIND_CHOICE": {
+                    "type": null,
+                    "value": "'choice'"
+                },
+                "KIND_DATE": {
+                    "type": null,
+                    "value": "'date'"
+                },
+                "KIND_EMAIL": {
+                    "type": null,
+                    "value": "'email'"
+                },
+                "KIND_INT": {
+                    "type": null,
+                    "value": "'int'"
+                },
+                "KIND_LITERAL": {
+                    "type": null,
+                    "value": "'literal'"
+                },
+                "KIND_REF": {
+                    "type": null,
+                    "value": "'ref'"
+                },
+                "KIND_TEXT": {
+                    "type": null,
+                    "value": "'text'"
+                },
+                "KIND_UNIQUE": {
+                    "type": null,
+                    "value": "'unique'"
+                },
+                "KIND_USER": {
+                    "type": null,
+                    "value": "'user'"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "choice": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "choices",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "choices": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "currentUser": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "date": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "minBound",
+                            "type": "string|int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "maxBound",
+                            "type": "string|int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "dateMaxBound": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string|int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "dateMinBound": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string|int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "email": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "intMax": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "intMin": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "intRange": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "min",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "max",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isLiteral": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "kind": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "literal": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string|int|float|bool|null",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "literalValue": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string|int|float|bool|null",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "ref": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "column",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "refColumn": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "refTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "text": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "maxChars",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "textLimit": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "unique": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "prefix",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "uniquePrefix": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\GenerationMode": {
+            "kind": "enum",
+            "file": "src/Testdata/GenerationMode.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "Add": {
+                    "type": "string",
+                    "value": "'add'"
+                },
+                "Replace": {
+                    "type": "string",
+                    "value": "'replace'"
+                }
+            },
+            "properties": [],
+            "methods": []
+        },
+        "Xoops\\ModuleTools\\Testdata\\GenerationRequest": {
+            "kind": "class",
+            "file": "src/Testdata/GenerationRequest.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "MAX_COUNT": {
+                    "type": null,
+                    "value": "1000"
+                },
+                "MAX_SEED": {
+                    "type": null,
+                    "value": "2147483647"
+                },
+                "MIN_COUNT": {
+                    "type": null,
+                    "value": "1"
+                },
+                "MIN_SEED": {
+                    "type": null,
+                    "value": "0"
+                }
+            },
+            "properties": {
+                "actorUid": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "default": null
+                },
+                "count": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "default": null
+                },
+                "language": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "mode": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "Xoops\\ModuleTools\\Testdata\\GenerationMode",
+                    "default": null
+                },
+                "module": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "referenceTime": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "DateTimeImmutable",
+                    "default": null
+                },
+                "seed": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": null
+                }
+            },
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "count",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "language",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "mode",
+                            "type": "Xoops\\ModuleTools\\Testdata\\GenerationMode",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "\\Xoops\\ModuleTools\\Testdata\\GenerationMode::Add"
+                        },
+                        {
+                            "name": "seed",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "actorUid",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "0"
+                        },
+                        {
+                            "name": "referenceTime",
+                            "type": "?DateTimeImmutable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\GenerationResult": {
+            "kind": "class",
+            "file": "src/Testdata/GenerationResult.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": {
+                "clearedTables": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": null
+                },
+                "insertedKeys": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": null
+                },
+                "language": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "locale": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "mode": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "Xoops\\ModuleTools\\Testdata\\GenerationMode",
+                    "default": null
+                },
+                "module": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "rowsInserted": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": null
+                },
+                "seed": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "default": null
+                },
+                "transactional": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": null
+                },
+                "warnings": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": null
+                }
+            },
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "language",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "locale",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "mode",
+                            "type": "Xoops\\ModuleTools\\Testdata\\GenerationMode",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "seed",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "rowsInserted",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "insertedKeys",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "clearedTables",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "warnings",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "transactional",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "totalRowsInserted": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\Generator": {
+            "kind": "class",
+            "file": "src/Testdata/Generator.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "writer",
+                            "type": "Xoops\\ModuleTools\\Testdata\\RowWriterInterface",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "fakerFactory",
+                            "type": "?Closure",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "availability",
+                            "type": "?Xoops\\ModuleTools\\Testdata\\FakerAvailability",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "affectedTablesForReplace": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "map",
+                            "type": "Xoops\\ModuleTools\\Testdata\\FieldMap",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "generate": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "map",
+                            "type": "Xoops\\ModuleTools\\Testdata\\FieldMap",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "request",
+                            "type": "Xoops\\ModuleTools\\Testdata\\GenerationRequest",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "Xoops\\ModuleTools\\Testdata\\GenerationResult",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "generateForModule": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "modulePath",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "request",
+                            "type": "Xoops\\ModuleTools\\Testdata\\GenerationRequest",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "declaredTables",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "Xoops\\ModuleTools\\Testdata\\GenerationResult",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "inspectNonTransactionalTables": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "map",
+                            "type": "Xoops\\ModuleTools\\Testdata\\FieldMap",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "mode",
+                            "type": "Xoops\\ModuleTools\\Testdata\\GenerationMode",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\GeneratorException": {
+            "kind": "class",
+            "file": "src/Testdata/GeneratorException.php",
+            "final": true,
+            "abstract": false,
+            "extends": [
+                "RuntimeException"
+            ],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "code",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "0"
+                        },
+                        {
+                            "name": "previous",
+                            "type": "?Throwable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "clearedTables",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "rowsInserted",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "clearedTables": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "rowsInserted": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\RowWriterInterface": {
+            "kind": "interface",
+            "file": "src/Testdata/RowWriterInterface.php",
+            "final": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "beginTransaction": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "clearTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "commit": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fetchColumnValues": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "column",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "getStorageEngine": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "getTableColumns": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "insertRow": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "rollBack": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\StrictYamlParser": {
+            "kind": "class",
+            "file": "src/Testdata/StrictYamlParser.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "parse": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "yaml",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "mixed",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\TableSpec": {
+            "kind": "class",
+            "file": "src/Testdata/TableSpec.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "POLICY_EMPTY": {
+                    "type": null,
+                    "value": "'empty'"
+                },
+                "POLICY_GENERATED": {
+                    "type": null,
+                    "value": "'generated'"
+                },
+                "POLICY_KEEP": {
+                    "type": null,
+                    "value": "'keep'"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "emptyTable": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fields": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fixedRowCount": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "?int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "generated": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "usesRequestCount",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "fixedRowCount",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "fields",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isEmpty": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isGenerated": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isKeep": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "keep": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "key": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "name": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "policy": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "resolveRowCount": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "requestCount",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "usesRequestCount": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter": {
+            "kind": "class",
+            "file": "src/Testdata/XoopsDbRowWriter.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [
+                "Xoops\\ModuleTools\\Testdata\\RowWriterInterface"
+            ],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "db",
+                            "type": "object",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "beginTransaction": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "clearTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "commit": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fetchColumnValues": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "column",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "getStorageEngine": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "getTableColumns": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "insertRow": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "rollBack": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
         "Xoops\\ModuleTools\\Utility": {
             "kind": "class",
             "file": "src/Utility.php",

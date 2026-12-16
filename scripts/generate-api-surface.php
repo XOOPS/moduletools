@@ -67,7 +67,7 @@ foreach ($files as $file) {
 
     foreach (
         $finder->find($ast, static fn (Node $node): bool => $node instanceof Stmt\Class_
-        || $node instanceof Stmt\Interface_ || $node instanceof Stmt\Trait_) as $symbol
+        || $node instanceof Stmt\Interface_ || $node instanceof Stmt\Trait_ || $node instanceof Stmt\Enum_) as $symbol
     ) {
         if (!isset($symbol->namespacedName)) {
             continue;
@@ -78,12 +78,16 @@ foreach ($files as $file) {
         if (str_contains($name, '\\Internal\\') && str_contains($symbolDoc, '@internal')) {
             continue;
         }
-        $kind = $symbol instanceof Stmt\Interface_ ? 'interface'
-            : ($symbol instanceof Stmt\Trait_ ? 'trait' : 'class');
+        $kind = match (true) {
+            $symbol instanceof Stmt\Interface_ => 'interface',
+            $symbol instanceof Stmt\Trait_ => 'trait',
+            $symbol instanceof Stmt\Enum_ => 'enum',
+            default => 'class',
+        };
         $record = [
             'kind'       => $kind,
             'file'       => $relative,
-            'final'      => $symbol instanceof Stmt\Class_ && $symbol->isFinal(),
+            'final'      => $symbol instanceof Stmt\Enum_ || ($symbol instanceof Stmt\Class_ && $symbol->isFinal()),
             'abstract'   => $symbol instanceof Stmt\Class_ && $symbol->isAbstract(),
             'extends'    => [],
             'implements' => [],
@@ -97,12 +101,17 @@ foreach ($files as $file) {
         } elseif ($symbol instanceof Stmt\Interface_) {
             $record['extends'] = array_map(static fn (Node\Name $n): string => $n->toString(), $symbol->extends);
         }
-        if ($symbol instanceof Stmt\Class_) {
+        if ($symbol instanceof Stmt\Class_ || $symbol instanceof Stmt\Enum_) {
             $record['implements'] = array_map(static fn (Node\Name $n): string => $n->toString(), $symbol->implements);
         }
 
         foreach ($symbol->stmts as $member) {
-            if ($member instanceof Stmt\ClassConst && $member->isPublic()) {
+            if ($member instanceof Stmt\EnumCase && $symbol instanceof Stmt\Enum_) {
+                $record['constants'][$member->name->toString()] = [
+                    'type'  => typeString($symbol->scalarType),
+                    'value' => null === $member->expr ? null : $printer->prettyPrintExpr($member->expr),
+                ];
+            } elseif ($member instanceof Stmt\ClassConst && $member->isPublic()) {
                 foreach ($member->consts as $constant) {
                     $record['constants'][$constant->name->toString()] = [
                         'type'  => typeString($member->type),

@@ -6,6 +6,10 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+### Added
+
+- Generate seeded test data from a module's format 1 field map with optional Faker support. Add rows or replace mapped data, check locale and schema support before writing, and report tables that cannot roll back. Generated e-mail addresses use only `example.invalid`.
+
 ## [1.8.2] — 2026-12-15
 
 ### Fixed
