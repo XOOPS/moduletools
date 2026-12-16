@@ -137,14 +137,15 @@ final readonly class SampleSets
     }
 
     /**
-     * Finish the still-private staging directory before the store publishes it.
+     * Publish the completed set and retain its receipt only on success.
      *
      * @param array<string, array<string, string>> $uploads Table => column => relative upload folder.
      */
-    public function manifest(string $staging, string $id, string $label, string $version, array $uploads = []): void
+    public function publish(string $staging, string $published, string $label, string $version, array $uploads = []): void
     {
         $rows = [];
-        $language = dirname($id);
+        $language = basename(dirname($published));
+        $id = $language . '/' . basename($published);
         $files = [];
         $checksums = [];
         foreach (scandir($staging) ?: [] as $name) {
@@ -180,11 +181,22 @@ final readonly class SampleSets
             throw new \RuntimeException('Cannot register the local export.');
         }
         try {
-            if (fwrite($handle, hash('sha256', $manifest)) !== 64) {
-                throw new \RuntimeException('Cannot register the local export.');
+            try {
+                if (fwrite($handle, hash('sha256', $manifest)) !== 64) {
+                    throw new \RuntimeException('Cannot register the local export.');
+                }
+            } finally {
+                fclose($handle);
             }
-        } finally {
-            fclose($handle);
+            if (!@rename($staging, $published)) {
+                throw new \RuntimeException('Unable to publish the sample export.');
+            }
+        } catch (\Throwable $failure) {
+            // The exclusive open above guarantees this attempt owns the receipt.
+            if (!unlink($receipt)) {
+                throw new \RuntimeException('Unable to remove the unfinished export receipt.', 0, $failure);
+            }
+            throw $failure;
         }
     }
 

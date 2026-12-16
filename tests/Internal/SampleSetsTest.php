@@ -64,10 +64,31 @@ final class SampleSetsTest extends TestCase
     private function export(): string
     {
         $dir = $this->root . '/' . self::ID;
-        mkdir($dir);
-        file_put_contents($dir . '/items.yml', "- id: 42\n");
-        $this->sets->manifest($dir, self::ID, 'My <set>', '2.0 RC1');
+        $stage = $this->root . '/english/.partial';
+        mkdir($stage);
+        file_put_contents($stage . '/items.yml', "- id: 42\n");
+        $this->sets->publish($stage, $dir, 'My <set>', '2.0 RC1');
         return $dir;
+    }
+
+    public function testFailedPublicationRemovesOnlyItsOwnReceipt(): void
+    {
+        $this->export();
+        $before = glob($this->tmp . '/*.sha256');
+        self::assertCount(1, $before);
+        $stage = $this->root . '/english/.partial';
+        mkdir($stage);
+        file_put_contents($stage . '/items.yml', "- id: 42\n");
+        $occupied = $this->root . '/english/shipped';
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to publish the sample export.');
+        try {
+            $this->sets->publish($stage, $occupied, 'Test', '2.0');
+        } finally {
+            self::assertSame($before, glob($this->tmp . '/*.sha256'));
+            self::assertTrue($this->sets->resolve(self::ID)['local']);
+            self::assertSame("- id: 1\n- id: 2\n", file_get_contents($occupied . '/items.yml'));
+        }
     }
 
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
@@ -119,16 +140,17 @@ final class SampleSetsTest extends TestCase
         $module = basename($this->tmp);
         $root = $this->tmp . '/' . $module . '/testdata';
         $dir = $root . '/' . self::ID;
-        mkdir($dir, 0755, true);
+        $stage = $root . '/english/.partial';
+        mkdir($stage, 0755, true);
         $logo = 'events/logos/AktivtagmitdenNaturfreunden.63a4ad83766f5.jpg';
-        file_put_contents($dir . '/items.yml', "- id: 1\n  filename: $logo\n- id: 2\n  filename: v1.2.pdf\n");
+        file_put_contents($stage . '/items.yml', "- id: 1\n  filename: $logo\n- id: 2\n  filename: v1.2.pdf\n");
         mkdir($this->tmp . '/images/events/logos', 0755, true);
         file_put_contents($this->tmp . '/images/' . $logo, 'keep');
         file_put_contents($this->tmp . '/images/v1.2.pdf', 'document');
         file_put_contents($this->tmp . '/images/other.txt', 'unrelated');
         $sets = new SampleSets($root, $this->tmp);
         try {
-            $sets->manifest($dir, self::ID, '', '2.0', ['items' => ['filename' => 'images']]);
+            $sets->publish($stage, $dir, '', '2.0', ['items' => ['filename' => 'images']]);
             self::assertSame('keep', file_get_contents($dir . '/uploads/images/' . $logo));
             self::assertSame('document', file_get_contents($dir . '/uploads/images/v1.2.pdf'));
             self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');

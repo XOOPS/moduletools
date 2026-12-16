@@ -583,11 +583,7 @@ final readonly class SampleDataStore
         }
         try {
             $this->exportInto($staging);
-            $id = basename($directory) . '/' . basename($published);
-            $catalog->manifest($staging, $id, $label, $version, $uploads);
-            if (!rename($staging, $published)) {
-                throw new \RuntimeException('Unable to publish the sample export.');
-            }
+            $catalog->publish($staging, $published, $label, $version, $uploads);
         } catch (\Throwable $failure) {
             // Only this call's staging folder; a published folder no longer has that name.
             if (!Filesystem::deleteDirectory($staging) && is_dir($staging)) {
