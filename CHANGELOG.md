@@ -17,6 +17,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 
+- Verify confirmed fixtures and named uploads again under the module lock. Copy required files before changing rows.
+- Create the receipt directory on first export and let administrators retry interrupted cleanup from the data sets page.
 - Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.
 - Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
 - Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.

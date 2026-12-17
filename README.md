@@ -28,6 +28,8 @@ renderers then show the selector. Older dispatchers keep their original links.
 Place default YAML in testdata/english/ or another language directory. Put
 named sets in subdirectories. A manifest.json records label, language, UTC
 creation time, module_version and rows per table. Legacy sets remain importable.
+The first export creates the private receipt directory under XOOPS_VAR_PATH
+if needed. The selector can list shipped sets before any export.
 Deleting requires the matching export receipt under XOOPS_VAR_PATH/data and
 unchanged files. A shipped folder cannot opt into deletion by naming itself
 like an export. Deletion first moves the verified folder beside its receipt.
@@ -35,6 +37,12 @@ The export and XOOPS_VAR_PATH/data must support a directory rename between
 them. If cleanup stops, restore access and use Retry deletion on the data sets page.
 Pending sets stay out of the import selector. The retry checks its own form
 token, the private receipt and all remaining files.
+
+Back up the database and upload folder first. Import rechecks the confirmed
+fixtures and named uploads, then copies files before replacing rows. Deletion
+waits for the same module lock. A failed copy stops the row changes. Files
+already copied cannot roll back with the database. Check the reported paths
+against your backup if an import fails.
 
 Defaults use the configured copyTestFolders pairs. Named sets use their own
 uploads/ and restore into the module upload folder. For example, declare
