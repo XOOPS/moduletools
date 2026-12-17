@@ -107,6 +107,8 @@ final class SampleSetsTest extends TestCase
 
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
+        mkdir($this->root . '/123');
+        file_put_contents($this->root . '/123/items.yml', '[]');
         $sets = $this->sets->scan();
         self::assertSame(['arabic', 'english', 'english/shipped'], array_keys($sets));
         self::assertSame(2, $sets['arabic']['count']);

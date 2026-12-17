@@ -45,7 +45,7 @@ final readonly class SampleSets
         }
         $sets = [];
         foreach ($this->directories($this->root) as $language => $directory) {
-            if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $language)) {
+            if (!is_string($language) || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $language)) {
                 continue;
             }
             $this->collect($sets, $directory, $language, $language);
@@ -54,7 +54,7 @@ final readonly class SampleSets
         return $sets;
     }
 
-    /** @return array<string, string> */
+    /** @return array<int|string, string> */
     private function directories(string $parent): array
     {
         $paths = [];
@@ -64,7 +64,7 @@ final readonly class SampleSets
                 !str_starts_with($name, '.') && !str_contains($name, '..') && !str_contains($name, '\\')
                 && strtolower($name) !== 'uploads' && is_dir($path) && $this->safe($path)
             ) {
-                $paths[(string) $name] = $path;
+                $paths[$name] = $path;
             }
         }
 
