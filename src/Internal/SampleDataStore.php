@@ -391,7 +391,7 @@ final readonly class SampleDataStore
                 }
             }
 
-            return (new Generator(new XoopsDbRowWriter($this->db)))->generate($map, $request);
+            return (new Generator(new XoopsDbRowWriter($this->db)))->generate($map, $request, $confirmedEngines);
         });
     }
 

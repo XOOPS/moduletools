@@ -83,8 +83,10 @@ final readonly class Generator
 
     /**
      * Validate everything up front, then clear (on Replace) and insert rows in parent-first order.
+     *
+     * @param null|array<string, ?string> $confirmedEngines Non-InnoDB tables shown at confirmation.
      */
-    public function generate(FieldMap $map, GenerationRequest $request): GenerationResult
+    public function generate(FieldMap $map, GenerationRequest $request, ?array $confirmedEngines = null): GenerationResult
     {
         if ($map->module() !== $request->module) {
             throw new GeneratorException(
@@ -103,6 +105,9 @@ final readonly class Generator
 
         $tableColumns  = $this->validateSchemas($map, $request);
         $untransacted  = $this->inspectNonTransactionalTables($map, $request->mode);
+        if (GenerationMode::Replace === $request->mode && null !== $confirmedEngines && $confirmedEngines !== $untransacted) {
+            throw new GeneratorException('A storage engine changed. Review the replacement again.');
+        }
         $transactional = [] === $untransacted;
         $warnings      = [] === $untransacted ? [] : [$this->nonTransactionalWarning($untransacted)];
 
@@ -126,11 +131,11 @@ final readonly class Generator
             if ($transactional) {
                 // Recheck the schema and engines under transaction metadata locks before clearing rows.
                 $tableColumns = $this->validateSchemas($map, $request);
-                if ([] !== $this->inspectNonTransactionalTables($map, $request->mode)) {
-                    throw new GeneratorException('A table changed storage engine before generation.');
-                }
             }
             $uniqueValues = $this->prepareUniquenessState($map, $request, $faker, $tableColumns);
+            if ($untransacted !== $this->inspectNonTransactionalTables($map, $request->mode)) {
+                throw new GeneratorException('A table changed storage engine before generation.');
+            }
             if (GenerationMode::Replace === $request->mode) {
                 foreach ($map->replaceableTables() as $tableSpec) {
                     $this->writer->clearTable($tableSpec->name());

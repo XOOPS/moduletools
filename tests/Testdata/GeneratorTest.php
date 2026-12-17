@@ -380,6 +380,22 @@ final class GeneratorTest extends TestCase
         self::assertFalse($column->fitsValue('draft'));
     }
 
+    public function testConfirmedInnoDbCannotBecomeMyIsamBeforeReplace(): void
+    {
+        $writer = $this->createPublisherWriter('MYISAM');
+        $this->expectException(GeneratorException::class);
+        $this->expectExceptionMessage('storage engine changed');
+        try {
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($this->publisherWorkedExampleYaml()),
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+                [],
+            );
+        } finally {
+            self::assertSame([], $writer->operations());
+        }
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');

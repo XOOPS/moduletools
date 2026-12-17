@@ -10225,11 +10225,19 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "confirmedEngines",
+                            "type": "?array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
                         }
                     ],
                     "return_type": "Xoops\\ModuleTools\\Testdata\\GenerationResult",
                     "throws": [],
-                    "documented_false_or_null": false
+                    "documented_false_or_null": true
                 },
                 "generateForModule": {
                     "static": false,
