@@ -315,6 +315,25 @@ final class GeneratorTest extends TestCase
         return $writer;
     }
 
+    public function testUniqueSequenceMustFitBeforeAnyWrite(): void
+    {
+        foreach ([GenerationMode::Replace, GenerationMode::Add] as $mode) {
+            $writer = $this->withItemColumn('short_url', 'char(9)');
+            $count = GenerationMode::Replace === $mode ? 10 : 9;
+            try {
+                (new Generator($writer))->generate(
+                    FieldMap::fromYaml($this->publisherWorkedExampleYaml()),
+                    new GenerationRequest('publisher', $count, 'english', $mode),
+                );
+                self::fail('article-10 cannot fit.');
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString('publisher_items.short_url', $error->getMessage());
+                self::assertSame([], $writer->operations());
+                self::assertCount(1, $writer->rows('publisher_items'));
+            }
+        }
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');

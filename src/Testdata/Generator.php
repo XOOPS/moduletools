@@ -110,7 +110,7 @@ final readonly class Generator
         $faker = ($this->fakerFactory)($locale);
         $faker->seed($seed);
 
-        [$uniqueUsed, $emailProvider] = $this->prepareUniquenessState($map, $request->mode, $faker);
+        [$uniqueValues, $emailProvider] = $this->prepareUniquenessState($map, $request, $faker, $tableColumns);
 
         $clearedTables = [];
         $rowsInserted  = [];
@@ -156,7 +156,7 @@ final readonly class Generator
                             $insertedKeys,
                             $request,
                             $faker,
-                            $uniqueUsed,
+                            $uniqueValues,
                             $emailProvider,
                         );
                     }
@@ -322,10 +322,6 @@ final readonly class Generator
                 }
                 return;
             case FieldSpec::KIND_UNIQUE:
-                $sampleMin = $spec->uniquePrefix() . '-1';
-                if (null !== $colInfo->maxLength && \strlen($sampleMin) > $colInfo->maxLength) {
-                    throw new GeneratorException(\sprintf('Unique prefix "%s" exceeds column "%s.%s" length %d.', $spec->uniquePrefix(), $tableName, $columnName, $colInfo->maxLength));
-                }
                 return;
             case FieldSpec::KIND_REF:
                 if (!$colInfo->fitsIntRange(1, 2147483647)) {
@@ -336,11 +332,13 @@ final readonly class Generator
     }
 
     /**
-     * @return array{0: array<string, array<int, true>>, 1: EmailProvider}
+     * @param array<string, array<string, ColumnInfo>> $columns
+     * @return array{0: array<string, list<string>>, 1: EmailProvider}
      */
-    private function prepareUniquenessState(FieldMap $map, GenerationMode $mode, \Faker\Generator $faker): array
+    private function prepareUniquenessState(FieldMap $map, GenerationRequest $request, \Faker\Generator $faker, array $columns): array
     {
-        $uniqueUsed    = [];
+        $mode = $request->mode;
+        $uniqueValues    = [];
         $emailProvider = new EmailProvider($faker);
 
         foreach ($map->generatedTables() as $tableSpec) {
@@ -348,15 +346,27 @@ final readonly class Generator
             foreach ($tableSpec->fields() as $columnName => $fieldSpec) {
                 if (FieldSpec::KIND_UNIQUE === $fieldSpec->kind()) {
                     $key = $tableName . '.' . $columnName;
-                    $uniqueUsed[$key] = [];
+                    $used = [];
+                    $prefix = $fieldSpec->uniquePrefix();
                     if (GenerationMode::Add === $mode) {
-                        $prefix = $fieldSpec->uniquePrefix();
                         $pattern = '/^' . \preg_quote($prefix, '/') . '-([1-9][0-9]*)$/';
                         foreach ($this->writer->fetchColumnValues($tableName, $columnName) as $existing) {
                             if (1 === \preg_match($pattern, $existing, $m)) {
-                                $uniqueUsed[$key][(int) $m[1]] = true;
+                                $used[(int) $m[1]] = true;
                             }
                         }
+                    }
+                    $count = $tableSpec->resolveRowCount($request->count);
+                    $uniqueValues[$key] = [];
+                    for ($n = 1; count($uniqueValues[$key]) < $count; ++$n) {
+                        if (isset($used[$n])) {
+                            continue;
+                        }
+                        $value = $prefix . '-' . $n;
+                        if (!$columns[$tableName][$columnName]->fitsValue($value)) {
+                            throw new GeneratorException("Unique sequence exceeds the length of $key.");
+                        }
+                        $uniqueValues[$key][] = $value;
                     }
                 } elseif (FieldSpec::KIND_EMAIL === $fieldSpec->kind() && GenerationMode::Add === $mode) {
                     $emailProvider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
@@ -364,12 +374,12 @@ final readonly class Generator
             }
         }
 
-        return [$uniqueUsed, $emailProvider];
+        return [$uniqueValues, $emailProvider];
     }
 
     /**
      * @param array<string, list<int>>         $insertedKeys
-     * @param array<string, array<int, true>>  $uniqueUsed
+     * @param array<string, list<string>>    $uniqueValues
      */
     private function generateFieldValue(
         string $tableName,
@@ -380,7 +390,7 @@ final readonly class Generator
         array $insertedKeys,
         GenerationRequest $request,
         \Faker\Generator $faker,
-        array &$uniqueUsed,
+        array $uniqueValues,
         EmailProvider $emailProvider,
     ): mixed {
         return match ($spec->kind()) {
@@ -391,7 +401,7 @@ final readonly class Generator
             FieldSpec::KIND_INT     => $faker->numberBetween($spec->intMin(), $spec->intMax()),
             FieldSpec::KIND_CHOICE  => $faker->randomElement($spec->choices()),
             FieldSpec::KIND_USER    => $request->actorUid,
-            FieldSpec::KIND_UNIQUE  => $this->nextUniqueValue($tableName, $columnName, $spec->uniquePrefix(), $colInfo, $uniqueUsed),
+            FieldSpec::KIND_UNIQUE  => $uniqueValues[$tableName . '.' . $columnName][$rowIndex],
             FieldSpec::KIND_EMAIL   => $emailProvider->generate($colInfo->maxLength),
             default                 => throw new GeneratorException(\sprintf('Unsupported field spec kind "%s".', $spec->kind())),
         };
@@ -458,31 +468,6 @@ final readonly class Generator
         }
 
         return $referenceTime->setTimestamp($ts);
-    }
-
-    /**
-     * @param array<string, array<int, true>> $uniqueUsed
-     */
-    private function nextUniqueValue(
-        string $tableName,
-        string $columnName,
-        string $prefix,
-        ColumnInfo $colInfo,
-        array &$uniqueUsed,
-    ): string {
-        $key = $tableName . '.' . $columnName;
-        $n = 1;
-        while (isset($uniqueUsed[$key][$n])) {
-            ++$n;
-        }
-        $uniqueUsed[$key][$n] = true;
-        $value = $prefix . '-' . $n;
-
-        if (null !== $colInfo->maxLength && \strlen($value) > $colInfo->maxLength) {
-            throw new GeneratorException(\sprintf('Generated unique value "%s" exceeds column "%s" max length %d.', $value, $key, $colInfo->maxLength));
-        }
-
-        return $value;
     }
 
     /**
