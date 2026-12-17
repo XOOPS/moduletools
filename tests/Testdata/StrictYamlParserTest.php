@@ -116,4 +116,41 @@ YAML);
             }
         }
     }
+
+    public function testRejectsDuplicateMappingKeysEvenWhenFirstValueIsNull(): void
+    {
+        $duplicateCases = [
+            "fields:\n  body: null\n  body: replacement\n",
+            "fields:\n  body:\n  body: replacement\n",
+            "fields:\n  body: ~\n  body: replacement\n",
+            "fields:\n  'body': null\n  body: replacement\n",
+            "fields:\n  \"body\": null\n  body: replacement\n",
+            "fields: { body: null, body: replacement }\n",
+            "tables:\n  - name: a\n    name: b\n",
+        ];
+
+        foreach ($duplicateCases as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected duplicate YAML key to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $valid = StrictYamlParser::parse(<<<'YAML'
+tables:
+  - name: publisher_categories
+    fields:
+      body: null
+  - name: publisher_items
+    fields:
+      body: |
+        a: 1
+        a: 2
+YAML);
+
+        self::assertNull($valid['tables'][0]['fields']['body']);
+        self::assertSame("a: 1\na: 2", $valid['tables'][1]['fields']['body']);
+    }
 }
