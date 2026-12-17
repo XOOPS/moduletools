@@ -24,7 +24,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 ### Compatibility
 
 - API 1.4.0 adds sample selection and generation. Existing consumers remain supported.
-- Use XMF 1.4.2 for wrapped YAML containing multibyte text.
+- Require `xoops/xmf` ^1.4.2 to preserve multibyte text when reading wrapped YAML.
 
 ## [1.8.2] — 2026-12-15
 

@@ -17,7 +17,7 @@
     "ext-tokenizer": "*",
     "symfony/yaml": "^6.0 || ^7.0",
     "xoops/helpers": "^1.2 || ^2.0",
-    "xoops/xmf": "^1.4"
+    "xoops/xmf": "^1.4.2"
   },
   "suggest": {
     "fakerphp/faker": "Optional synthetic test-data generator for module field maps (config/testdata-map.yml)",
