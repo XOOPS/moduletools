@@ -252,7 +252,7 @@ final class PermissionImportTest extends TestCase
                 (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
                 self::fail('A fixture outside the sample folder must stop the import.');
             } catch (\RuntimeException $e) {
-                self::assertSame('Missing sample fixture for items.', $e->getMessage());
+                self::assertSame('Linked sample fixture for items.', $e->getMessage());
             }
             self::assertSame([], $db->events);
         } finally {
@@ -284,7 +284,7 @@ final class PermissionImportTest extends TestCase
                 (new \ReflectionMethod(TestdataSample::class, 'fixtureDirectory'))->invoke($sample);
                 self::fail('A sample folder outside the module folder must be refused.');
             } catch (\RuntimeException $e) {
-                self::assertSame('Missing or invalid module sample-data directory.', $e->getMessage());
+                self::assertSame('Linked sample data directories are not permitted.', $e->getMessage());
             }
         } finally {
             @unlink($module . '/testdata');
