@@ -592,6 +592,63 @@ PHP;
         }
     }
 
+    public function testUniqueReservationFollowsTheColumnCollation(): void
+    {
+        $yaml = $this->publisherWorkedExampleYaml();
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        $cases = [
+            ['utf8mb4_general_ci', 'article-2'],
+            ['utf8mb4_bin', 'article-1'],
+            [null, 'article-1'],
+        ];
+
+        foreach ($cases as [$collation, $expected]) {
+            $writer = $this->createPublisherWriter('INNODB');
+            $columns = $writer->getTableColumns('publisher_items');
+            $row = [
+                'Field' => 'short_url',
+                'Type' => 'varchar(255)',
+                'Null' => 'NO',
+                'Default' => null,
+                'Extra' => '',
+            ];
+            if (null !== $collation) {
+                $row['Collation'] = $collation;
+            }
+            $columns['short_url'] = ColumnInfo::fromShowColumnsRow($row);
+            $writer->defineTable('publisher_items', $columns, 'itemid', 'INNODB');
+            $writer->seedRows('publisher_categories', [
+                ['categoryid' => 10, 'name' => 'Existing', 'short_url' => 'category-1'],
+            ]);
+            $writer->seedRows('publisher_items', [[
+                'itemid' => 20,
+                'categoryid' => 10,
+                'title' => 'Existing item',
+                'summary' => 'Summary',
+                'body' => 'Body',
+                'badge' => 'Tag',
+                'uid' => 1,
+                'datesub' => 1700000000,
+                'dateexpire' => 0,
+                'status' => 2,
+                'weight' => 3,
+                'level' => 'low',
+                'contact_email' => 'kept@example.invalid',
+                'short_url' => 'Article-1',
+                'dohtml' => 0,
+                'notifypub' => 0,
+            ]]);
+
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($yaml),
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 99, 1, $now),
+            );
+
+            $items = $writer->rows('publisher_items');
+            self::assertSame($expected, $items[1]['short_url'], $collation ?? 'unknown collation');
+        }
+    }
+
     private function publisherWorkedExampleYaml(): string
     {
         return <<<'YAML'

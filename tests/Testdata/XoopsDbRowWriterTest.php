@@ -48,7 +48,7 @@ final class XoopsDbRowWriterTest extends TestCase
             {
                 $this->queried[] = $sql;
                 $id = $this->nextHandle++;
-                if (str_starts_with($sql, 'SHOW COLUMNS FROM `xo_items`')) {
+                if (str_starts_with($sql, 'SHOW FULL COLUMNS FROM `xo_items`')) {
                     $this->results[$id] = [
                         ['Field' => 'id', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment'],
                         ['Field' => 'title', 'Type' => 'varchar(80)', 'Null' => 'NO', 'Default' => null, 'Extra' => ''],

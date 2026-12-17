@@ -35,6 +35,7 @@ final readonly class ColumnInfo
         public ?int $intMin = null,
         public ?int $intMax = null,
         public ?array $enumValues = null,
+        public ?string $collation = null,
     ) {
     }
 
@@ -61,6 +62,8 @@ final readonly class ColumnInfo
         [$intMin, $intMax] = self::parseIntRange($type);
         $maxLength         = self::parseMaxLength($type);
         $enumValues        = self::parseEnumValues($declaredType);
+        $collationRaw      = $row['Collation'] ?? null;
+        $collation         = \is_string($collationRaw) && '' !== $collationRaw ? $collationRaw : null;
 
         return new self(
             $name,
@@ -73,7 +76,17 @@ final readonly class ColumnInfo
             $intMin,
             $intMax,
             $enumValues,
+            $collation,
         );
+    }
+
+    /**
+     * True only when SHOW FULL COLUMNS reported a case-insensitive collation.
+     * Unknown, binary, and case-sensitive collations stay distinct.
+     */
+    public function comparesCaseInsensitively(): bool
+    {
+        return \is_string($this->collation) && 1 === \preg_match('/_ci$/i', $this->collation);
     }
 
     public function fitsValue(mixed $value): bool

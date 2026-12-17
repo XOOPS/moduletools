@@ -372,6 +372,9 @@ final readonly class Generator
                     $prefix = $fieldSpec->uniquePrefix();
                     if (GenerationMode::Add === $mode) {
                         $pattern = '/^' . \preg_quote($prefix, '/') . '-([1-9][0-9]*)$/';
+                        if ($columns[$tableName][$columnName]->comparesCaseInsensitively()) {
+                            $pattern .= 'i';
+                        }
                         foreach ($this->writer->fetchColumnValues($tableName, $columnName) as $existing) {
                             if (1 === \preg_match($pattern, $existing, $m)) {
                                 $used[(int) $m[1]] = true;

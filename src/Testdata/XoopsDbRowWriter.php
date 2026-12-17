@@ -28,7 +28,7 @@ final readonly class XoopsDbRowWriter implements RowWriterInterface
      */
     public function getTableColumns(string $table): array
     {
-        $result = $this->query('SHOW COLUMNS FROM ' . $this->quotedTable($table), "read columns for $table");
+        $result = $this->query('SHOW FULL COLUMNS FROM ' . $this->quotedTable($table), "read columns for $table");
         $columns = [];
         try {
             while (\is_array($field = $this->db->fetchArray($result))) {
