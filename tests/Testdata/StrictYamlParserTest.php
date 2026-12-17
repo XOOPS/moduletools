@@ -81,4 +81,39 @@ YAML);
         self::assertSame('A & B', $parsed['quoted_double']);
         self::assertSame(['Item & 1'], $parsed['items']);
     }
+
+    public function testExcludesBlockScalarContentFromStructuralSyntaxChecks(): void
+    {
+        $parsed = StrictYamlParser::parse(<<<'YAML'
+literal: |
+  Use &copy; and *bold* and !tag and <<: here.
+  Second line @= ok
+folded: >-
+  Folded &copy; text
+indented: |2
+    Indented &copy; text
+after: plain
+YAML);
+
+        self::assertSame(
+            "Use &copy; and *bold* and !tag and <<: here.\nSecond line @= ok\n",
+            $parsed['literal']
+        );
+        self::assertSame('Folded &copy; text', $parsed['folded']);
+        self::assertSame("  Indented &copy; text\n", $parsed['indented']);
+        self::assertSame('plain', $parsed['after']);
+
+        $rejected = [
+            "body: &anchor |\n  safe text\n",
+            "body: |\n  Use &copy; here.\nnext: *alias\n",
+        ];
+        foreach ($rejected as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected structural syntax outside block scalar to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }

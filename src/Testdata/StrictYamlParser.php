@@ -74,33 +74,70 @@ final class StrictYamlParser
     }
 
     /**
-     * Blank out single-quoted strings, double-quoted strings, and YAML comments so literal text
-     * values do not trigger structural syntax rejections.
+     * Blank out single-quoted strings, double-quoted strings, block-scalar bodies, and YAML comments
+     * so literal text values do not trigger structural syntax rejections.
      */
     private static function stripQuotedAndComments(string $yaml): string
     {
-        $out = '';
-        $len = \strlen($yaml);
+        $lines = \preg_split('/\r\n|\r|\n/', $yaml);
+        if (false === $lines) {
+            return $yaml;
+        }
+
+        $out = [];
         $inSingle = false;
         $inDouble = false;
-        $inComment = false;
-        $canStartQuote = true;
-        $atLineStart = true;
+        $inBlockScalar = false;
+        $blockParentIndent = 0;
+        $blockMinIndent = null;
+
+        foreach ($lines as $line) {
+            $trimmed = \ltrim($line, ' ');
+            $indent = \strlen($line) - \strlen($trimmed);
+
+            if ($inBlockScalar) {
+                if ('' === \trim($line)) {
+                    $out[] = '';
+                    continue;
+                }
+                if ($indent > $blockParentIndent && (null === $blockMinIndent || $indent >= $blockMinIndent)) {
+                    $blockMinIndent ??= $indent;
+                    $out[] = \str_repeat(' ', $indent);
+                    continue;
+                }
+                $inBlockScalar = false;
+                $blockMinIndent = null;
+            }
+
+            $wasMultiLineQuoted = $inSingle || $inDouble;
+            $strippedLine = self::stripLineQuotedAndComments($line, $inSingle, $inDouble);
+            $out[] = $strippedLine;
+
+            if (!$wasMultiLineQuoted && !$inSingle && !$inDouble) {
+                $header = self::parseBlockScalarHeader($strippedLine, $indent);
+                if (null !== $header) {
+                    $inBlockScalar = true;
+                    $blockParentIndent = $header['parentIndent'];
+                    $blockMinIndent = $header['minIndent'];
+                }
+            }
+        }
+
+        return \implode("\n", $out);
+    }
+
+    private static function stripLineQuotedAndComments(string $line, bool &$inSingle, bool &$inDouble): string
+    {
+        $out = '';
+        $len = \strlen($line);
+        $canStartQuote = !$inSingle && !$inDouble;
+        $atLineStart = !$inSingle && !$inDouble;
 
         for ($i = 0; $i < $len; ++$i) {
-            $ch = $yaml[$i];
-            if ($inComment) {
-                if ("\n" === $ch || "\r" === $ch) {
-                    $inComment = false;
-                    $canStartQuote = true;
-                    $atLineStart = true;
-                    $out .= $ch;
-                }
-                continue;
-            }
+            $ch = $line[$i];
             if ($inSingle) {
                 if ("'" === $ch) {
-                    if ($i + 1 < $len && "'" === $yaml[$i + 1]) {
+                    if ($i + 1 < $len && "'" === $line[$i + 1]) {
                         ++$i;
                         continue;
                     }
@@ -122,20 +159,12 @@ final class StrictYamlParser
                 }
                 continue;
             }
-            if ("\n" === $ch || "\r" === $ch) {
-                $canStartQuote = true;
-                $atLineStart = true;
-                $out .= $ch;
-                continue;
-            }
             if (' ' === $ch || "\t" === $ch) {
                 $out .= $ch;
                 continue;
             }
-            if ('#' === $ch && $atLineStart || ('#' === $ch && $i > 0 && (' ' === $yaml[$i - 1] || "\t" === $yaml[$i - 1]))) {
-                $inComment = true;
-                $atLineStart = false;
-                continue;
+            if ('#' === $ch && ($atLineStart || ($i > 0 && (' ' === $line[$i - 1] || "\t" === $line[$i - 1])))) {
+                break;
             }
             if ("'" === $ch && $canStartQuote) {
                 $inSingle = true;
@@ -157,15 +186,15 @@ final class StrictYamlParser
                 $out .= $ch;
                 continue;
             }
-            $next = $i + 1 < $len ? $yaml[$i + 1] : '';
-            $followedBySeparator = '' === $next || ' ' === $next || "\t" === $next || "\n" === $next || "\r" === $next;
+            $next = $i + 1 < $len ? $line[$i + 1] : '';
+            $followedBySeparator = '' === $next || ' ' === $next || "\t" === $next;
             if (':' === $ch && $followedBySeparator) {
                 $canStartQuote = true;
                 $atLineStart = false;
                 $out .= $ch;
                 continue;
             }
-            if (($atLineStart && ('-' === $ch || '?' === $ch)) && $followedBySeparator) {
+            if ($atLineStart && ('-' === $ch || '?' === $ch) && $followedBySeparator) {
                 $canStartQuote = true;
                 $atLineStart = false;
                 $out .= $ch;
@@ -177,6 +206,23 @@ final class StrictYamlParser
         }
 
         return $out;
+    }
+
+    /**
+     * @return null|array{parentIndent: int, minIndent: ?int}
+     */
+    private static function parseBlockScalarHeader(string $strippedLine, int $lineIndent): ?array
+    {
+        if (1 !== \preg_match('/(?:^[^:\r\n]+:|\s*-\s*)\s*[|>](?:([+-])([1-9])?|([1-9])([+-])?)?\s*$/', $strippedLine, $m)) {
+            return null;
+        }
+
+        $digit = '' !== ($m[2] ?? '') ? (int) $m[2] : ('' !== ($m[3] ?? '') ? (int) $m[3] : null);
+
+        return [
+            'parentIndent' => $lineIndent,
+            'minIndent'    => null === $digit ? null : $lineIndent + $digit,
+        ];
     }
 
     private static function assertPlainData(mixed $value): void
