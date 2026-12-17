@@ -8897,6 +8897,12 @@
                     "type": "bool",
                     "default": null
                 },
+                "collation": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "default": "null"
+                },
                 "enumValues": {
                     "static": false,
                     "readonly": false,
@@ -9036,11 +9042,27 @@
                             "variadic": false,
                             "has_default": true,
                             "default": "null"
+                        },
+                        {
+                            "name": "collation",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
                         }
                     ],
                     "return_type": null,
                     "throws": [],
                     "documented_false_or_null": true
+                },
+                "comparesCaseInsensitively": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
                 },
                 "fitsIntRange": {
                     "static": false,
