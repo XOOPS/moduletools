@@ -26,7 +26,10 @@ use Xoops\ModuleTools\Testdata\XoopsDbRowWriter;
 use Xmf\Permissions\CoreGroupPermissionGateway;
 use Xoops\Helpers\Utility\Filesystem;
 
-/** @internal Sample-data import/export for one installed module. */
+/**
+ * @internal Sample-data import/export for one installed module.
+ * @phpstan-type ImportResult array{tables: list<string>, grants: 'replaced'|'absent'|'empty'|'mixed', skippedGrants: int, untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>}
+ */
 final readonly class SampleDataStore
 {
     // Override completion_type so the caller keeps its session without starting another transaction.
@@ -280,18 +283,18 @@ final readonly class SampleDataStore
      * Replaces the module's tables and, when a permission fixture with valid grants of one source
      * module exists, its grants.
      *
-     * @return array{tables: list<string>, grants: 'replaced'|'absent'|'empty'|'mixed', skippedGrants: int, untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>}
+     * @return ImportResult
      *         the replaced tables; what became of the grants (replaced; left as they are because
      *         the module has no permission fixture, because it holds no valid grant, or because it
      *         holds grants of more than one source module); the permission rows left out as
-     *         invalid; and what replace() reports
+     *         invalid; and what replaceLocked() reports
      */
     public function load(string $directory, object $permissionHandler): array
     {
         return $this->withModuleLock(fn () => $this->loadLocked($directory, $permissionHandler));
     }
 
-    /** @return array{tables: list<string>, grants: 'replaced'|'absent'|'empty'|'mixed', skippedGrants: int, untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>} */
+    /** @return ImportResult */
     public function loadLocked(string $directory, object $permissionHandler, ?callable $copyUploads = null): array
     {
         ['fixtures' => $fixtures, 'grants' => $grants, 'skipped' => $skipped] = $this->readFixtures($directory);
@@ -355,7 +358,7 @@ final readonly class SampleDataStore
 
     /**
      * @return array{untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>}
-     *         what replace() reports
+     *         what replaceLocked() reports
      */
     public function clear(): array
     {

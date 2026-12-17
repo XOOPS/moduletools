@@ -32,6 +32,7 @@ use Xoops\ModuleTools\Internal\PathContainment;
 /**
  * Class TestdataSample
  *
+ * @phpstan-import-type ImportResult from SampleDataStore
  * @api Stable Common-tier API (Lab\* is experimental, module-local code is private).
  */
 class TestdataSample
@@ -191,7 +192,10 @@ class TestdataSample
         }
     }
 
-    /** @param null|list<array{string, string}> $pairs */
+    /**
+     * @param null|list<array{string, string}> $pairs
+     * @return ImportResult
+     */
     private function importLocked(SampleDataStore $store, string $directory, ?array $pairs = null): array
     {
         $required = null !== $pairs;
@@ -223,6 +227,7 @@ class TestdataSample
         }
     }
 
+    /** @param ImportResult $import */
     private function finishImport(array $import): void
     {
         $notes = match ($import['grants']) {
