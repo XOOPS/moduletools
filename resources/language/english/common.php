@@ -95,6 +95,7 @@ $define('_CO_MTOOLS_' . 'DATASET_MISMATCH', 'The sample uses module version %s. 
 $define('_CO_MTOOLS_' . 'DATASET_NO_FILES', 'This set has no uploads. Referenced files may be missing.');
 $define('_CO_MTOOLS_' . 'DATASET_CONFIRM', 'Confirm');
 $define('_CO_MTOOLS_' . 'DATASET_DELETED', 'Data set removed.');
+$define('_CO_MTOOLS_' . 'DATASET_RETRY', 'Retry deletion of');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_CONFIRM', 'Are you sure to Import Sample Data? (It will delete ALL current data)');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_SUCCESS', 'Sample Date imported  successfully');

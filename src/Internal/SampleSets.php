@@ -335,6 +335,44 @@ final readonly class SampleSets
             && 0 === preg_match('~\.(?:php\d*|phtml|phar|cgi|pl|shtml)\.~i', $relative);
     }
 
+    private function pendingPath(string $id): string
+    {
+        if (!preg_match('~^[a-zA-Z][a-zA-Z0-9_-]*/Exports-\d{4}(?:-\d{2}){5}-[a-f0-9]{8}$~D', $id)) {
+            throw new \RuntimeException('Only a local export can be deleted.');
+        }
+
+        return $this->receipt($id) . '.deleting.' . str_replace('/', '.', $id);
+    }
+
+    /** @return array<string, string> Original set id to private receipt fingerprint. */
+    public function pendingDeletions(): array
+    {
+        $pending = [];
+        if (!is_dir($this->receipts) || PathContainment::isLink($this->receipts)) {
+            return [];
+        }
+        foreach (scandir($this->receipts) ?: [] as $name) {
+            if (!preg_match('/^moduletools-[a-f0-9]{64}\.sha256\.deleting\.([a-zA-Z][a-zA-Z0-9_-]*)\.(Exports-\d{4}(?:-\d{2}){5}-[a-f0-9]{8})$/D', $name, $match)) {
+                continue;
+            }
+            $id = $match[1] . '/' . $match[2];
+            $path = $this->receipts . '/' . $name;
+            $receipt = $this->receipt($id);
+            if (
+                $this->pendingPath($id) !== $path || PathContainment::isLink($path) || !is_dir($path)
+                || PathContainment::isLink($receipt) || !is_file($receipt)
+            ) {
+                continue;
+            }
+            $hash = (string) file_get_contents($receipt);
+            if (preg_match('/^[a-f0-9]{64}$/D', $hash)) {
+                $pending[$id] = $hash;
+            }
+        }
+
+        return $pending;
+    }
+
     /**
      * Inspect the entire tree before the first unlink. A receipt authenticates the manifest,
      * which identifies the original files, including every upload.
@@ -342,7 +380,11 @@ final readonly class SampleSets
     public function delete(string $id): void
     {
         $receipt = $this->receipt($id);
-        $pending = $receipt . '.deleting';
+        $pending = $this->pendingPath($id);
+        // Earlier exports staged without the ID can still be resumed by their original ID.
+        if (!is_dir($pending) && is_dir($receipt . '.deleting')) {
+            $pending = $receipt . '.deleting';
+        }
         if (PathContainment::isLink($pending) || PathContainment::isLink($receipt)) {
             throw new \RuntimeException('Invalid export cleanup path.');
         }
@@ -357,12 +399,14 @@ final readonly class SampleSets
             }
         }
 
+        if (!is_file($receipt) || !preg_match('/^[a-f0-9]{64}$/D', $fingerprint = (string) file_get_contents($receipt))) {
+            throw new \RuntimeException('Invalid export receipt.');
+        }
         $entries = scandir($pending);
         if (false === $entries) {
             throw new \RuntimeException('Cannot inspect the pending export.');
         }
         if (array_diff($entries, ['.', '..'])) {
-            $fingerprint = is_file($receipt) ? (string) file_get_contents($receipt) : '';
             $paths = $this->verifiedPaths($pending, $fingerprint, false);
             foreach ($paths as $path) {
                 if (
@@ -373,7 +417,7 @@ final readonly class SampleSets
                 }
             }
         }
-        if ((file_exists($receipt) && !unlink($receipt)) || !rmdir($pending)) {
+        if (!rmdir($pending) || !unlink($receipt)) {
             throw new \RuntimeException("Unable to finish removing export $id.");
         }
     }

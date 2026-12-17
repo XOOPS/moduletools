@@ -168,7 +168,7 @@ class TestdataSample
                 if (null !== $confirmation) {
                     return $confirmation;
                 }
-                if ('delete' === $task) {
+                if ('delete' === $task || 'retry' === $task) {
                     $catalog->delete($id);
                     return null;
                 }

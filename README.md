@@ -32,9 +32,9 @@ Deleting requires the matching export receipt under XOOPS_VAR_PATH/data and
 unchanged files. A shipped folder cannot opt into deletion by naming itself
 like an export. Deletion first moves the verified folder beside its receipt.
 The export and XOOPS_VAR_PATH/data must support a directory rename between
-them. If cleanup stops, restore access and retry from an administrative PHP
-context with the original set ID using `SampleDataStore::catalog($root)->delete($id)`.
-Pending sets stay out of the selector.
+them. If cleanup stops, restore access and use Retry deletion on the data sets page.
+Pending sets stay out of the import selector. The retry checks its own form
+token, the private receipt and all remaining files.
 
 Defaults use the configured copyTestFolders pairs. Named sets use their own
 uploads/ and restore into the module upload folder. For example, declare

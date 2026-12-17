@@ -185,6 +185,31 @@ final class SampleSetsTest extends TestCase
         SampleDataStore::catalog($this->root, $this->tmp);
     }
 
+    public function testAdminRetryNeedsTheOriginalReceiptAndItsOwnToken(): void
+    {
+        $dir = $this->export();
+        $receipt = glob($this->tmp . '/*.sha256')[0];
+        $pending = $receipt . '.deleting.' . str_replace('/', '.', self::ID);
+        self::assertTrue(rename($dir, $pending));
+        self::assertTrue(rename($pending . '/items.yml', $this->tmp . '/removed.yml'));
+        $html = $this->form->render($this->sets, 'english', 'index.php');
+        self::assertStringContainsString('Retry deletion of ' . self::ID, $html);
+        self::assertArrayNotHasKey(self::ID, $this->sets->scan());
+        try {
+            $this->form->confirm($this->sets, self::ID, 'retry', '2.0', ['XOOPS_TOKEN_REQUEST' => 'bad']);
+            self::fail('Unverified retry accepted.');
+        } catch (\RuntimeException $failure) {
+            self::assertStringContainsString('expired', $failure->getMessage());
+        }
+        self::assertTrue(rename($receipt, $receipt . '.saved'));
+        self::assertSame([], $this->sets->pendingDeletions());
+        self::assertTrue(rename($receipt . '.saved', $receipt));
+        self::assertNull($this->form->confirm($this->sets, self::ID, 'retry', '2.0', ['XOOPS_TOKEN_REQUEST' => 'valid']));
+        $this->sets->delete(self::ID);
+        self::assertDirectoryDoesNotExist($pending);
+        self::assertSame([], $this->sets->pendingDeletions());
+    }
+
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
         mkdir($this->root . '/123');

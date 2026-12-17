@@ -65,8 +65,17 @@ final readonly class SampleSetForm
                 . ($sets[$selected]['local'] ? '' : ' disabled') . '>' . $this->label('DELETE') . '</button> ';
         }
 
+        $retry = '';
+        foreach ($catalog->pendingDeletions() as $id => $hash) {
+            $scope = '_retry_' . hash('sha256', $id . $hash);
+            $retry .= '<form method="post" action="' . HtmlBuilder::escape($url) . '">'
+                . $this->hidden('XOOPS_TOKEN_REQUEST', $this->security->createToken(0, $this->scope() . $scope))
+                . $this->hidden('task', 'retry') . $this->hidden('dataset', $id)
+                . '<button type="submit">' . $this->label('RETRY') . ' ' . HtmlBuilder::escape($id) . '</button></form>';
+        }
+
         return $html . '<label>' . $this->label('LABEL') . ' <input name="label" maxlength="100"></label> '
-            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></form>';
+            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></form>' . $retry;
     }
 
     /** @param array<string, mixed> $post */
@@ -84,6 +93,11 @@ final readonly class SampleSetForm
     /** @param array<string, mixed> $post */
     public function confirm(SampleSets $catalog, string $id, string $task, string $version, array $post): ?string
     {
+        if ('retry' === $task) {
+            $hash = $catalog->pendingDeletions()[$id] ?? throw new \RuntimeException(PackageLanguage::label('', 'DATASET_PROTECTED'));
+            $this->authorize($post, '_retry_' . hash('sha256', $id . $hash));
+            return null;
+        }
         $set = $catalog->resolve($id);
         if (!in_array($task, ['import', 'delete'], true) || ('delete' === $task && !$set['local'])) {
             throw new \RuntimeException(PackageLanguage::label('', 'DATASET_PROTECTED'));
