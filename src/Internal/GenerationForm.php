@@ -61,11 +61,11 @@ final readonly class GenerationForm
 
         return $this->form($this->scope())
             . '<fieldset><legend>' . $this->label('DATA') . '</legend>'
-            . '<p><label>' . $this->label('COUNT') . ' <input type="number" required name="count" value="10" min="'
-            . GenerationRequest::MIN_COUNT . '" max="' . GenerationRequest::MAX_COUNT . '"></label></p>'
+            . '<p><label>' . $this->label('COUNT') . ' <input type="text" inputmode="numeric" pattern="[0-9]+" required name="count" value="10"> ('
+            . GenerationRequest::MIN_COUNT . '–' . GenerationRequest::MAX_COUNT . ')</label></p>'
             . '<p><label>' . $this->label('LANGUAGE') . ' <select required name="language">' . $options . '</select></label></p>'
-            . '<p><label>' . $this->label('SEED') . ' <input type="number" name="seed" min="0" max="'
-            . GenerationRequest::MAX_SEED . '"></label></p>'
+            . '<p><label>' . $this->label('SEED') . ' <input type="text" inputmode="numeric" pattern="[0-9]+" name="seed"> (0–'
+            . GenerationRequest::MAX_SEED . ')</label></p>'
             . '<p><label><input type="radio" name="mode" value="add" checked> ' . $this->label('ADD') . '</label> '
             . '<label><input type="radio" name="mode" value="replace"> ' . $this->label('REPLACE') . '</label></p>'
             . '<button type="submit"' . ($available ? '' : ' disabled') . '>' . $this->label('DATA') . '</button></fieldset></form>';

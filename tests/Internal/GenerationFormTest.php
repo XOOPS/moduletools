@@ -115,7 +115,9 @@ YAML;
     public function testMalformedFieldsNeverBecomeDefaults(): void
     {
         $form = $this->form();
-        foreach ([['mode' => 'reset'], ['count' => '5abc'], ['count' => []], ['seed' => '1.2'], ['language' => []]] as $change) {
+        self::assertSame(2, substr_count($form->render(), 'inputmode="numeric" pattern="[0-9]+"'));
+        self::assertSame(0, $form->request(self::INPUT)->seed);
+        foreach ([['count' => '1e2'], ['seed' => '1e2'], ['mode' => 'reset'], ['count' => '5abc'], ['count' => []], ['seed' => '1.2'], ['language' => []]] as $change) {
             try {
                 $form->request($change + self::INPUT);
                 self::fail('Malformed request accepted.');
