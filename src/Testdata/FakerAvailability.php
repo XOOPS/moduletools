@@ -27,7 +27,7 @@ final class FakerAvailability
      */
     public function __construct(?callable $classExists = null)
     {
-        $this->classExists = $classExists ?? static fn (string $class): bool => \class_exists($class);
+        $this->classExists = $classExists ?? \class_exists(...);
     }
 
     /**
@@ -64,7 +64,7 @@ final class FakerAvailability
      */
     public function isLoadable(): bool
     {
-        return $this->probeClass('Faker\\Factory') && $this->probeClass('Faker\\Generator');
+        return $this->probeClass(\Faker\Factory::class) && $this->probeClass(\Faker\Generator::class);
     }
 
     /**

@@ -17,9 +17,9 @@ namespace Xoops\ModuleTools\Testdata;
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author    XOOPS Development Team
  */
-final class XoopsDbRowWriter implements RowWriterInterface
+final readonly class XoopsDbRowWriter implements RowWriterInterface
 {
-    public function __construct(private readonly object $db)
+    public function __construct(private object $db)
     {
     }
 

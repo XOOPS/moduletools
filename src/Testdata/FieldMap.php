@@ -19,7 +19,7 @@ use Xoops\ModuleTools\Internal\PathContainment;
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author    XOOPS Development Team
  */
-final class FieldMap
+final readonly class FieldMap
 {
     public const FORMAT_VERSION    = 1;
     public const MAP_RELATIVE_PATH = 'config/testdata-map.yml';
@@ -72,10 +72,10 @@ final class FieldMap
      * @param list<TableSpec>       $tables
      */
     private function __construct(
-        private readonly int $format,
-        private readonly string $module,
-        private readonly array $locales,
-        private readonly array $tables,
+        private int $format,
+        private string $module,
+        private array $locales,
+        private array $tables,
     ) {
     }
 

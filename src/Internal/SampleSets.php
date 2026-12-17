@@ -91,7 +91,7 @@ final readonly class SampleSets
             $created = is_string($meta['created'] ?? null) ? $meta['created'] : gmdate('Y-m-d\TH:i:s\Z', (int) filemtime($files[0]));
             $label = is_string($meta['label'] ?? null) ? trim($meta['label']) : '';
             $rows = $meta['rows'] ?? null;
-            if (!is_array($rows) || [] === $rows || count(array_filter($rows, 'is_int')) !== count($rows)) {
+            if (!is_array($rows) || [] === $rows || count(array_filter($rows, is_int(...))) !== count($rows)) {
                 $rows = [];
                 foreach ($files as $file) {
                     $data = filesize($file) <= 2097152 ? Yaml::readWrapped($file) : null;

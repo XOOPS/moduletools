@@ -18,22 +18,22 @@ namespace Xoops\ModuleTools\Testdata;
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author    XOOPS Development Team
  */
-final class Generator
+final readonly class Generator
 {
     /** @var \Closure(string): \Faker\Generator */
-    private readonly \Closure $fakerFactory;
+    private \Closure $fakerFactory;
 
-    private readonly FakerAvailability $availability;
+    private FakerAvailability $availability;
 
     /**
      * @param null|\Closure(string): \Faker\Generator $fakerFactory
      */
     public function __construct(
-        private readonly RowWriterInterface $writer,
+        private RowWriterInterface $writer,
         ?\Closure $fakerFactory = null,
         ?FakerAvailability $availability = null,
     ) {
-        $this->fakerFactory = $fakerFactory ?? static fn (string $locale): \Faker\Generator => \Faker\Factory::create($locale);
+        $this->fakerFactory = $fakerFactory ?? \Faker\Factory::create(...);
         $this->availability = $availability ?? new FakerAvailability();
     }
 
