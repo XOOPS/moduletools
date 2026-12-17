@@ -133,10 +133,9 @@ class TestdataSample
             if (!$module->getInfo('testdata_sets')) {
                 throw new \RuntimeException('Data set management is unavailable.');
             }
-            $catalog = SampleDataStore::catalog($this->modHelper->path('testdata'));
             $form = new SampleSetForm($this->moduleDirName, self::runtimeSecurity());
             if ($selector) {
-                return $form->render($catalog, rtrim($this->language, '/'), '?op=datasets');
+                return $form->render(SampleDataStore::catalog($this->modHelper->path('testdata')), rtrim($this->language, '/'), '?op=datasets');
             }
             $version = (string) $module->getVar('version');
             $task = $_POST['task'] ?? null;
@@ -155,6 +154,7 @@ class TestdataSample
             if (!is_string($id) || !is_string($task)) {
                 throw new \RuntimeException('Invalid data set request.');
             }
+            $catalog = SampleDataStore::catalog($this->modHelper->path('testdata'));
             $confirmation = $form->confirm($catalog, $id, $task, $version, $_POST);
             if (null !== $confirmation) {
                 return $confirmation;

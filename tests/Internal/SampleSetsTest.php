@@ -91,6 +91,20 @@ final class SampleSetsTest extends TestCase
         }
     }
 
+    public function testFirstExportIsAvailableWithoutCreatingTheDirectoryOnRead(): void
+    {
+        $path = $this->root . '/arabic/testdata';
+        $catalog = new SampleSets($path, $this->tmp);
+        $html = $this->form->render($catalog, 'english', 'index.php');
+        self::assertStringContainsString('value="export"', $html);
+        self::assertStringNotContainsString('value="import"', $html);
+        self::assertFileDoesNotExist($path);
+
+        file_put_contents($path, 'invalid');
+        $this->expectException(\RuntimeException::class);
+        (new SampleSets($path, $this->tmp))->scan();
+    }
+
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
         $sets = $this->sets->scan();

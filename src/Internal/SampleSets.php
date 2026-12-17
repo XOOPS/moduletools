@@ -27,7 +27,9 @@ final readonly class SampleSets
 {
     public function __construct(private string $root, private string $receipts)
     {
-        if (!is_dir($root) || PathContainment::isLink($root) || !PathContainment::isSafePath($root)) {
+        if (!PathContainment::isSafePath($root) || PathContainment::isLink($root)
+            || (!is_dir($root) && (file_exists($root) || !is_dir(dirname($root)) || basename($root) !== 'testdata'))
+        ) {
             throw new \RuntimeException('Invalid testdata directory.');
         }
     }
@@ -35,6 +37,12 @@ final readonly class SampleSets
     /** @return array<string, Entry> */
     public function scan(): array
     {
+        if (PathContainment::isLink($this->root)) {
+            throw new \RuntimeException('Invalid testdata directory.');
+        }
+        if (!file_exists($this->root)) {
+            return [];
+        }
         $sets = [];
         foreach ($this->directories($this->root) as $language => $directory) {
             if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $language)) {
