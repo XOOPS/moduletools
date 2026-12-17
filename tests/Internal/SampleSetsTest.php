@@ -118,6 +118,35 @@ final class SampleSetsTest extends TestCase
         self::assertSame($directory . '/pages.YamL', $files['pages']);
     }
 
+    public function testInterruptedPrivateCleanupCanResumeWithoutRepublishing(): void
+    {
+        $dir = $this->export();
+        $receipt = glob($this->tmp . '/*.sha256')[0];
+        $pending = $receipt . '.deleting';
+        self::assertTrue(rename($dir, $pending));
+        self::assertTrue(rename($pending . '/items.yml', $this->tmp . '/removed.yml'));
+        self::assertArrayNotHasKey(self::ID, $this->sets->scan());
+        $this->sets->delete(self::ID);
+        self::assertDirectoryDoesNotExist($pending);
+        self::assertFileDoesNotExist($receipt);
+        self::assertFileExists($this->tmp . '/removed.yml');
+    }
+
+    public function testPendingCleanupRejectsChangedFiles(): void
+    {
+        $dir = $this->export();
+        $pending = glob($this->tmp . '/*.sha256')[0] . '.deleting';
+        self::assertTrue(rename($dir, $pending));
+        file_put_contents($pending . '/items.yml', 'changed');
+        $this->expectException(\RuntimeException::class);
+        try {
+            $this->sets->delete(self::ID);
+        } finally {
+            self::assertFileExists($pending . '/items.yml');
+            self::assertFileExists($pending . '/manifest.json');
+        }
+    }
+
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
         mkdir($this->root . '/123');

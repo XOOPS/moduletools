@@ -30,7 +30,11 @@ named sets in subdirectories. A manifest.json records label, language, UTC
 creation time, module_version and rows per table. Legacy sets remain importable.
 Deleting requires the matching export receipt under XOOPS_VAR_PATH/data and
 unchanged files. A shipped folder cannot opt into deletion by naming itself
-like an export.
+like an export. Deletion first moves the verified folder beside its receipt.
+The export and XOOPS_VAR_PATH/data must support a directory rename between
+them. If cleanup stops, restore access and retry from an administrative PHP
+context with the original set ID using `SampleDataStore::catalog($root)->delete($id)`.
+Pending sets stay out of the selector.
 
 Defaults use the configured copyTestFolders pairs. Named sets use their own
 uploads/ and restore into the module upload folder. For example, declare

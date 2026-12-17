@@ -284,14 +284,53 @@ final readonly class SampleSets
      */
     public function delete(string $id): void
     {
-        $set = $this->resolve($id);
-        if (!$set['local']) {
-            throw new \RuntimeException('Only a local export can be deleted.');
+        $receipt = $this->receipt($id);
+        $pending = $receipt . '.deleting';
+        if (PathContainment::isLink($pending) || PathContainment::isLink($receipt)) {
+            throw new \RuntimeException('Invalid export cleanup path.');
         }
-        $directory = $set['path'];
+        if (!is_dir($pending)) {
+            $set = $this->resolve($id);
+            if (!$set['local']) {
+                throw new \RuntimeException('Only a local export can be deleted.');
+            }
+            $this->verifiedPaths($set['path'], $set['fingerprint'], true);
+            if (!@rename($set['path'], $pending)) {
+                throw new \RuntimeException('Cannot move the export to private storage. No files were removed.');
+            }
+        }
+
+        $entries = scandir($pending);
+        if (false === $entries) {
+            throw new \RuntimeException('Cannot inspect the pending export.');
+        }
+        if (array_diff($entries, ['.', '..'])) {
+            $fingerprint = is_file($receipt) ? (string) file_get_contents($receipt) : '';
+            $paths = $this->verifiedPaths($pending, $fingerprint, false);
+            foreach ($paths as $path) {
+                if (PathContainment::isLink($path) || !Filesystem::isWithin($path, $pending)
+                    || !(is_dir($path) ? rmdir($path) : unlink($path))
+                ) {
+                    throw new \RuntimeException("Unable to finish deleting export $id. Retry cleanup after restoring access.");
+                }
+            }
+        }
+        if ((file_exists($receipt) && !unlink($receipt)) || !rmdir($pending)) {
+            throw new \RuntimeException("Unable to finish removing export $id.");
+        }
+    }
+
+    /** @return list<string> Delete the authenticated manifest last so cleanup can resume. */
+    private function verifiedPaths(string $directory, string $fingerprint, bool $requireComplete): array
+    {
         $manifest = $directory . '/manifest.json';
+        if (PathContainment::isLink($manifest) || !is_file($manifest)
+            || !hash_equals($fingerprint, (string) hash_file('sha256', $manifest))
+        ) {
+            throw new \RuntimeException('Invalid export manifest or receipt.');
+        }
         $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
-        $expected = ['manifest.json' => $set['fingerprint']];
+        $expected = ['manifest.json' => $fingerprint];
         foreach ($data['rows'] as $name => $count) {
             $expected[$name . '.yml'] = $data['checksums'][$name . '.yml'];
         }
@@ -300,17 +339,12 @@ final readonly class SampleSets
         }
         $paths = [];
         $this->inspect($directory, '', $expected, $paths);
-        if ([] !== $expected) {
+        if ($requireComplete && [] !== $expected) {
             throw new \RuntimeException('The export is incomplete.');
         }
-        foreach ($paths as $path) {
-            if (!$this->safe($path) || !(is_dir($path) ? rmdir($path) : unlink($path))) {
-                throw new \RuntimeException('Unable to finish deleting the export.');
-            }
-        }
-        if (!$this->safe($directory) || !rmdir($directory) || !unlink($this->receipt($id))) {
-            throw new \RuntimeException('Unable to finish removing the export.');
-        }
+        $paths[] = $manifest;
+
+        return $paths;
     }
 
     /**
@@ -319,13 +353,17 @@ final readonly class SampleSets
      */
     private function inspect(string $root, string $prefix, array &$expected, array &$paths): void
     {
-        foreach (scandir($root . '/' . $prefix) ?: [] as $name) {
+        $entries = scandir($root . '/' . $prefix);
+        if (false === $entries) {
+            throw new \RuntimeException('Cannot inspect the export.');
+        }
+        foreach ($entries as $name) {
             if ('.' === $name || '..' === $name) {
                 continue;
             }
             $relative = $prefix . $name;
             $path = $root . '/' . $relative;
-            if (!$this->safe($path)) {
+            if (PathContainment::isLink($path) || !Filesystem::isWithin($path, $root)) {
                 throw new \RuntimeException('Linked files and folders are not permitted.');
             }
             if (is_dir($path) && str_starts_with($relative . '/', 'uploads/')) {
@@ -338,7 +376,9 @@ final readonly class SampleSets
             } else {
                 throw new \RuntimeException('Unexpected entry in the export.');
             }
-            $paths[] = $path;
+            if ('manifest.json' !== $relative) {
+                $paths[] = $path;
+            }
         }
     }
 }
