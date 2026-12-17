@@ -84,12 +84,16 @@ final class StrictYamlParser
         $inSingle = false;
         $inDouble = false;
         $inComment = false;
+        $canStartQuote = true;
+        $atLineStart = true;
 
         for ($i = 0; $i < $len; ++$i) {
             $ch = $yaml[$i];
             if ($inComment) {
                 if ("\n" === $ch || "\r" === $ch) {
                     $inComment = false;
+                    $canStartQuote = true;
+                    $atLineStart = true;
                     $out .= $ch;
                 }
                 continue;
@@ -101,6 +105,7 @@ final class StrictYamlParser
                         continue;
                     }
                     $inSingle = false;
+                    $canStartQuote = false;
                     $out .= "'";
                 }
                 continue;
@@ -112,24 +117,62 @@ final class StrictYamlParser
                 }
                 if ('"' === $ch) {
                     $inDouble = false;
+                    $canStartQuote = false;
                     $out .= '"';
                 }
                 continue;
             }
-            if ("'" === $ch) {
+            if ("\n" === $ch || "\r" === $ch) {
+                $canStartQuote = true;
+                $atLineStart = true;
+                $out .= $ch;
+                continue;
+            }
+            if (' ' === $ch || "\t" === $ch) {
+                $out .= $ch;
+                continue;
+            }
+            if ('#' === $ch && $atLineStart || ('#' === $ch && $i > 0 && (' ' === $yaml[$i - 1] || "\t" === $yaml[$i - 1]))) {
+                $inComment = true;
+                $atLineStart = false;
+                continue;
+            }
+            if ("'" === $ch && $canStartQuote) {
                 $inSingle = true;
+                $canStartQuote = false;
+                $atLineStart = false;
                 $out .= "'";
                 continue;
             }
-            if ('"' === $ch) {
+            if ('"' === $ch && $canStartQuote) {
                 $inDouble = true;
+                $canStartQuote = false;
+                $atLineStart = false;
                 $out .= '"';
                 continue;
             }
-            if ('#' === $ch && ($i === 0 || ' ' === $yaml[$i - 1] || "\t" === $yaml[$i - 1] || "\n" === $yaml[$i - 1] || "\r" === $yaml[$i - 1])) {
-                $inComment = true;
+            if ('[' === $ch || '{' === $ch || ',' === $ch) {
+                $canStartQuote = true;
+                $atLineStart = false;
+                $out .= $ch;
                 continue;
             }
+            $next = $i + 1 < $len ? $yaml[$i + 1] : '';
+            $followedBySeparator = '' === $next || ' ' === $next || "\t" === $next || "\n" === $next || "\r" === $next;
+            if (':' === $ch && $followedBySeparator) {
+                $canStartQuote = true;
+                $atLineStart = false;
+                $out .= $ch;
+                continue;
+            }
+            if (($atLineStart && ('-' === $ch || '?' === $ch)) && $followedBySeparator) {
+                $canStartQuote = true;
+                $atLineStart = false;
+                $out .= $ch;
+                continue;
+            }
+            $canStartQuote = false;
+            $atLineStart = false;
             $out .= $ch;
         }
 

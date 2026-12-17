@@ -50,4 +50,35 @@ YAML);
             }
         }
     }
+
+    public function testPlainScalarApostrophesAndQuotesDoNotHideSubsequentAnchors(): void
+    {
+        $rejectedCases = [
+            "title: Don't\nbody: &content hello\n",
+            "title: Say \"hi\nbody: &content hello\n",
+            "title: Don't say 'hello\nbody: &content hello\n",
+        ];
+
+        foreach ($rejectedCases as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected hidden anchor after plain scalar quote to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $parsed = StrictYamlParser::parse(<<<'YAML'
+title: Don't panic
+quoted_single: 'R & D'
+quoted_double: "A & B"
+items:
+  - 'Item & 1'
+YAML);
+
+        self::assertSame("Don't panic", $parsed['title']);
+        self::assertSame('R & D', $parsed['quoted_single']);
+        self::assertSame('A & B', $parsed['quoted_double']);
+        self::assertSame(['Item & 1'], $parsed['items']);
+    }
 }
