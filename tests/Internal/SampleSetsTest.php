@@ -7,6 +7,7 @@ namespace Xoops\ModuleTools\Tests\Internal;
 use PHPUnit\Framework\TestCase;
 use Xoops\Helpers\Utility\Filesystem;
 use Xoops\ModuleTools\Common\TestdataSample;
+use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xoops\ModuleTools\Internal\SampleSets;
 
@@ -165,6 +166,23 @@ final class SampleSetsTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('do not match');
         $this->sets->importFingerprint($this->sets->resolve(self::ID));
+    }
+
+    public function testReceiptsAreProvisionedOnlyForTheFirstExport(): void
+    {
+        $this->sets = SampleDataStore::catalog($this->root, $this->tmp);
+        self::assertFalse($this->sets->resolve('english')['local']);
+        self::assertDirectoryDoesNotExist($this->tmp . '/data');
+        $this->export();
+        self::assertDirectoryExists($this->tmp . '/data');
+        self::assertTrue($this->sets->resolve(self::ID)['local']);
+    }
+
+    public function testReceiptPathCannotBeAFile(): void
+    {
+        file_put_contents($this->tmp . '/data', 'not a folder');
+        $this->expectException(\RuntimeException::class);
+        SampleDataStore::catalog($this->root, $this->tmp);
     }
 
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void

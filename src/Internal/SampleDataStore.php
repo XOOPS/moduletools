@@ -65,7 +65,10 @@ final readonly class SampleDataStore
             throw new \RuntimeException('Sample data requires an injected variable directory or XOOPS_VAR_PATH.');
         }
         $directory = rtrim($varPath, '/\\') . '/data';
-        if (!is_dir($directory) || PathContainment::isLink($directory) || !Filesystem::isWithin($directory, $varPath)) {
+        if (
+            !is_dir($varPath) || PathContainment::isLink($directory)
+            || (file_exists($directory) && (!is_dir($directory) || !Filesystem::isWithin($directory, $varPath)))
+        ) {
             throw new \RuntimeException('The sample export receipt directory is missing or invalid.');
         }
 

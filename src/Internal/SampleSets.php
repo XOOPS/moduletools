@@ -237,6 +237,12 @@ final readonly class SampleSets
             throw new \RuntimeException('Cannot write the export manifest.');
         }
         $receipt = $this->receipt($id);
+        if (!is_dir($this->receipts) && !@mkdir($this->receipts, 0700) && !is_dir($this->receipts)) {
+            throw new \RuntimeException('Cannot create the sample export receipt directory.');
+        }
+        if (PathContainment::isLink($this->receipts) || !Filesystem::isWithin($this->receipts, dirname($this->receipts))) {
+            throw new \RuntimeException('Invalid local receipt directory.');
+        }
         $handle = fopen($receipt, 'xb');
         if (!$handle) {
             throw new \RuntimeException('Cannot register the local export.');
