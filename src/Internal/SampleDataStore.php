@@ -407,10 +407,15 @@ final readonly class SampleDataStore
     {
         $scope = $this->db->prefix('modules') . ':samples:' . $this->moduleId;
         $name = "SHA2(CONCAT(DATABASE(), '/', " . $this->db->quote($scope) . "), 256)";
-        $release = false;
+        // Never release a caller's existing hold if the server's next answer is lost.
+        $owner = $this->firstRow("SELECT IS_USED_LOCK($name) <=> CONNECTION_ID() AS already_held");
+        if ((int) ($owner['already_held'] ?? 1) !== 0) {
+            throw new \RuntimeException('Unable to establish ownership of the sample lock.');
+        }
+        $release = true;
         try {
-            $lock = $this->firstRow("SELECT GET_LOCK($name, 5) AS sample_lock", $release);
-            // A lost answer can mean the lock was granted. A known timeout needs no release.
+            $lock = $this->firstRow("SELECT GET_LOCK($name, 5) AS sample_lock");
+            $release = !isset($lock['sample_lock']) || (int) $lock['sample_lock'] === 1;
             if (!isset($lock['sample_lock']) || (int) $lock['sample_lock'] !== 1) {
                 throw new \RuntimeException('Unable to lock the module for sample replacement. Retry later.');
             }
@@ -756,28 +761,18 @@ final readonly class SampleDataStore
      *
      * @return array<string, mixed>|false
      */
-    private function firstRow(string $sql, ?bool &$release = null): array|false
+    private function firstRow(string $sql): array|false
     {
         try {
             $result = $this->db->query($sql);
         } catch (\Throwable) {
-            if ($release !== null) {
-                // An unconfirmed query must not release another hold on this session.
-                error_log('ModuleTools could not confirm sample lock acquisition. Close this database session.');
-            }
             return false;
         }
         if ($result === false) {
             return false;
         }
         try {
-            if ($release !== null) {
-                $release = true;
-            }
             $row = $this->db->fetchArray($result);
-            if ($release && is_array($row) && array_key_exists('sample_lock', $row)) {
-                $release = (int) $row['sample_lock'] === 1;
-            }
             return is_array($row) ? $row : [];
         } finally {
             $this->db->freeRecordSet($result);

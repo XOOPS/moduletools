@@ -159,6 +159,9 @@ YAML;
 
             public function fetchArray(string $sql): array
             {
+                if (str_contains($sql, ' AS already_held')) {
+                    return ['already_held' => 0];
+                }
                 if (str_contains($sql, 'GET_LOCK')) {
                     return ['sample_lock' => (int) !$this->busy];
                 }

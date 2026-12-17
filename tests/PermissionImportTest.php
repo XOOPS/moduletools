@@ -171,6 +171,22 @@ final class PermissionImportTest extends TestCase
         self::assertSame(['acquire', 'release'], $db->sampleLocks);
     }
 
+    public function testUncertainAcquisitionReleasesOnlyOurOwnLock(): void
+    {
+        foreach (['false', 'throw', 'held'] as $case) {
+            $db = new ImportDatabase();
+            $db->lockFailure = $case;
+            try {
+                (new SampleDataStore($db, 2, ['items']))->clear();
+                self::fail('An uncertain lock must refuse writes.');
+            } catch (\RuntimeException $error) {
+                self::assertStringContainsString('lock', $error->getMessage());
+            }
+            self::assertSame([], $db->events);
+            self::assertSame('held' === $case ? [] : ['acquire', 'release'], $db->sampleLocks);
+        }
+    }
+
     public function testBusyModuleRefusesBothWritersBeforeDeletion(): void
     {
         $db = new ImportDatabase();
@@ -722,6 +738,7 @@ final class ImportDatabase
     public string $lockQuery = '';
     public bool $sampleBusy = false;
     public bool $lostAnswer = false;
+    public string $lockFailure = '';
     /** @var list<string> */
     public array $sampleLocks = [];
     /** SHOW COLUMNS returns its first column, then its fetch fails */
@@ -772,10 +789,18 @@ final class ImportDatabase
             }
         }
         $rows = [];
-        if (str_contains($sql, ' AS sample_lock')) {
+        if (str_contains($sql, ' AS already_held')) {
+            $rows[] = ['already_held' => (int) ('held' === $this->lockFailure)];
+        } elseif (str_contains($sql, ' AS sample_lock')) {
             $acquire = str_contains($sql, 'GET_LOCK');
             $this->lockQuery = $sql;
             $this->sampleLocks[] = $acquire ? 'acquire' : 'release';
+            if ($acquire && 'throw' === $this->lockFailure) {
+                throw new \RuntimeException('Query answer lost.');
+            }
+            if ($acquire && 'false' === $this->lockFailure) {
+                return false;
+            }
             if (!$acquire || !$this->lostAnswer) {
                 $rows[] = ['sample_lock' => $acquire && $this->sampleBusy ? 0 : 1];
             }
