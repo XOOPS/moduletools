@@ -76,22 +76,31 @@ final readonly class SampleSets
         return !PathContainment::isLink($path) && Filesystem::isWithin($path, $this->root);
     }
 
+    /** @return array<string, string> Actual file names keyed by table, preferring .yml over .yaml. */
+    public static function fixtureFiles(string $directory): array
+    {
+        $files = [];
+        foreach (scandir($directory) ?: [] as $name) {
+            if (preg_match('/^(.+)\.(ya?ml)$/iD', $name, $match)) {
+                $table = $match[1];
+                if (!isset($files[$table]) || strtolower($match[2]) === 'yml') {
+                    $files[$table] = $directory . '/' . $name;
+                }
+            }
+        }
+
+        return $files;
+    }
+
     /** @param array<string, Entry> $sets */
     private function collect(array &$sets, string $path, string $id, string $language): void
     {
-        $files = [];
         foreach (scandir($path) ?: [] as $name) {
-            if ('.' === $name || '..' === $name) {
-                continue;
-            }
-            $file = $path . '/' . $name;
-            if (!$this->safe($file)) {
+            if ('.' !== $name && '..' !== $name && !$this->safe($path . '/' . $name)) {
                 return;
             }
-            if (is_file($file) && preg_match('/\.ya?ml$/iD', $name)) {
-                $files[] = $file;
-            }
         }
+        $files = array_values(array_filter(self::fixtureFiles($path), is_file(...)));
         if ([] !== $files) {
             $manifest = $path . '/manifest.json';
             $raw = is_file($manifest) && filesize($manifest) <= 65536 ? (string) file_get_contents($manifest) : '';

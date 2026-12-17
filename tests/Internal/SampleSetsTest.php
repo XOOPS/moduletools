@@ -105,6 +105,19 @@ final class SampleSetsTest extends TestCase
         (new SampleSets($path, $this->tmp))->scan();
     }
 
+    public function testDiscoveryUsesTheActualFixtureSpelling(): void
+    {
+        $directory = $this->root . '/english/mixed';
+        mkdir($directory);
+        foreach (['items.YML', 'pages.YamL', 'news.yaml', 'other.yml'] as $filename) {
+            file_put_contents($directory . '/' . $filename, '- id: 42');
+        }
+        self::assertSame(4, $this->sets->resolve('english/mixed')['count']);
+        $files = SampleSets::fixtureFiles($directory);
+        self::assertSame($directory . '/items.YML', $files['items']);
+        self::assertSame($directory . '/pages.YamL', $files['pages']);
+    }
+
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
         mkdir($this->root . '/123');

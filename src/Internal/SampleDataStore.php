@@ -87,9 +87,10 @@ final readonly class SampleDataStore
      */
     private function readFixtures(string $directory): array
     {
+        $files = SampleSets::fixtureFiles($directory);
         $fixtures = [];
         foreach ($this->tables as $table) {
-            $rows = $this->fixtureRows($directory, $table) ?? throw new \RuntimeException("Missing sample fixture for $table.");
+            $rows = $this->fixtureRows($directory, $table, $files[$table] ?? null) ?? throw new \RuntimeException("Missing sample fixture for $table.");
             foreach ($rows as $row) {
                 if (!self::validRow($row)) {
                     throw new \RuntimeException("Invalid row in $table.");
@@ -98,7 +99,7 @@ final readonly class SampleDataStore
             /** @var list<array<string, mixed>> $rows */
             $fixtures[$table] = $rows;
         }
-        $rows = $this->fixtureRows($directory, 'group_permission');
+        $rows = $this->fixtureRows($directory, 'group_permission', $files['group_permission'] ?? null);
         if ($rows === null) {
             // Without a permission fixture the module's grants stay as they are.
             return ['fixtures' => $fixtures, 'grants' => 'absent', 'skipped' => 0];
@@ -137,19 +138,15 @@ final readonly class SampleDataStore
      *
      * @return null|list<mixed> null when the file does not exist
      */
-    private function fixtureRows(string $directory, string $table): ?array
+    private function fixtureRows(string $directory, string $table, ?string $file): ?array
     {
-        $file = $directory . '/' . $table . '.yml';
-        if (!file_exists($file) && !is_link($file)) {
-            $file = $directory . '/' . $table . '.yaml';
+        if (null === $file) {
+            return null;
         }
         if (PathContainment::isLink($file)) {
             throw new \RuntimeException("Linked sample fixture for $table.");
         }
         $real = realpath($file);
-        if ($real === false && !file_exists($file) && !is_link($file)) {
-            return null;
-        }
         if ($real === false || !PathContainment::isInside($real, $directory) || !is_file($real)) {
             throw new \RuntimeException("Missing sample fixture for $table.");
         }
