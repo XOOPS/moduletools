@@ -485,6 +485,7 @@
 | `Xoops\ModuleTools\Persistence\PersistableHandler::setUploaderConfig()` | method | retain-compat | migrate-on-4.0 | `Xmf\Bridge\HandlerToRepositoryBridge` | stable | 0 | `missing` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$autoIncrement` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
+| `Xoops\ModuleTools\Testdata\ColumnInfo::$collation` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$enumValues` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$generated` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$intMax` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
@@ -495,6 +496,7 @@
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$required` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::$type` | property | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::__construct()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
+| `Xoops\ModuleTools\Testdata\ColumnInfo::comparesCaseInsensitively()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::fitsIntRange()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::fitsValue()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\ColumnInfo::fromShowColumnsRow()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
