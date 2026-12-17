@@ -88,7 +88,8 @@ final readonly class SampleSetForm
         if (!in_array($task, ['import', 'delete'], true) || ('delete' === $task && !$set['local'])) {
             throw new \RuntimeException(PackageLanguage::label('', 'DATASET_PROTECTED'));
         }
-        $scope = '_' . hash('sha256', serialize([$task, $id, $version, $set['fingerprint']]));
+        $fingerprint = 'import' === $task ? $catalog->importFingerprint($set) : $set['fingerprint'];
+        $scope = '_' . hash('sha256', serialize([$task, $id, $version, $fingerprint]));
         if (isset($post['confirm'])) {
             $this->authorize($post, $scope);
             return null;

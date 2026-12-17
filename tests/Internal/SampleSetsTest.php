@@ -147,6 +147,26 @@ final class SampleSetsTest extends TestCase
         }
     }
 
+    public function testConfirmationIsBoundToLegacyFixtureContents(): void
+    {
+        $this->form->render($this->sets, 'english', 'index.php');
+        $post = ['XOOPS_TOKEN_REQUEST' => 'valid'];
+        $this->form->confirm($this->sets, 'english', 'import', '2.0', $post);
+        file_put_contents($this->root . '/english/items.yml', '- id: 3');
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('expired');
+        $this->form->confirm($this->sets, 'english', 'import', '2.0', $post + ['confirm' => '1']);
+    }
+
+    public function testConfirmationChecksManifestFilesEvenBeforeShowingThePrompt(): void
+    {
+        $dir = $this->export();
+        file_put_contents($dir . '/items.yml', '- id: 3');
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('do not match');
+        $this->sets->importFingerprint($this->sets->resolve(self::ID));
+    }
+
     public function testListsLanguageDefaultsAndShippedSetsAndCountsLegacyRows(): void
     {
         mkdir($this->root . '/123');
@@ -212,6 +232,16 @@ final class SampleSetsTest extends TestCase
             self::assertSame('keep', file_get_contents($dir . '/uploads/images/' . $logo));
             self::assertSame('document', file_get_contents($dir . '/uploads/images/v1.2.pdf'));
             self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');
+            $set = $sets->resolve(self::ID);
+            self::assertNotEmpty($sets->importFingerprint($set));
+            file_put_contents($dir . '/uploads/images/v1.2.pdf', 'changed');
+            try {
+                $sets->importFingerprint($set);
+                self::fail('Changed upload was accepted.');
+            } catch (\RuntimeException $failure) {
+                self::assertStringContainsString('do not match', $failure->getMessage());
+            }
+            file_put_contents($dir . '/uploads/images/v1.2.pdf', 'document');
             $pairs = $sets->uploadPairs($dir);
             self::assertSame($dir . '/uploads', $pairs[0][0]);
             self::assertSame(realpath($this->tmp), realpath($pairs[0][1]));

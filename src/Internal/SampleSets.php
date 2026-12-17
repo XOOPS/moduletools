@@ -146,6 +146,49 @@ final readonly class SampleSets
         return $this->scan()[$id] ?? throw new \RuntimeException('Unknown sample data set.');
     }
 
+    /** @param Entry $set */
+    public function importFingerprint(array $set): string
+    {
+        $path = $set['path'];
+        $files = [];
+        foreach (self::fixtureFiles($path) as $file) {
+            $files[basename($file)] = $this->checksum($file);
+        }
+        $uploads = [];
+        if ($path !== $this->root . '/' . $set['language'] && is_dir($path . '/uploads')) {
+            $this->validateAssets($path . '/uploads', '', $uploads);
+        }
+        $manifest = $path . '/manifest.json';
+        $raw = is_file($manifest) ? file_get_contents($manifest) : '';
+        if (false === $raw || !hash_equals($set['fingerprint'], hash('sha256', $raw))) {
+            throw new \RuntimeException('The sample manifest changed or cannot be read.');
+        }
+        $meta = json_decode($raw, true);
+        foreach (['checksums' => $files, 'uploads' => $uploads] as $key => $actual) {
+            if (is_array($meta) && array_key_exists($key, $meta)) {
+                $expected = $meta[$key];
+                if (is_array($expected)) {
+                    ksort($expected);
+                    ksort($actual);
+                }
+                if ($expected !== $actual) {
+                    throw new \RuntimeException('Sample files do not match the export manifest.');
+                }
+            }
+        }
+
+        return hash('sha256', serialize([$set['fingerprint'], $files, $uploads]));
+    }
+
+    private function checksum(string $file): string
+    {
+        if (!$this->safe($file) || !is_file($file) || false === ($hash = hash_file('sha256', $file))) {
+            throw new \RuntimeException('Cannot verify a sample file.');
+        }
+
+        return $hash;
+    }
+
     private function receipt(string $id): string
     {
         if (PathContainment::isLink($this->receipts)) {
@@ -254,9 +297,14 @@ final readonly class SampleSets
         return [[$source, $target]];
     }
 
-    private function validateAssets(string $source, string $prefix): void
+    /** @param null|array<string, string> $hashes */
+    private function validateAssets(string $source, string $prefix, ?array &$hashes = null): void
     {
-        foreach (scandir($source . '/' . $prefix) ?: [] as $name) {
+        $directory = $source . '/' . $prefix;
+        if (!$this->safe(rtrim($directory, '/')) || false === ($entries = scandir($directory))) {
+            throw new \RuntimeException('Cannot inspect sample uploads.');
+        }
+        foreach ($entries as $name) {
             if ('.' === $name || '..' === $name) {
                 continue;
             }
@@ -266,9 +314,11 @@ final readonly class SampleSets
                 throw new \RuntimeException('Unsafe sample upload path.');
             }
             if (is_dir($path)) {
-                $this->validateAssets($source, $relative . '/');
+                $this->validateAssets($source, $relative . '/', $hashes);
             } elseif (!is_file($path) || !self::validAsset($relative)) {
                 throw new \RuntimeException('Unexpected sample upload.');
+            } elseif (null !== $hashes) {
+                $hashes[$relative] = $this->checksum($path);
             }
         }
     }
