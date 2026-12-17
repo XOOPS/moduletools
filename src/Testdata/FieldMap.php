@@ -369,10 +369,14 @@ final readonly class FieldMap
             if ('count' === $rows) {
                 $usesRequestCount = true;
                 ++$countTables;
-            } elseif (\is_int($rows) && $rows >= 1) {
+            } elseif (\is_int($rows) && $rows >= 1 && $rows <= GenerationRequest::MAX_COUNT) {
                 $fixedCount = $rows;
             } else {
-                throw new FieldMapException(\sprintf('Table "%s" rows must be "count", a positive integer, "keep", or "empty".', $name));
+                throw new FieldMapException(\sprintf(
+                    'Table "%s" rows must be "count", a positive integer no greater than %d, "keep", or "empty".',
+                    $name,
+                    GenerationRequest::MAX_COUNT
+                ));
             }
 
             $fieldsRaw = $entry['fields'];

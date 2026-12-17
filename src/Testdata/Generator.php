@@ -268,6 +268,15 @@ final readonly class Generator
                     throw new GeneratorException(\sprintf('Missing required column "%s.%s" in field map.', $tableName, $colName));
                 }
             }
+
+            $planned = $tableSpec->resolveRowCount($request->count);
+            if ($planned > GenerationRequest::MAX_COUNT) {
+                throw new GeneratorException(\sprintf(
+                    'Planned row count for "%s" must not exceed %d.',
+                    $tableName,
+                    GenerationRequest::MAX_COUNT
+                ));
+            }
         }
 
         return $allColumns;

@@ -9,10 +9,12 @@ use Xoops\ModuleTools\Testdata\ColumnInfo;
 use Xoops\ModuleTools\Testdata\EmailProvider;
 use Xoops\ModuleTools\Testdata\FakerAvailability;
 use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\FieldSpec;
 use Xoops\ModuleTools\Testdata\GenerationMode;
 use Xoops\ModuleTools\Testdata\GenerationRequest;
 use Xoops\ModuleTools\Testdata\Generator;
 use Xoops\ModuleTools\Testdata\GeneratorException;
+use Xoops\ModuleTools\Testdata\TableSpec;
 
 final class GeneratorTest extends TestCase
 {
@@ -554,6 +556,40 @@ PHP;
         $this->expectException(GeneratorException::class);
         $this->expectExceptionMessage('Faker Text provider is unavailable');
         $generator->generate($map, new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 1));
+    }
+
+    public function testGeneratorRefusesAnUnboundedFixedRowCountBeforeWriting(): void
+    {
+        $table = TableSpec::generated('items', 'itemid', false, 100000, [
+            'short_url' => FieldSpec::unique('article'),
+        ]);
+        $map = (new \ReflectionClass(FieldMap::class))->newInstanceWithoutConstructor();
+        $format = new \ReflectionProperty(FieldMap::class, 'format');
+        $module = new \ReflectionProperty(FieldMap::class, 'module');
+        $locales = new \ReflectionProperty(FieldMap::class, 'locales');
+        $tables = new \ReflectionProperty(FieldMap::class, 'tables');
+        $format->setValue($map, 1);
+        $module->setValue($map, 'demo');
+        $locales->setValue($map, ['english' => 'en_US']);
+        $tables->setValue($map, [$table]);
+
+        $writer = new InMemoryRowWriter();
+        $writer->defineTable('items', [
+            'itemid'    => ColumnInfo::fromShowColumnsRow(['Field' => 'itemid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'short_url' => ColumnInfo::fromShowColumnsRow(['Field' => 'short_url', 'Type' => 'varchar(255)', 'Null' => 'YES', 'Default' => null, 'Extra' => '']),
+        ], 'itemid', 'INNODB');
+
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        try {
+            (new Generator($writer))->generate(
+                $map,
+                new GenerationRequest('demo', 1, 'english', GenerationMode::Replace, 1, 1, $now),
+            );
+            self::fail('Expected a fixed row count above the ceiling to be refused.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('must not exceed 1000', $error->getMessage());
+            self::assertSame([], $writer->operations());
+        }
     }
 
     private function publisherWorkedExampleYaml(): string

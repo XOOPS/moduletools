@@ -603,6 +603,46 @@ tables:
 YAML;
     }
 
+    public function testFixedRowCountAboveTheRequestCeilingIsRefused(): void
+    {
+        $yaml = <<<'YAML'
+format: 1
+module: demo
+locales: {english: en_US}
+tables:
+  - name: demo_items
+    key: itemid
+    rows: 1001
+    fields:
+      title: {text: 20}
+YAML;
+        $this->expectException(FieldMapException::class);
+        $this->expectExceptionMessage('no greater than 1000');
+        FieldMap::fromYaml($yaml);
+    }
+
+    public function testSmallFixedRowCountRemainsValid(): void
+    {
+        $yaml = <<<'YAML'
+format: 1
+module: demo
+locales: {english: en_US}
+tables:
+  - name: demo_groups
+    key: groupid
+    rows: 2
+    fields:
+      name: {text: 20}
+  - name: demo_items
+    key: itemid
+    rows: count
+    fields:
+      title: {text: 20}
+YAML;
+        $map = FieldMap::fromYaml($yaml);
+        self::assertSame(2, $map->generatedTables()[0]->fixedRowCount());
+    }
+
     private function createEmptyModule(string $name): string
     {
         $base = sys_get_temp_dir() . '/mt_fieldmap_' . bin2hex(random_bytes(4));
