@@ -67,6 +67,22 @@ final class EmailProviderTest extends TestCase
         self::assertStringEndsWith('@' . EmailProvider::DOMAIN, $next);
     }
 
+    public function testShortAddressesExhaustAndWiderColumnsStillWork(): void
+    {
+        $provider = new EmailProvider();
+        $emails = [];
+        for ($i = 0; $i < 36; ++$i) {
+            $emails[] = $provider->generate(17);
+        }
+        self::assertCount(36, array_unique($emails));
+        $this->expectException(\Xoops\ModuleTools\Testdata\GeneratorException::class);
+        try {
+            $provider->generate(17);
+        } finally {
+            self::assertSame(18, strlen($provider->generate(18)));
+        }
+    }
+
     public function testRejectsMaxLengthTooSmallForExampleInvalid(): void
     {
         $provider = new EmailProvider();

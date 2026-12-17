@@ -334,6 +334,22 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testExhaustedEmailsStopBeforeReplace(): void
+    {
+        $writer = $this->withItemColumn('contact_email', 'varchar(17)');
+        $this->expectException(GeneratorException::class);
+        $this->expectExceptionMessage('unique email');
+        try {
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($this->publisherWorkedExampleYaml()),
+                new GenerationRequest('publisher', 37, 'english', GenerationMode::Replace),
+            );
+        } finally {
+            self::assertSame([], $writer->operations());
+            self::assertCount(1, $writer->rows('publisher_items'));
+        }
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');

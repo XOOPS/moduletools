@@ -110,8 +110,6 @@ final readonly class Generator
         $faker = ($this->fakerFactory)($locale);
         $faker->seed($seed);
 
-        [$uniqueValues, $emailProvider] = $this->prepareUniquenessState($map, $request, $faker, $tableColumns);
-
         $clearedTables = [];
         $rowsInserted  = [];
         $insertedKeys  = [];
@@ -132,6 +130,7 @@ final readonly class Generator
                     throw new GeneratorException('A table changed storage engine before generation.');
                 }
             }
+            $uniqueValues = $this->prepareUniquenessState($map, $request, $faker, $tableColumns);
             if (GenerationMode::Replace === $request->mode) {
                 foreach ($map->replaceableTables() as $tableSpec) {
                     $this->writer->clearTable($tableSpec->name());
@@ -157,7 +156,6 @@ final readonly class Generator
                             $request,
                             $faker,
                             $uniqueValues,
-                            $emailProvider,
                         );
                     }
 
@@ -333,12 +331,13 @@ final readonly class Generator
 
     /**
      * @param array<string, array<string, ColumnInfo>> $columns
-     * @return array{0: array<string, list<string>>, 1: EmailProvider}
+     * @return array<string, list<string>>
      */
     private function prepareUniquenessState(FieldMap $map, GenerationRequest $request, \Faker\Generator $faker, array $columns): array
     {
         $mode = $request->mode;
-        $uniqueValues    = [];
+        $uniqueValues = [];
+        $emailFields = [];
         $emailProvider = new EmailProvider($faker);
 
         foreach ($map->generatedTables() as $tableSpec) {
@@ -368,13 +367,28 @@ final readonly class Generator
                         }
                         $uniqueValues[$key][] = $value;
                     }
-                } elseif (FieldSpec::KIND_EMAIL === $fieldSpec->kind() && GenerationMode::Add === $mode) {
-                    $emailProvider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
+                } elseif (FieldSpec::KIND_EMAIL === $fieldSpec->kind()) {
+                    if (GenerationMode::Add === $mode) {
+                        $emailProvider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
+                    }
+                    $emailFields[$tableName . '.' . $columnName] = [
+                        $columns[$tableName][$columnName]->maxLength ?? PHP_INT_MAX,
+                        $tableSpec->resolveRowCount($request->count),
+                    ];
                 }
             }
         }
 
-        return [$uniqueValues, $emailProvider];
+        // Reserve constrained addresses first, after registering all existing addresses.
+        asort($emailFields);
+        foreach ($emailFields as $key => [$length, $count]) {
+            $uniqueValues[$key] = [];
+            for ($i = 0; $i < $count; ++$i) {
+                $uniqueValues[$key][] = $emailProvider->generate($length);
+            }
+        }
+
+        return $uniqueValues;
     }
 
     /**
@@ -391,7 +405,6 @@ final readonly class Generator
         GenerationRequest $request,
         \Faker\Generator $faker,
         array $uniqueValues,
-        EmailProvider $emailProvider,
     ): mixed {
         return match ($spec->kind()) {
             FieldSpec::KIND_LITERAL => $spec->literalValue(),
@@ -401,8 +414,7 @@ final readonly class Generator
             FieldSpec::KIND_INT     => $faker->numberBetween($spec->intMin(), $spec->intMax()),
             FieldSpec::KIND_CHOICE  => $faker->randomElement($spec->choices()),
             FieldSpec::KIND_USER    => $request->actorUid,
-            FieldSpec::KIND_UNIQUE  => $uniqueValues[$tableName . '.' . $columnName][$rowIndex],
-            FieldSpec::KIND_EMAIL   => $emailProvider->generate($colInfo->maxLength),
+            FieldSpec::KIND_UNIQUE, FieldSpec::KIND_EMAIL => $uniqueValues[$tableName . '.' . $columnName][$rowIndex],
             default                 => throw new GeneratorException(\sprintf('Unsupported field spec kind "%s".', $spec->kind())),
         };
     }

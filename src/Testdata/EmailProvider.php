@@ -25,6 +25,7 @@ final class EmailProvider
     private array $usedLocalParts = [];
 
     private int $sequence = 0;
+    private int $nextVariant = 0;
 
     public function __construct(private readonly ?\Faker\Generator $faker = null)
     {
@@ -72,7 +73,7 @@ final class EmailProvider
         $candidate = $base;
 
         if ('' === $candidate || isset($this->usedLocalParts[$candidate])) {
-            $candidate = $this->uniqueVariant($base, $maxLocal);
+            $candidate = $this->uniqueVariant($maxLocal);
         }
 
         $this->usedLocalParts[$candidate] = true;
@@ -84,6 +85,7 @@ final class EmailProvider
     {
         $this->usedLocalParts = [];
         $this->sequence = 0;
+        $this->nextVariant = 0;
     }
 
     private function rawCandidate(): string
@@ -117,37 +119,23 @@ final class EmailProvider
         return $ascii;
     }
 
-    private function uniqueVariant(string $base, int $maxLocal): string
+    private function uniqueVariant(int $maxLocal): string
     {
-        $counter = $this->sequence;
+        // Enumerate all base-36 strings by length, including leading zeroes.
         while (true) {
-            $token = (string) \base_convert((string) $counter, 10, 36);
-            if (\strlen($token) >= $maxLocal) {
-                $candidate = \substr($token, -\max(1, $maxLocal));
-            } elseif ('' !== $base) {
-                $prefixBudget = $maxLocal - \strlen($token) - 1;
-                if ($prefixBudget >= 1) {
-                    $prefix = \rtrim(\substr($base, 0, $prefixBudget), '.-');
-                    $candidate = '' !== $prefix ? $prefix . '-' . $token : 'u-' . $token;
-                    if (\strlen($candidate) > $maxLocal) {
-                        $candidate = 'u' . $token;
-                    }
-                } else {
-                    $candidate = 'u' . $token;
-                }
-            } else {
-                $candidate = 'u-' . $token;
-            }
-
+            $n = $this->nextVariant;
+            $candidate = '';
+            do {
+                $candidate = '0123456789abcdefghijklmnopqrstuvwxyz'[$n % 36] . $candidate;
+                $n = \intdiv($n, 36) - 1;
+            } while ($n >= 0);
             if (\strlen($candidate) > $maxLocal) {
-                $candidate = \substr($token, -\max(1, $maxLocal));
+                throw new GeneratorException('No unique email address fits the column.');
             }
-
-            if ('' !== $candidate && !isset($this->usedLocalParts[$candidate])) {
-                $this->sequence = $counter;
+            ++$this->nextVariant;
+            if (!isset($this->usedLocalParts[$candidate])) {
                 return $candidate;
             }
-            ++$counter;
         }
     }
 }
