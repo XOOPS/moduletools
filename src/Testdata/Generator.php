@@ -278,7 +278,8 @@ final readonly class Generator
         ColumnInfo $colInfo,
         GenerationRequest $request,
     ): void {
-        if (\in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
+        if (
+            \in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
             && !\preg_match('/^(?:(?:var)?char\(|(?:tiny|medium|long)?text$)/D', $colInfo->type)
         ) {
             throw new GeneratorException("String provider requires a character or text column for $tableName.$columnName.");

@@ -27,7 +27,8 @@ final readonly class SampleSets
 {
     public function __construct(private string $root, private string $receipts)
     {
-        if (!PathContainment::isSafePath($root) || PathContainment::isLink($root)
+        if (
+            !PathContainment::isSafePath($root) || PathContainment::isLink($root)
             || (!is_dir($root) && (file_exists($root) || !is_dir(dirname($root)) || basename($root) !== 'testdata'))
         ) {
             throw new \RuntimeException('Invalid testdata directory.');
@@ -308,7 +309,8 @@ final readonly class SampleSets
             $fingerprint = is_file($receipt) ? (string) file_get_contents($receipt) : '';
             $paths = $this->verifiedPaths($pending, $fingerprint, false);
             foreach ($paths as $path) {
-                if (PathContainment::isLink($path) || !Filesystem::isWithin($path, $pending)
+                if (
+                    PathContainment::isLink($path) || !Filesystem::isWithin($path, $pending)
                     || !(is_dir($path) ? rmdir($path) : unlink($path))
                 ) {
                     throw new \RuntimeException("Unable to finish deleting export $id. Retry cleanup after restoring access.");
@@ -324,7 +326,8 @@ final readonly class SampleSets
     private function verifiedPaths(string $directory, string $fingerprint, bool $requireComplete): array
     {
         $manifest = $directory . '/manifest.json';
-        if (PathContainment::isLink($manifest) || !is_file($manifest)
+        if (
+            PathContainment::isLink($manifest) || !is_file($manifest)
             || !hash_equals($fingerprint, (string) hash_file('sha256', $manifest))
         ) {
             throw new \RuntimeException('Invalid export manifest or receipt.');
