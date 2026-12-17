@@ -156,7 +156,7 @@ final readonly class ColumnInfo
             'tinytext'   => 255,
             'text'       => 65535,
             'mediumtext' => 16777215,
-            'longtext'   => 4294967295,
+            'longtext'   => (int) \min(4294967295, \PHP_INT_MAX),
             default      => null,
         };
     }

@@ -408,6 +408,14 @@ final class GeneratorTest extends TestCase
         self::assertFalse($column->fitsValue('draft'));
     }
 
+    public function testLongTextMaxLengthFitsPlatformInteger(): void
+    {
+        $column = ColumnInfo::fromShowColumnsRow(['Field' => 'body', 'Type' => 'longtext']);
+        self::assertIsInt($column->maxLength);
+        self::assertLessThanOrEqual(\PHP_INT_MAX, $column->maxLength);
+        self::assertSame((int) \min(4294967295, \PHP_INT_MAX), $column->maxLength);
+    }
+
     public function testConfirmedInnoDbCannotBecomeMyIsamBeforeReplace(): void
     {
         $writer = $this->createPublisherWriter('MYISAM');
