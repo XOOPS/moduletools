@@ -56,6 +56,9 @@ if ('generate' === \Xmf\Request::getCmd('op', '')) {
 ```
 
 Add preserves rows. Replace requires confirmation and clears the listed tables.
+For InnoDB, Replace checks incoming foreign keys before confirmation and again
+under the module lock. MySQL requires global PROCESS access for the full InnoDB
+catalog. If the account cannot verify all incoming keys, use Add instead.
 Back up first, especially on MyISAM. The generator leaves uploads and global
 grants alone. Check module-specific permission handling before enabling Replace.
 The success message includes the seed. Relative dates depend on the run time.

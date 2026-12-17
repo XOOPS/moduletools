@@ -132,6 +132,7 @@ YAML;
     {
         $db = new class {
             public bool $busy = true;
+            public bool $catalogVisible = true;
             public int $releases = 0;
 
             public function prefix(string $table): string
@@ -166,6 +167,9 @@ YAML;
                 if (str_contains($sql, 'SELECT ENGINE')) {
                     return ['ENGINE' => 'InnoDB'];
                 }
+                if (!$this->catalogVisible) {
+                    return ['child_name' => null];
+                }
                 return ['parent_name' => 'fixture/example_items', 'child_name' => 'fixture/child'];
             }
 
@@ -185,5 +189,20 @@ YAML;
             self::assertSame((int) !$db->busy, $db->releases);
             $db->busy = false;
         }
+
+        $db->catalogVisible = false;
+        foreach ([false, true] as $confirmed) {
+            try {
+                if ($confirmed) {
+                    $store->generate($map, new GenerationRequest('example', 5, 'english', GenerationMode::Replace));
+                } else {
+                    $store->checkReplacement($map, []);
+                }
+                self::fail('Filtered metadata cannot prove the absence of cascades.');
+            } catch (\RuntimeException $error) {
+                self::assertStringContainsString('PROCESS', $error->getMessage());
+            }
+        }
+        self::assertSame(2, $db->releases);
     }
 }

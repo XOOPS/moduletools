@@ -374,21 +374,27 @@ final readonly class SampleDataStore
     }
 
     /** @param array<string, ?string> $confirmedEngines */
+    public function checkReplacement(FieldMap $map, array $confirmedEngines): void
+    {
+        foreach ($map->replaceableTables() as $target) {
+            $table = $target->name();
+            $engine = $this->storageEngine($table);
+            $expected = array_key_exists($table, $confirmedEngines) ? $confirmedEngines[$table] : 'INNODB';
+            if ($expected !== $engine) {
+                throw new \RuntimeException("The storage engine for $table changed. Review the replacement again.");
+            }
+            if ($engine !== 'MYISAM' && !$this->assertNoDeleteCascade($table)) {
+                throw new \RuntimeException("Cannot verify incoming foreign keys for $table. Replace requires access to the full InnoDB catalog (PROCESS). No data was changed.");
+            }
+        }
+    }
+
+    /** @param array<string, ?string> $confirmedEngines */
     public function generate(FieldMap $map, GenerationRequest $request, array $confirmedEngines = []): GenerationResult
     {
         return $this->withModuleLock(function () use ($map, $request, $confirmedEngines): GenerationResult {
             if ($request->mode === GenerationMode::Replace) {
-                foreach ($map->replaceableTables() as $target) {
-                    $table = $target->name();
-                    $engine = $this->storageEngine($table);
-                    $expected = array_key_exists($table, $confirmedEngines) ? $confirmedEngines[$table] : 'INNODB';
-                    if ($expected !== $engine) {
-                        throw new \RuntimeException("The storage engine for $table changed. Review the replacement again.");
-                    }
-                    if ($engine !== 'MYISAM' && !$this->assertNoDeleteCascade($table)) {
-                        throw new \RuntimeException("Cannot verify incoming foreign keys for $table. No data was changed.");
-                    }
-                }
+                $this->checkReplacement($map, $confirmedEngines);
             }
 
             return (new Generator(new XoopsDbRowWriter($this->db)))->generate($map, $request, $confirmedEngines);

@@ -85,6 +85,9 @@ class TestdataSample
             if (GenerationMode::Replace === $request->mode) {
                 $generator = new Generator(new XoopsDbRowWriter(\XoopsDatabaseFactory::getDatabaseConnection()));
                 $engines = $generator->inspectNonTransactionalTables($map, $request->mode);
+                if (!isset($_POST['confirm'])) {
+                    $store->checkReplacement($map, $engines);
+                }
                 $confirmation = $form->confirm(
                     $request,
                     $generator->affectedTablesForReplace($map),
