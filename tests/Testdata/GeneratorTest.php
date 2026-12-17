@@ -465,6 +465,61 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testDefaultFakerFactoryRemainsLazyWhenFakerIsAbsent(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $generator = new Generator(
+            $writer,
+            null,
+            new FakerAvailability(static fn (): bool => false),
+        );
+
+        self::assertSame(['publisher_rating', 'publisher_files', 'publisher_items', 'publisher_categories'], $generator->affectedTablesForReplace($map));
+        self::assertSame([], $generator->inspectNonTransactionalTables($map, GenerationMode::Add));
+
+        $root = var_export(dirname(__DIR__, 2), true);
+        $script = <<<PHP
+<?php
+require $root . '/src/Testdata/RowWriterInterface.php';
+require $root . '/src/Testdata/ColumnInfo.php';
+require $root . '/src/Testdata/FakerAvailability.php';
+require $root . '/src/Testdata/Generator.php';
+spl_autoload_register(static function (string \$class): void {
+    throw new \\RuntimeException('Unexpected autoload: ' . \$class);
+});
+\$writer = new class implements \\Xoops\\ModuleTools\\Testdata\\RowWriterInterface {
+    public function getStorageEngine(string \$t): ?string { return 'INNODB'; }
+    public function getTableColumns(string \$t): array { return []; }
+    public function fetchColumnValues(string \$t, string \$c): array { return []; }
+    public function beginTransaction(): void {}
+    public function clearTable(string \$t): void {}
+    public function insertRow(string \$t, array \$v): int { return 1; }
+    public function commit(): void {}
+    public function rollBack(): bool { return true; }
+};
+\$gen = new \\Xoops\\ModuleTools\\Testdata\\Generator(\$writer);
+echo \$gen instanceof \\Xoops\\ModuleTools\\Testdata\\Generator ? 'OK' : 'FAIL';
+PHP;
+        $tmpScript = tempnam(sys_get_temp_dir(), 'mt_lazy_');
+        self::assertNotFalse($tmpScript);
+        file_put_contents($tmpScript, $script);
+        $output = [];
+        $code = 0;
+        try {
+            exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($tmpScript) . ' 2>&1', $output, $code);
+        } finally {
+            @unlink($tmpScript);
+        }
+
+        self::assertSame(0, $code, implode("\n", $output));
+        self::assertSame('OK', implode('', $output));
+
+        $this->expectException(GeneratorException::class);
+        $this->expectExceptionMessage('Faker Text provider is unavailable');
+        $generator->generate($map, new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 1));
+    }
+
     private function publisherWorkedExampleYaml(): string
     {
         return <<<'YAML'

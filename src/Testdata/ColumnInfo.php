@@ -19,6 +19,8 @@ namespace Xoops\ModuleTools\Testdata;
  */
 final readonly class ColumnInfo
 {
+    private const ENCODING = 'UTF-8';
+
     /**
      * @param null|list<string> $enumValues
      */
@@ -93,7 +95,7 @@ final readonly class ColumnInfo
 
         $str = \is_bool($value) ? ($value ? '1' : '0') : (\is_scalar($value) ? (string) $value : '');
 
-        $length = \str_ends_with($this->type, 'text') ? \strlen($str) : \mb_strlen($str, 'UTF-8');
+        $length = \str_ends_with($this->type, 'text') ? \strlen($str) : \mb_strlen($str, self::ENCODING);
         if (null !== $this->maxLength && $length > $this->maxLength) {
             return false;
         }

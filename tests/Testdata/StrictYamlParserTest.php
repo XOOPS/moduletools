@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Testdata;
+
+use PHPUnit\Framework\TestCase;
+use Xoops\ModuleTools\Testdata\FieldMapException;
+use Xoops\ModuleTools\Testdata\StrictYamlParser;
+
+final class StrictYamlParserTest extends TestCase
+{
+    public function testParsesPlainMappingsListsAndScalars(): void
+    {
+        $parsed = StrictYamlParser::parse(<<<'YAML'
+format: 1
+module: publisher
+locales: {english: en_US}
+tables:
+  - name: publisher_items
+    rows: count
+    fields:
+      title: 'Plain title'
+      status: 2
+      empty_note: null
+YAML);
+
+        self::assertIsArray($parsed);
+        self::assertSame(1, $parsed['format']);
+        self::assertSame('publisher', $parsed['module']);
+        self::assertSame('Plain title', $parsed['tables'][0]['fields']['title']);
+        self::assertNull($parsed['tables'][0]['fields']['empty_note']);
+    }
+
+    public function testRejectsAnchorsAndAliasesAcrossMappingSequenceAndFlowSyntax(): void
+    {
+        $cases = [
+            "base: &anchor hello\ncopy: *anchor\n",
+            "items:\n  - &a one\n  - *a\n",
+            "flow: { a: &x 1, b: *x }\n",
+            "flow_list: [ &x 1, *x ]\n",
+        ];
+
+        foreach ($cases as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected anchor/alias YAML to be rejected: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testPlainScalarApostrophesAndQuotesDoNotHideSubsequentAnchors(): void
+    {
+        $rejectedCases = [
+            "title: Don't\nbody: &content hello\n",
+            "title: Say \"hi\nbody: &content hello\n",
+            "title: Don't say 'hello\nbody: &content hello\n",
+        ];
+
+        foreach ($rejectedCases as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected hidden anchor after plain scalar quote to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $parsed = StrictYamlParser::parse(<<<'YAML'
+title: Don't panic
+quoted_single: 'R & D'
+quoted_double: "A & B"
+items:
+  - 'Item & 1'
+YAML);
+
+        self::assertSame("Don't panic", $parsed['title']);
+        self::assertSame('R & D', $parsed['quoted_single']);
+        self::assertSame('A & B', $parsed['quoted_double']);
+        self::assertSame(['Item & 1'], $parsed['items']);
+    }
+
+    public function testExcludesBlockScalarContentFromStructuralSyntaxChecks(): void
+    {
+        $parsed = StrictYamlParser::parse(<<<'YAML'
+literal: |
+  Use &copy; and *bold* and !tag and <<: here.
+  Second line @= ok
+folded: >-
+  Folded &copy; text
+indented: |2
+    Indented &copy; text
+after: plain
+YAML);
+
+        self::assertSame(
+            "Use &copy; and *bold* and !tag and <<: here.\nSecond line @= ok\n",
+            $parsed['literal']
+        );
+        self::assertSame('Folded &copy; text', $parsed['folded']);
+        self::assertSame("  Indented &copy; text\n", $parsed['indented']);
+        self::assertSame('plain', $parsed['after']);
+
+        $rejected = [
+            "body: &anchor |\n  safe text\n",
+            "body: |\n  Use &copy; here.\nnext: *alias\n",
+        ];
+        foreach ($rejected as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected structural syntax outside block scalar to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testRejectsDuplicateMappingKeysEvenWhenFirstValueIsNull(): void
+    {
+        $duplicateCases = [
+            "fields:\n  body: null\n  body: replacement\n",
+            "fields:\n  body:\n  body: replacement\n",
+            "fields:\n  body: ~\n  body: replacement\n",
+            "fields:\n  'body': null\n  body: replacement\n",
+            "fields:\n  \"body\": null\n  body: replacement\n",
+            "fields: { body: null, body: replacement }\n",
+            "tables:\n  - name: a\n    name: b\n",
+        ];
+
+        foreach ($duplicateCases as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected duplicate YAML key to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $valid = StrictYamlParser::parse(<<<'YAML'
+tables:
+  - name: publisher_categories
+    fields:
+      body: null
+  - name: publisher_items
+    fields:
+      body: |
+        a: 1
+        a: 2
+YAML);
+
+        self::assertNull($valid['tables'][0]['fields']['body']);
+        self::assertSame("a: 1\na: 2", $valid['tables'][1]['fields']['body']);
+    }
+}

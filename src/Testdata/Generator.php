@@ -20,8 +20,10 @@ namespace Xoops\ModuleTools\Testdata;
  */
 final readonly class Generator
 {
-    /** @var \Closure(string): \Faker\Generator */
-    private \Closure $fakerFactory;
+    private const ENCODING = 'UTF-8';
+
+    /** @var null|\Closure(string): \Faker\Generator */
+    private ?\Closure $fakerFactory;
 
     private FakerAvailability $availability;
 
@@ -33,7 +35,7 @@ final readonly class Generator
         ?\Closure $fakerFactory = null,
         ?FakerAvailability $availability = null,
     ) {
-        $this->fakerFactory = $fakerFactory ?? \Faker\Factory::create(...);
+        $this->fakerFactory = $fakerFactory;
         $this->availability = $availability ?? new FakerAvailability();
     }
 
@@ -112,7 +114,7 @@ final readonly class Generator
         $warnings      = [] === $untransacted ? [] : [$this->nonTransactionalWarning($untransacted)];
 
         $seed = $request->seed ?? \random_int(GenerationRequest::MIN_SEED, GenerationRequest::MAX_SEED);
-        $faker = ($this->fakerFactory)($locale);
+        $faker = null !== $this->fakerFactory ? ($this->fakerFactory)($locale) : \Faker\Factory::create($locale);
         $faker->seed($seed);
 
         $clearedTables = [];
@@ -442,12 +444,12 @@ final readonly class Generator
     {
         $text = (string) $faker->realText(\max(10, $maxChars));
         $text = \trim((string) \preg_replace('/\s+/u', ' ', $text));
-        if (\mb_strlen($text, 'UTF-8') > $maxChars) {
-            $text = \rtrim(\mb_substr($text, 0, $maxChars, 'UTF-8'));
+        if (\mb_strlen($text, self::ENCODING) > $maxChars) {
+            $text = \rtrim(\mb_substr($text, 0, $maxChars, self::ENCODING));
         }
 
         if (null !== $column->maxLength && \str_ends_with($column->type, 'text')) {
-            $text = \rtrim(\mb_strcut($text, 0, $column->maxLength, 'UTF-8'));
+            $text = \rtrim(\mb_strcut($text, 0, $column->maxLength, self::ENCODING));
         }
 
         return $text;
