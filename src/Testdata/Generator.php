@@ -286,6 +286,12 @@ final readonly class Generator
         ) {
             throw new GeneratorException("String provider requires a character or text column for $tableName.$columnName.");
         }
+        if (
+            \in_array($spec->kind(), [FieldSpec::KIND_INT, FieldSpec::KIND_DATE, FieldSpec::KIND_REF, FieldSpec::KIND_USER], true)
+            && (null === $colInfo->intMin || null === $colInfo->intMax)
+        ) {
+            throw new GeneratorException("Numeric provider requires an integer column for $tableName.$columnName.");
+        }
 
         switch ($spec->kind()) {
             case FieldSpec::KIND_LITERAL:

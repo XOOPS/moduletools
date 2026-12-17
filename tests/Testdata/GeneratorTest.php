@@ -315,6 +315,34 @@ final class GeneratorTest extends TestCase
         return $writer;
     }
 
+    public function testNumericProvidersRefuseNonIntegerColumnsBeforeReplace(): void
+    {
+        $yaml = $this->publisherWorkedExampleYaml();
+        $cases = [
+            ['weight', "enum('1','2','5')", 'weight: {int: [1, 5]}', 'weight: {int: [1, 5]}'],
+            ['weight', 'varchar(20)', 'weight: {int: [1, 5]}', 'weight: {int: [1, 5]}'],
+            ['datesub', 'datetime', 'datesub: {date: [-365 days, now]}', 'datesub: {date: [-365 days, now]}'],
+            ['datesub', 'date', 'datesub: {date: [-365 days, now]}', 'datesub: {date: [-365 days, now]}'],
+            ['categoryid', 'varchar(20)', 'categoryid: {ref: publisher_categories.categoryid}', 'categoryid: {ref: publisher_categories.categoryid}'],
+            ['uid', 'varchar(20)', 'uid: {user: current}', 'uid: {user: current}'],
+        ];
+
+        foreach ($cases as [$column, $sqlType, $search, $replace]) {
+            $writer = $this->withItemColumn($column, $sqlType);
+            try {
+                (new Generator($writer))->generate(
+                    FieldMap::fromYaml(str_replace($search, $replace, $yaml)),
+                    new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+                );
+                self::fail("Expected numeric provider on $column ($sqlType) to be refused.");
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString("publisher_items.$column", $error->getMessage());
+                self::assertSame([], $writer->operations());
+                self::assertCount(1, $writer->rows('publisher_items'));
+            }
+        }
+    }
+
     public function testUniqueSequenceMustFitBeforeAnyWrite(): void
     {
         foreach ([GenerationMode::Replace, GenerationMode::Add] as $mode) {

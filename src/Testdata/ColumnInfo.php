@@ -109,16 +109,11 @@ final readonly class ColumnInfo
 
     public function fitsIntRange(int $min, int $max): bool
     {
-        if (null !== $this->intMin && null !== $this->intMax) {
-            return $min >= $this->intMin && $max <= $this->intMax;
-        }
-
-        if (null !== $this->maxLength) {
-            $needed = \max(\strlen((string) $min), \strlen((string) $max));
-            return $needed <= $this->maxLength;
-        }
-
-        return true;
+        return null !== $this->intMin
+            && null !== $this->intMax
+            && $min <= $max
+            && $min >= $this->intMin
+            && $max <= $this->intMax;
     }
 
     /**
