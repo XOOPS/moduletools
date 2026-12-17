@@ -287,6 +287,34 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testStringProvidersRefuseIncompatibleColumnsBeforeReplace(): void
+    {
+        foreach (['contact_email' => 'int', 'short_url' => 'int', 'title' => "enum('a','b')"] as $field => $type) {
+            $writer = $this->withItemColumn($field, $type);
+            try {
+                (new Generator($writer))->generate(
+                    FieldMap::fromYaml($this->publisherWorkedExampleYaml()),
+                    new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+                );
+                self::fail('Expected incompatible provider rejection.');
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString("publisher_items.$field", $error->getMessage());
+                self::assertSame([], $writer->operations());
+            }
+        }
+    }
+
+    private function withItemColumn(string $field, string $type): InMemoryRowWriter
+    {
+        $writer = $this->createPublisherWriter('MYISAM');
+        $columns = $writer->getTableColumns('publisher_items');
+        $columns[$field] = ColumnInfo::fromShowColumnsRow(['Field' => $field, 'Type' => $type]);
+        $writer->defineTable('publisher_items', $columns, 'itemid', 'MYISAM');
+        $writer->seedRows('publisher_items', [['itemid' => 1, 'short_url' => 'article-2']]);
+
+        return $writer;
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');

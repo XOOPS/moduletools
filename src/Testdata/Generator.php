@@ -275,6 +275,12 @@ final readonly class Generator
         ColumnInfo $colInfo,
         GenerationRequest $request,
     ): void {
+        if (\in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
+            && !\preg_match('/^(?:(?:var)?char\(|(?:tiny|medium|long)?text$)/D', $colInfo->type)
+        ) {
+            throw new GeneratorException("String provider requires a character or text column for $tableName.$columnName.");
+        }
+
         switch ($spec->kind()) {
             case FieldSpec::KIND_LITERAL:
                 if (!$colInfo->fitsValue($spec->literalValue())) {
@@ -303,9 +309,6 @@ final readonly class Generator
             case FieldSpec::KIND_TEXT:
                 if (null !== $colInfo->maxLength && $spec->textLimit() > $colInfo->maxLength) {
                     throw new GeneratorException(\sprintf('Text limit %d exceeds column "%s.%s" length %d.', $spec->textLimit(), $tableName, $columnName, $colInfo->maxLength));
-                }
-                if (null !== $colInfo->intMin || null !== $colInfo->intMax) {
-                    throw new GeneratorException(\sprintf('Text provider cannot target integer column "%s.%s".', $tableName, $columnName));
                 }
                 return;
             case FieldSpec::KIND_USER:
