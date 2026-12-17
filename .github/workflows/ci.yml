@@ -44,7 +44,9 @@ jobs:
         if: matrix.helpers
         env:
           HELPERS_VERSION: ${{ matrix.helpers }}
-        run: composer require "xoops/helpers:$HELPERS_VERSION" --no-update --no-interaction
+        run: |
+          composer require "xoops/helpers:$HELPERS_VERSION" --no-update --no-interaction
+          composer update xoops/helpers --no-install --no-interaction --no-progress
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress

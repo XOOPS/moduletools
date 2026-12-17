@@ -15,6 +15,7 @@ XOOPS ModuleTools aims to stay small, dependency-light, and compatible with PHP 
 
 ```bash
 composer validate --strict
+composer install
 composer test
 composer analyse
 ```

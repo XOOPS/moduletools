@@ -1,7 +1,6 @@
 # Dependencies / build artifacts
 /vendor/
 /.build/
-/composer.lock
 coverage.clover
 coverage.xml
 
