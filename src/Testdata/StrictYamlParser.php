@@ -39,7 +39,9 @@ final class StrictYamlParser
         self::rejectForbiddenSyntax($yaml);
         self::rejectDuplicateKeys($yaml);
 
-        $flags = Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE | self::aliasFlag();
+        $flags = \defined(Yaml::class . '::PARSE_EXCEPTION_ON_ALIAS')
+            ? Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE | Yaml::PARSE_EXCEPTION_ON_ALIAS
+            : Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE;
         try {
             $parsed = Yaml::parse($yaml, $flags);
         } catch (ParseException $error) {
@@ -584,16 +586,5 @@ final class StrictYamlParser
         }
 
         return $len - 1;
-    }
-
-    /**
-     * Compatibility guard for Symfony YAML <6.4.40 / <7.4.12 under the ^6.0 || ^7.0 constraint;
-     * rejectForbiddenSyntax() already blocks anchors and aliases before parsing.
-     */
-    private static function aliasFlag(): int
-    {
-        return \defined(Yaml::class . '::PARSE_EXCEPTION_ON_ALIAS')
-            ? (int) \constant(Yaml::class . '::PARSE_EXCEPTION_ON_ALIAS')
-            : 0;
     }
 }
