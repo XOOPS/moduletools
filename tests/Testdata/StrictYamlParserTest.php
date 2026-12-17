@@ -129,6 +129,8 @@ YAML);
             "fields:\n  'body': null\n  body: replacement\n",
             "fields:\n  \"body\": null\n  body: replacement\n",
             "fields: { body: null, body: replacement }\n",
+            "fields: { note: don't, body: null, body: replacement }\n",
+            "fields: {\n  body: null,\n  body: replacement\n}\n",
             "tables:\n  - name: a\n    name: b\n",
         ];
 
@@ -176,6 +178,23 @@ YAML);
         $parsed = StrictYamlParser::parse("\"a\\n\": 1\nan: 2\n");
         self::assertSame(1, $parsed["a\n"]);
         self::assertSame(2, $parsed['an']);
+    }
+
+    public function testPlainTextDoesNotOpenCollectionsOrHideLaterDuplicates(): void
+    {
+        $text = 'hello-{a:1,a:2}';
+        self::assertSame($text, StrictYamlParser::parse("note: $text\n")['note']);
+
+        foreach (['hello {word', 'hello [word', "don't forget"] as $note) {
+            foreach (["next: null\nnext: repeated", 'fields: {a: null, a: repeated}'] as $duplicate) {
+                try {
+                    StrictYamlParser::parse("note: $note\n$duplicate\n");
+                    self::fail("Missed a duplicate after $note.");
+                } catch (FieldMapException $error) {
+                    self::assertStringContainsString('Duplicate YAML key', $error->getMessage());
+                }
+            }
+        }
     }
 
     public function testBracesInsideAPlainScalarAreNotAFlowMap(): void

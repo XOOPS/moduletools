@@ -258,9 +258,7 @@ final class StrictYamlParser
             return;
         }
 
-        $activeLines = self::filterNonContentLines($lines);
-        self::rejectDuplicateBlockKeys($activeLines);
-        self::rejectDuplicateFlowKeys(\implode("\n", $activeLines));
+        self::rejectDuplicateBlockKeys(self::filterNonContentLines($lines));
     }
 
     /**
@@ -322,6 +320,7 @@ final class StrictYamlParser
         /** @var array<int, array<string, true>> $scopes */
         $scopes = [];
         $flowDepth = 0;
+        $flowLines = [];
         $inSingle = false;
         $inDouble = false;
 
@@ -330,13 +329,12 @@ final class StrictYamlParser
             $trimmed = \ltrim($line, ' ');
             $indent = \strlen($line) - \strlen($trimmed);
 
-            if ('' === \trim($stripped)) {
+            if ($flowDepth > 0) {
+                $flowLines[] = $line;
                 $flowDepth = \max(0, $flowDepth + self::flowDepthDelta($stripped));
                 continue;
             }
-
-            if ($flowDepth > 0) {
-                $flowDepth = \max(0, $flowDepth + self::flowDepthDelta($stripped));
+            if ('' === \trim($stripped)) {
                 continue;
             }
 
@@ -371,8 +369,15 @@ final class StrictYamlParser
                 $scopes[$keyIndent][$key] = true;
             }
 
-            $flowDepth = \max(0, $flowDepth + self::flowDepthDelta($stripped));
+            // Only a collection at the start of a value can continue onto the next line.
+            $value = $parsed['rest'] ?? $content;
+            if (1 === \preg_match('/^(?:(?:---|-)\s+)*[\[{]/', $value)) {
+                $flowLines[] = $value;
+                $flowDepth = \max(0, self::flowDepthDelta($stripped));
+            }
         }
+
+        self::rejectDuplicateFlowKeys(\implode("\n", $flowLines));
     }
 
     /**
@@ -476,9 +481,6 @@ final class StrictYamlParser
                     continue;
                 }
             }
-            if (('{' === $ch || '[' === $ch) && [] === $stack && !self::isFlowNodeBoundary($yaml, $i)) {
-                continue;
-            }
             if ('{' === $ch) {
                 $stack[] = ['type' => 'map', 'expectKey' => true, 'keys' => []];
                 continue;
@@ -522,7 +524,13 @@ final class StrictYamlParser
                 continue;
             }
             if ("'" === $ch || '"' === $ch) {
-                $i = self::skipQuotedToken($yaml, $i, $ch);
+                $previous = $i - 1;
+                while ($previous >= 0 && \str_contains(" \t\r\n", $yaml[$previous])) {
+                    --$previous;
+                }
+                if ($previous >= 0 && \str_contains('[:,', $yaml[$previous])) {
+                    $i = self::skipQuotedToken($yaml, $i, $ch);
+                }
             }
         }
     }
@@ -562,24 +570,6 @@ final class StrictYamlParser
         }
 
         return null;
-    }
-
-    /**
-     * A flow collection starts at a node boundary: the start of the text,
-     * after a line break, or after a structural marker.
-     */
-    private static function isFlowNodeBoundary(string $yaml, int $index): bool
-    {
-        for ($j = $index - 1; $j >= 0; --$j) {
-            $prev = $yaml[$j];
-            if (' ' === $prev || "\t" === $prev) {
-                continue;
-            }
-
-            return \str_contains("\n\r:,[]{}-", $prev);
-        }
-
-        return true;
     }
 
     /**
