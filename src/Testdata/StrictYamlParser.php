@@ -407,26 +407,25 @@ final class StrictYamlParser
 
         if ('"' === $text[0]) {
             $len = \strlen($text);
-            $key = '';
+            $raw = '';
             for ($i = 1; $i < $len; ++$i) {
                 if ('\\' === $text[$i] && $i + 1 < $len) {
-                    $esc = $text[++$i];
-                    $key .= match ($esc) {
-                        'n' => "\n",
-                        'r' => "\r",
-                        't' => "\t",
-                        default => $esc,
-                    };
+                    $decoded = self::decodeDoubleQuotedEscape($text, $i);
+                    if (null === $decoded) {
+                        throw new FieldMapException('Field map contains an invalid escape in a double-quoted key.');
+                    }
+                    $raw .= $decoded['char'];
+                    $i = $decoded['index'];
                     continue;
                 }
                 if ('"' === $text[$i]) {
                     $after = \ltrim(\substr($text, $i + 1), " \t");
                     if ('' !== $after && ':' === $after[0] && (1 === \strlen($after) || ' ' === $after[1] || "\t" === $after[1])) {
-                        return ['key' => $key, 'rest' => \ltrim(\substr($after, 1), " \t")];
+                        return ['key' => $raw, 'rest' => \ltrim(\substr($after, 1), " \t")];
                     }
                     return null;
                 }
-                $key .= $text[$i];
+                $raw .= $text[$i];
             }
             return null;
         }
@@ -476,6 +475,9 @@ final class StrictYamlParser
                     $i = self::skipQuotedToken($yaml, $i, $ch);
                     continue;
                 }
+            }
+            if (('{' === $ch || '[' === $ch) && [] === $stack && !self::isFlowNodeBoundary($yaml, $i)) {
+                continue;
             }
             if ('{' === $ch) {
                 $stack[] = ['type' => 'map', 'expectKey' => true, 'keys' => []];
@@ -560,6 +562,98 @@ final class StrictYamlParser
         }
 
         return null;
+    }
+
+    /**
+     * A flow collection starts at a node boundary: the start of the text,
+     * after a line break, or after a structural marker.
+     */
+    private static function isFlowNodeBoundary(string $yaml, int $index): bool
+    {
+        for ($j = $index - 1; $j >= 0; --$j) {
+            $prev = $yaml[$j];
+            if (' ' === $prev || "\t" === $prev) {
+                continue;
+            }
+
+            return \str_contains("\n\r:,[]{}-", $prev);
+        }
+
+        return true;
+    }
+
+    /**
+     * Decode one double-quoted YAML escape using the same rules as Symfony's decoder.
+     *
+     * @return null|array{char: string, index: int}
+     */
+    private static function decodeDoubleQuotedEscape(string $text, int $slashIndex): ?array
+    {
+        $letterIndex = $slashIndex + 1;
+        if ($letterIndex >= \strlen($text)) {
+            return null;
+        }
+        $esc = $text[$letterIndex];
+        $simple = [
+            '0' => "\x0",
+            'a' => "\x7",
+            'b' => "\x8",
+            't' => "\t",
+            'n' => "\n",
+            'v' => "\x0B",
+            'f' => "\x0C",
+            'r' => "\r",
+            'e' => "\x1B",
+            ' ' => ' ',
+            '"' => '"',
+            '/' => '/',
+            '\\' => '\\',
+            'N' => "\xC2\x85",
+            '_' => "\xC2\xA0",
+            'L' => "\xE2\x80\xA8",
+            'P' => "\xE2\x80\xA9",
+        ];
+        if ("\t" === $esc) {
+            return ['char' => "\t", 'index' => $letterIndex];
+        }
+        if (isset($simple[$esc])) {
+            return ['char' => $simple[$esc], 'index' => $letterIndex];
+        }
+        if ('x' === $esc || 'u' === $esc || 'U' === $esc) {
+            $width = 'x' === $esc ? 2 : ('u' === $esc ? 4 : 8);
+            $hex = \substr($text, $letterIndex + 1, $width);
+            if (\strlen($hex) !== $width || 1 !== \preg_match('/^[0-9a-fA-F]+$/', $hex)) {
+                return null;
+            }
+            $code = \hexdec($hex);
+            if ($code > 0x10FFFF || ($code >= 0xD800 && $code <= 0xDFFF)) {
+                return null;
+            }
+
+            return ['char' => self::codePointToUtf8($code), 'index' => $letterIndex + $width];
+        }
+
+        return null;
+    }
+
+    private static function codePointToUtf8(int $code): string
+    {
+        if ($code < 0x80) {
+            return \chr($code);
+        }
+        if ($code < 0x800) {
+            return \chr(0xC0 | ($code >> 6)) . \chr(0x80 | ($code & 0x3F));
+        }
+        if ($code < 0x10000) {
+            return \chr(0xE0 | ($code >> 12))
+                . \chr(0x80 | (($code >> 6) & 0x3F))
+                . \chr(0x80 | ($code & 0x3F));
+        }
+
+        return \chr(0xF0 | ($code >> 18))
+            . \chr(0x80 | (($code >> 12) & 0x3F))
+            . \chr(0x80 | (($code >> 6) & 0x3F))
+            . \chr(0x80 | ($code & 0x3F));
     }
 
     private static function skipQuotedToken(string $yaml, int $start, string $quote): int

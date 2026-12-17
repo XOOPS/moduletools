@@ -35,6 +35,7 @@ final readonly class ColumnInfo
         public ?int $intMin = null,
         public ?int $intMax = null,
         public ?array $enumValues = null,
+        public ?string $collation = null,
     ) {
     }
 
@@ -61,6 +62,8 @@ final readonly class ColumnInfo
         [$intMin, $intMax] = self::parseIntRange($type);
         $maxLength         = self::parseMaxLength($type);
         $enumValues        = self::parseEnumValues($declaredType);
+        $collationRaw      = $row['Collation'] ?? null;
+        $collation         = \is_string($collationRaw) && '' !== $collationRaw ? $collationRaw : null;
 
         return new self(
             $name,
@@ -73,7 +76,17 @@ final readonly class ColumnInfo
             $intMin,
             $intMax,
             $enumValues,
+            $collation,
         );
+    }
+
+    /**
+     * True only when SHOW FULL COLUMNS reported a case-insensitive collation.
+     * Unknown, binary, and case-sensitive collations stay distinct.
+     */
+    public function comparesCaseInsensitively(): bool
+    {
+        return \is_string($this->collation) && 1 === \preg_match('/_ci$/i', $this->collation);
     }
 
     public function fitsValue(mixed $value): bool
@@ -109,16 +122,11 @@ final readonly class ColumnInfo
 
     public function fitsIntRange(int $min, int $max): bool
     {
-        if (null !== $this->intMin && null !== $this->intMax) {
-            return $min >= $this->intMin && $max <= $this->intMax;
-        }
-
-        if (null !== $this->maxLength) {
-            $needed = \max(\strlen((string) $min), \strlen((string) $max));
-            return $needed <= $this->maxLength;
-        }
-
-        return true;
+        return null !== $this->intMin
+            && null !== $this->intMax
+            && $min <= $max
+            && $min >= $this->intMin
+            && $max <= $this->intMax;
     }
 
     /**
@@ -161,7 +169,7 @@ final readonly class ColumnInfo
             'tinytext'   => 255,
             'text'       => 65535,
             'mediumtext' => 16777215,
-            'longtext'   => 4294967295,
+            'longtext'   => (int) \min(4294967295, \PHP_INT_MAX),
             default      => null,
         };
     }

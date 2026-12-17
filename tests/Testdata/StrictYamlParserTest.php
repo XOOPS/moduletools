@@ -156,4 +156,38 @@ YAML);
         self::assertNull($valid['tables'][0]['fields']['body']);
         self::assertSame("a: 1\na: 2", $valid['tables'][1]['fields']['body']);
     }
+
+    public function testQuotedKeysUseYamlEscapesForDuplicateDetection(): void
+    {
+        $duplicates = [
+            "\"a\\/b\": 1\na/b: 2\n",
+            "fields: { \"a\\/b\": 1, a/b: 2 }\n",
+            "\"caf\\u00e9\": 1\ncafé: 2\n",
+        ];
+        foreach ($duplicates as $yaml) {
+            try {
+                StrictYamlParser::parse($yaml);
+                self::fail('Expected escaped and plain spellings of one key to fail: ' . $yaml);
+            } catch (FieldMapException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $parsed = StrictYamlParser::parse("\"a\\n\": 1\nan: 2\n");
+        self::assertSame(1, $parsed["a\n"]);
+        self::assertSame(2, $parsed['an']);
+    }
+
+    public function testBracesInsideAPlainScalarAreNotAFlowMap(): void
+    {
+        $parsed = StrictYamlParser::parse("note: hello {world}\n");
+        self::assertSame('hello {world}', $parsed['note']);
+
+        try {
+            StrictYamlParser::parse("fields: {body: null, body: replacement}\n");
+            self::fail('Expected a duplicate flow key to fail.');
+        } catch (FieldMapException) {
+            $this->addToAssertionCount(1);
+        }
+    }
 }

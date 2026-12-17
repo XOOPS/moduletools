@@ -9,10 +9,12 @@ use Xoops\ModuleTools\Testdata\ColumnInfo;
 use Xoops\ModuleTools\Testdata\EmailProvider;
 use Xoops\ModuleTools\Testdata\FakerAvailability;
 use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\FieldSpec;
 use Xoops\ModuleTools\Testdata\GenerationMode;
 use Xoops\ModuleTools\Testdata\GenerationRequest;
 use Xoops\ModuleTools\Testdata\Generator;
 use Xoops\ModuleTools\Testdata\GeneratorException;
+use Xoops\ModuleTools\Testdata\TableSpec;
 
 final class GeneratorTest extends TestCase
 {
@@ -161,6 +163,79 @@ final class GeneratorTest extends TestCase
         self::assertSame('article-3', $items[2]['short_url']);
         self::assertSame(12, $items[1]['categoryid']);
         self::assertSame(13, $items[2]['categoryid']);
+        $emails = [];
+        foreach ([$items[1], $items[2]] as $item) {
+            self::assertIsString($item['contact_email']);
+            self::assertStringEndsWith('@' . EmailProvider::DOMAIN, $item['contact_email']);
+            self::assertNotSame('taken@example.invalid', $item['contact_email']);
+            self::assertNotContains($item['contact_email'], $emails);
+            $emails[] = $item['contact_email'];
+        }
+    }
+
+    public function testAddModeEmailReservationIsPerColumn(): void
+    {
+        $yaml = str_replace(
+            'contact_email: {email: invalid}',
+            "contact_email: {email: invalid}\n      alt_email: {email: invalid}",
+            $this->publisherWorkedExampleYaml(),
+        );
+        $writer = $this->createPublisherWriter('INNODB');
+        $columns = $writer->getTableColumns('publisher_items');
+        $columns['contact_email'] = ColumnInfo::fromShowColumnsRow([
+            'Field' => 'contact_email',
+            'Type' => 'varchar(17)',
+            'Null' => 'YES',
+            'Default' => null,
+            'Extra' => '',
+        ]);
+        $columns['alt_email'] = ColumnInfo::fromShowColumnsRow([
+            'Field' => 'alt_email',
+            'Type' => 'varchar(100)',
+            'Null' => 'YES',
+            'Default' => null,
+            'Extra' => '',
+        ]);
+        $writer->defineTable('publisher_items', $columns, 'itemid', 'INNODB');
+
+        $alphabet = '0123456789abcdefghijklmnopqrstuvwxyz';
+        $rows = [];
+        for ($i = 0; $i < 36; ++$i) {
+            $rows[] = [
+                'itemid' => $i + 1,
+                'categoryid' => 1,
+                'title' => 'Existing',
+                'summary' => 'Summary',
+                'body' => 'Body',
+                'badge' => '',
+                'uid' => 1,
+                'datesub' => 1,
+                'dateexpire' => 0,
+                'status' => 1,
+                'weight' => 1,
+                'level' => 'low',
+                'contact_email' => '',
+                'alt_email' => $alphabet[$i] . '@example.invalid',
+                'short_url' => 'article-' . ($i + 100),
+                'dohtml' => 0,
+                'notifypub' => 0,
+            ];
+        }
+        $writer->seedRows('publisher_categories', [
+            ['categoryid' => 1, 'name' => 'Existing', 'short_url' => 'category-1'],
+        ]);
+        $writer->seedRows('publisher_items', $rows);
+
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        (new Generator($writer))->generate(
+            FieldMap::fromYaml($yaml),
+            new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 7, 1, $now),
+        );
+
+        $fresh = $writer->rows('publisher_items')[36];
+        self::assertIsString($fresh['contact_email']);
+        self::assertMatchesRegularExpression('/^[0-9a-z]@example\.invalid$/', $fresh['contact_email']);
+        self::assertNotSame($fresh['alt_email'], $fresh['contact_email']);
     }
 
     public function testReplaceModeClearsDependentsFirstClearsEmptyAndPreservesKeep(): void
@@ -315,6 +390,34 @@ final class GeneratorTest extends TestCase
         return $writer;
     }
 
+    public function testNumericProvidersRefuseNonIntegerColumnsBeforeReplace(): void
+    {
+        $yaml = $this->publisherWorkedExampleYaml();
+        $cases = [
+            ['weight', "enum('1','2','5')", 'weight: {int: [1, 5]}', 'weight: {int: [1, 5]}'],
+            ['weight', 'varchar(20)', 'weight: {int: [1, 5]}', 'weight: {int: [1, 5]}'],
+            ['datesub', 'datetime', 'datesub: {date: [-365 days, now]}', 'datesub: {date: [-365 days, now]}'],
+            ['datesub', 'date', 'datesub: {date: [-365 days, now]}', 'datesub: {date: [-365 days, now]}'],
+            ['categoryid', 'varchar(20)', 'categoryid: {ref: publisher_categories.categoryid}', 'categoryid: {ref: publisher_categories.categoryid}'],
+            ['uid', 'varchar(20)', 'uid: {user: current}', 'uid: {user: current}'],
+        ];
+
+        foreach ($cases as [$column, $sqlType, $search, $replace]) {
+            $writer = $this->withItemColumn($column, $sqlType);
+            try {
+                (new Generator($writer))->generate(
+                    FieldMap::fromYaml(str_replace($search, $replace, $yaml)),
+                    new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+                );
+                self::fail("Expected numeric provider on $column ($sqlType) to be refused.");
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString("publisher_items.$column", $error->getMessage());
+                self::assertSame([], $writer->operations());
+                self::assertCount(1, $writer->rows('publisher_items'));
+            }
+        }
+    }
+
     public function testUniqueSequenceMustFitBeforeAnyWrite(): void
     {
         foreach ([GenerationMode::Replace, GenerationMode::Add] as $mode) {
@@ -378,6 +481,14 @@ final class GeneratorTest extends TestCase
         $column = ColumnInfo::fromShowColumnsRow(['Type' => "ENUM('Draft','Published')"]);
         self::assertTrue($column->fitsValue('Draft'));
         self::assertFalse($column->fitsValue('draft'));
+    }
+
+    public function testLongTextMaxLengthFitsPlatformInteger(): void
+    {
+        $column = ColumnInfo::fromShowColumnsRow(['Field' => 'body', 'Type' => 'longtext']);
+        self::assertIsInt($column->maxLength);
+        self::assertLessThanOrEqual(\PHP_INT_MAX, $column->maxLength);
+        self::assertSame((int) \min(4294967295, \PHP_INT_MAX), $column->maxLength);
     }
 
     public function testConfirmedInnoDbCannotBecomeMyIsamBeforeReplace(): void
@@ -518,6 +629,97 @@ PHP;
         $this->expectException(GeneratorException::class);
         $this->expectExceptionMessage('Faker Text provider is unavailable');
         $generator->generate($map, new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 1));
+    }
+
+    public function testGeneratorRefusesAnUnboundedFixedRowCountBeforeWriting(): void
+    {
+        $table = TableSpec::generated('items', 'itemid', false, 100000, [
+            'short_url' => FieldSpec::unique('article'),
+        ]);
+        $map = (new \ReflectionClass(FieldMap::class))->newInstanceWithoutConstructor();
+        $format = new \ReflectionProperty(FieldMap::class, 'format');
+        $module = new \ReflectionProperty(FieldMap::class, 'module');
+        $locales = new \ReflectionProperty(FieldMap::class, 'locales');
+        $tables = new \ReflectionProperty(FieldMap::class, 'tables');
+        $format->setValue($map, 1);
+        $module->setValue($map, 'demo');
+        $locales->setValue($map, ['english' => 'en_US']);
+        $tables->setValue($map, [$table]);
+
+        $writer = new InMemoryRowWriter();
+        $writer->defineTable('items', [
+            'itemid'    => ColumnInfo::fromShowColumnsRow(['Field' => 'itemid', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment']),
+            'short_url' => ColumnInfo::fromShowColumnsRow(['Field' => 'short_url', 'Type' => 'varchar(255)', 'Null' => 'YES', 'Default' => null, 'Extra' => '']),
+        ], 'itemid', 'INNODB');
+
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        try {
+            (new Generator($writer))->generate(
+                $map,
+                new GenerationRequest('demo', 1, 'english', GenerationMode::Replace, 1, 1, $now),
+            );
+            self::fail('Expected a fixed row count above the ceiling to be refused.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('must not exceed 1000', $error->getMessage());
+            self::assertSame([], $writer->operations());
+        }
+    }
+
+    public function testUniqueReservationFollowsTheColumnCollation(): void
+    {
+        $yaml = $this->publisherWorkedExampleYaml();
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        $cases = [
+            ['utf8mb4_general_ci', 'article-2'],
+            ['utf8mb4_bin', 'article-1'],
+            [null, 'article-1'],
+        ];
+
+        foreach ($cases as [$collation, $expected]) {
+            $writer = $this->createPublisherWriter('INNODB');
+            $columns = $writer->getTableColumns('publisher_items');
+            $row = [
+                'Field' => 'short_url',
+                'Type' => 'varchar(255)',
+                'Null' => 'NO',
+                'Default' => null,
+                'Extra' => '',
+            ];
+            if (null !== $collation) {
+                $row['Collation'] = $collation;
+            }
+            $columns['short_url'] = ColumnInfo::fromShowColumnsRow($row);
+            $writer->defineTable('publisher_items', $columns, 'itemid', 'INNODB');
+            $writer->seedRows('publisher_categories', [
+                ['categoryid' => 10, 'name' => 'Existing', 'short_url' => 'category-1'],
+            ]);
+            $writer->seedRows('publisher_items', [[
+                'itemid' => 20,
+                'categoryid' => 10,
+                'title' => 'Existing item',
+                'summary' => 'Summary',
+                'body' => 'Body',
+                'badge' => 'Tag',
+                'uid' => 1,
+                'datesub' => 1700000000,
+                'dateexpire' => 0,
+                'status' => 2,
+                'weight' => 3,
+                'level' => 'low',
+                'contact_email' => 'kept@example.invalid',
+                'short_url' => 'Article-1',
+                'dohtml' => 0,
+                'notifypub' => 0,
+            ]]);
+
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($yaml),
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 99, 1, $now),
+            );
+
+            $items = $writer->rows('publisher_items');
+            self::assertSame($expected, $items[1]['short_url'], $collation ?? 'unknown collation');
+        }
     }
 
     private function publisherWorkedExampleYaml(): string
