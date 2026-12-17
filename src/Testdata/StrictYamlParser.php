@@ -23,9 +23,11 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class StrictYamlParser
 {
+    private const ENCODING = 'UTF-8';
+
     public static function parse(string $yaml): mixed
     {
-        if (!\mb_check_encoding($yaml, 'UTF-8') || \str_contains($yaml, "\0")) {
+        if (!\mb_check_encoding($yaml, self::ENCODING) || \str_contains($yaml, "\0")) {
             throw new FieldMapException('Field map YAML must be valid UTF-8 without NUL bytes.');
         }
 

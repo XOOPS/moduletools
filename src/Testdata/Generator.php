@@ -20,6 +20,8 @@ namespace Xoops\ModuleTools\Testdata;
  */
 final readonly class Generator
 {
+    private const ENCODING = 'UTF-8';
+
     /** @var null|\Closure(string): \Faker\Generator */
     private ?\Closure $fakerFactory;
 
@@ -278,7 +280,8 @@ final readonly class Generator
         ColumnInfo $colInfo,
         GenerationRequest $request,
     ): void {
-        if (\in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
+        if (
+            \in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
             && !\preg_match('/^(?:(?:var)?char\(|(?:tiny|medium|long)?text$)/D', $colInfo->type)
         ) {
             throw new GeneratorException("String provider requires a character or text column for $tableName.$columnName.");
@@ -441,12 +444,12 @@ final readonly class Generator
     {
         $text = (string) $faker->realText(\max(10, $maxChars));
         $text = \trim((string) \preg_replace('/\s+/u', ' ', $text));
-        if (\mb_strlen($text, 'UTF-8') > $maxChars) {
-            $text = \rtrim(\mb_substr($text, 0, $maxChars, 'UTF-8'));
+        if (\mb_strlen($text, self::ENCODING) > $maxChars) {
+            $text = \rtrim(\mb_substr($text, 0, $maxChars, self::ENCODING));
         }
 
         if (null !== $column->maxLength && \str_ends_with($column->type, 'text')) {
-            $text = \rtrim(\mb_strcut($text, 0, $column->maxLength, 'UTF-8'));
+            $text = \rtrim(\mb_strcut($text, 0, $column->maxLength, self::ENCODING));
         }
 
         return $text;
