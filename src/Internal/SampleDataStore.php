@@ -285,6 +285,12 @@ final readonly class SampleDataStore
      */
     public function load(string $directory, object $permissionHandler): array
     {
+        return $this->withModuleLock(fn () => $this->loadLocked($directory, $permissionHandler));
+    }
+
+    /** @return array{tables: list<string>, grants: 'replaced'|'absent'|'empty'|'mixed', skippedGrants: int, untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>} */
+    public function loadLocked(string $directory, object $permissionHandler): array
+    {
         ['fixtures' => $fixtures, 'grants' => $grants, 'skipped' => $skipped] = $this->readFixtures($directory);
         $report = static fn (array $outcome): array => [
             'tables' => array_keys($fixtures),
@@ -293,7 +299,7 @@ final readonly class SampleDataStore
             ...$outcome,
         ];
         if (!isset($fixtures['group_permission'])) {
-            return $report($this->replace($fixtures));
+            return $report($this->replaceLocked($fixtures));
         }
         if (($permissionHandler->db ?? null) !== $this->db) {
             throw new \RuntimeException('Permission locks and sample writes require the same connection.');
@@ -306,7 +312,7 @@ final readonly class SampleDataStore
         ksort($items, SORT_NUMERIC);
         $outcome = [];
         $operation = function () use ($fixtures, $items, &$outcome): void {
-            $outcome = $this->replace($fixtures, $items);
+            $outcome = $this->replaceLocked($fixtures, $items);
         };
         // Build from the end so locks are acquired in ascending order and released in reverse.
         foreach (array_reverse(array_keys($items)) as $itemId) {
@@ -351,23 +357,7 @@ final readonly class SampleDataStore
     public function clear(): array
     {
         // Clearing module tables has historically preserved the module's permissions.
-        return $this->replace(array_fill_keys($this->tables, []));
-    }
-
-    /**
-     * Coordinate load and clear even when they touch different sets of tables.
-     * An import with grants can include MyISAM while a clear uses only InnoDB.
-     *
-     * @param array<string, list<array<string, mixed>>> $fixtures
-     * @param array<int, true> $lockedItems
-     * @return array{untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>}
-     */
-    private function replace(array $fixtures, array $lockedItems = []): array
-    {
-        if ($fixtures === []) {
-            return ['untransacted' => [], 'unverifiedForeignKeys' => []];
-        }
-        return $this->withModuleLock(fn () => $this->replaceLocked($fixtures, $lockedItems));
+        return $this->withModuleLock(fn () => $this->replaceLocked(array_fill_keys($this->tables, [])));
     }
 
     /** @param array<string, ?string> $confirmedEngines */
@@ -403,7 +393,7 @@ final readonly class SampleDataStore
      * @param callable(): T $operation
      * @return T
      */
-    private function withModuleLock(callable $operation): mixed
+    public function withModuleLock(callable $operation): mixed
     {
         $scope = $this->db->prefix('modules') . ':samples:' . $this->moduleId;
         $name = "SHA2(CONCAT(DATABASE(), '/', " . $this->db->quote($scope) . "), 256)";
@@ -451,8 +441,11 @@ final readonly class SampleDataStore
      *         engine could not be read), empty when it ran in one; and the tables whose incoming
      *         foreign keys could not be read in full
      */
-    private function replaceLocked(array $fixtures, array $lockedItems): array
+    private function replaceLocked(array $fixtures, array $lockedItems = []): array
     {
+        if ($fixtures === []) {
+            return ['untransacted' => [], 'unverifiedForeignKeys' => []];
+        }
         $db = $this->db;
         $untransacted = [];
         $unverified = [];

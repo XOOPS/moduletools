@@ -116,7 +116,14 @@ class TestdataSample
     public function loadData(): void
     {
         $this->assertAuthorizedOrThrow();
-        $this->importSamples();
+        try {
+            $store = $this->store();
+            $import = $store->withModuleLock(fn () => $this->importLocked($store, $this->fixtureDirectory()));
+        } catch (\Throwable $error) {
+            $this->redirect(5, HtmlBuilder::escape($error->getMessage()));
+            return;
+        }
+        $this->finishImport($import);
     }
 
     /** Handle the datasets operation before the consumer sends its admin header. */
@@ -155,17 +162,28 @@ class TestdataSample
                 throw new \RuntimeException('Invalid data set request.');
             }
             $catalog = SampleDataStore::catalog($this->modHelper->path('testdata'));
-            $confirmation = $form->confirm($catalog, $id, $task, $version, $_POST);
-            if (null !== $confirmation) {
-                return $confirmation;
-            }
-            if ('delete' === $task) {
-                $catalog->delete($id);
-                $this->redirect(1, $this->label('DATASET_DELETED', 'Data set removed.'));
-            } else {
+            // Redirects can exit PHP. Release the lock before sending any response.
+            $result = $store->withModuleLock(function () use ($store, $form, $catalog, $id, $task, $version) {
+                $confirmation = $form->confirm($catalog, $id, $task, $version, $_POST);
+                if (null !== $confirmation) {
+                    return $confirmation;
+                }
+                if ('delete' === $task) {
+                    $catalog->delete($id);
+                    return null;
+                }
                 $set = $catalog->resolve($id);
                 $pairs = $id === $set['language'] ? null : $catalog->uploadPairs($set['path']);
-                $this->importSamples($set['path'], $pairs);
+
+                return $this->importLocked($store, $set['path'], $pairs);
+            });
+            if (is_string($result)) {
+                return $result;
+            }
+            if (null === $result) {
+                $this->redirect(1, $this->label('DATASET_DELETED', 'Data set removed.'));
+            } else {
+                $this->finishImport($result);
             }
             return '';
         } catch (\Throwable $error) {
@@ -174,20 +192,27 @@ class TestdataSample
     }
 
     /** @param null|list<array{string, string}> $pairs */
-    private function importSamples(?string $directory = null, ?array $pairs = null): void
+    private function importLocked(SampleDataStore $store, string $directory, ?array $pairs = null): array
     {
-        try {
-            $store = $this->store();
-            $pairs ??= (new Configurator($this->modHelper->path()))->copyTestFolders;
-            $handler = xoops_getHandler('groupperm');
-            if (!is_object($handler)) {
-                throw new \RuntimeException('The XOOPS group permission handler is unavailable.');
-            }
-            $import = $store->load($directory ?? $this->fixtureDirectory(), $handler);
-        } catch (\Throwable $error) {
-            $this->redirect(5, HtmlBuilder::escape($error->getMessage()));
-            return;
+        $pairs ??= (new Configurator($this->modHelper->path()))->copyTestFolders;
+        $handler = xoops_getHandler('groupperm');
+        if (!is_object($handler)) {
+            throw new \RuntimeException('The XOOPS group permission handler is unavailable.');
         }
+        $import = $store->loadLocked($directory, $handler);
+        $files = [];
+        try {
+            $failed = array_column(SampleFolders::copy($pairs, static function (string $path) use (&$files): void {
+                $files[] = $path;
+            }), 1);
+        } catch (\Throwable $error) {
+            $failed = [$error->getMessage()];
+        }
+        return $import + ['files' => $files, 'failed' => $failed];
+    }
+
+    private function finishImport(array $import): void
+    {
         $tables = $import['tables'];
         $notes = match ($import['grants']) {
             'replaced' => '',
@@ -199,14 +224,8 @@ class TestdataSample
             $notes .= ' ' . sprintf($this->label('LOAD_SAMPLEDATA_SKIPPED_PERMISSIONS', 'Invalid permission rows skipped: %d.'), $import['skippedGrants']);
         }
         $notes .= $this->replacementNotes($import);
-        $files = [];
-        try {
-            $failed = array_column(SampleFolders::copy($pairs, static function (string $path) use (&$files): void {
-                $files[] = $path;
-            }), 1);
-        } catch (\Throwable $error) {
-            $failed = [$error->getMessage()];
-        }
+        $files = $import['files'];
+        $failed = $import['failed'];
         if ($failed !== []) {
             $message = sprintf($this->label('LOAD_SAMPLEDATA_COPYFAIL', 'Rows imported, but these folders could not be copied: %s'), HtmlBuilder::escape(implode(', ', $failed)));
             $message .= ' ' . sprintf(

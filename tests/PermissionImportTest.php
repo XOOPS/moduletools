@@ -157,6 +157,24 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::outcome([], ['items']), $store->clear());
     }
 
+    public function testModuleLockCoversWholeImportAndReleasesOnFailure(): void
+    {
+        $db = new ImportDatabase();
+        $store = new SampleDataStore($db, 2, ['items']);
+        $this->fixture('items', [['id' => 42]]);
+        try {
+            $store->withModuleLock(function () use ($db, $store): void {
+                self::assertSame(['acquire'], $db->sampleLocks);
+                $store->loadLocked($this->directory, new ImportPermissionHandler($db));
+                self::assertSame(['acquire'], $db->sampleLocks);
+                throw new \RuntimeException('stop');
+            });
+        } catch (\RuntimeException $failure) {
+            self::assertSame('stop', $failure->getMessage());
+        }
+        self::assertSame(['acquire', 'release'], $db->sampleLocks);
+    }
+
     public function testLostLockAnswerReleasesWithoutWriting(): void
     {
         $db = new ImportDatabase();
