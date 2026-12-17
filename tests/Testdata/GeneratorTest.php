@@ -373,6 +373,13 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testEnumValuesKeepTheirDeclaredCase(): void
+    {
+        $column = ColumnInfo::fromShowColumnsRow(['Type' => "ENUM('Draft','Published')"]);
+        self::assertTrue($column->fitsValue('Draft'));
+        self::assertFalse($column->fitsValue('draft'));
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');

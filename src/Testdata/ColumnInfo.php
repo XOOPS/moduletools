@@ -44,7 +44,8 @@ final readonly class ColumnInfo
     public static function fromShowColumnsRow(array $row): self
     {
         $name          = (string) ($row['Field'] ?? '');
-        $type          = \strtolower((string) ($row['Type'] ?? ''));
+        $declaredType  = (string) ($row['Type'] ?? '');
+        $type          = \strtolower($declaredType);
         $nullable      = 'NO' !== ($row['Null'] ?? 'YES');
         $extra         = \strtolower((string) ($row['Extra'] ?? ''));
         $autoIncrement = \str_contains($extra, 'auto_increment');
@@ -57,7 +58,7 @@ final readonly class ColumnInfo
 
         [$intMin, $intMax] = self::parseIntRange($type);
         $maxLength         = self::parseMaxLength($type);
-        $enumValues        = self::parseEnumValues($type);
+        $enumValues        = self::parseEnumValues($declaredType);
 
         return new self(
             $name,
@@ -168,7 +169,7 @@ final readonly class ColumnInfo
      */
     private static function parseEnumValues(string $type): ?array
     {
-        if (1 !== \preg_match('/^enum\((.*)\)$/s', $type, $m)) {
+        if (1 !== \preg_match('/^enum\((.*)\)$/is', $type, $m)) {
             return null;
         }
 
