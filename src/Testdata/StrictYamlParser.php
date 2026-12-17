@@ -545,7 +545,7 @@ final class StrictYamlParser
             $key = $parsed['key'];
             $pos = $end + 1;
         } else {
-            while ($pos < $len && false === \strpos(":,{}[]\n\r", $yaml[$pos])) {
+            while ($pos < $len && !\str_contains(":,{}[]\n\r", $yaml[$pos])) {
                 $key .= $yaml[$pos];
                 ++$pos;
             }
