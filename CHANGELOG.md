@@ -21,6 +21,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Create the receipt directory on first export and let administrators retry interrupted cleanup from the data sets page.
 - Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.
 - Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
+- Limit fixed tables to 1,000 rows each and check the combined limit of 10,000 unique and email values before planning.
 - Use column collation for mixed-case unique suffixes in Add mode and reserve email addresses separately for each column. ColumnInfo now accepts optional collation metadata.
 - Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.
 - Accept dotted upload names in named sets and discard the export receipt if publication fails.

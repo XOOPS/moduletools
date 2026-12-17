@@ -665,6 +665,36 @@ PHP;
         }
     }
 
+    public function testPlanningLimitIncludesFixedRowsAndBothReservedValueKinds(): void
+    {
+        $writer = $this->createPublisherWriter('MYISAM');
+        $columns = $writer->getTableColumns('publisher_categories');
+        $fields = 'short_url: {unique: category}';
+        for ($i = 1; $i <= 8; ++$i) {
+            $columns["slug$i"] = ColumnInfo::fromShowColumnsRow(['Field' => "slug$i", 'Type' => 'varchar(40)']);
+            $fields .= "\n      slug$i: {unique: category}";
+        }
+        $columns['address'] = ColumnInfo::fromShowColumnsRow(['Field' => 'address', 'Type' => 'varchar(64)']);
+        $fields .= "\n      address: {email: invalid}";
+        $writer->defineTable('publisher_categories', $columns, 'categoryid', 'MYISAM');
+        $yaml = str_replace(
+            ['rows: 2', 'short_url: {unique: category}'],
+            ['rows: 1000', $fields],
+            $this->publisherWorkedExampleYaml(),
+        );
+
+        try {
+            (new Generator($writer))->generate(
+                FieldMap::fromYaml($yaml),
+                new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+            );
+            self::fail('Expected the combined plan to be refused.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('10000 unique and email values', $error->getMessage());
+            self::assertSame([], $writer->operations());
+        }
+    }
+
     public function testUniqueReservationFollowsTheColumnCollation(): void
     {
         $yaml = $this->publisherWorkedExampleYaml();

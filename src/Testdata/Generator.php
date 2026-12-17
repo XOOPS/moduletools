@@ -21,6 +21,7 @@ namespace Xoops\ModuleTools\Testdata;
 final readonly class Generator
 {
     private const ENCODING = 'UTF-8';
+    private const MAX_PLANNED_VALUES = 10000;
 
     /** @var null|\Closure(string): \Faker\Generator */
     private ?\Closure $fakerFactory;
@@ -231,6 +232,7 @@ final readonly class Generator
     private function validateSchemas(FieldMap $map, GenerationRequest $request): array
     {
         $allColumns = [];
+        $plannedValues = 0;
         $targets    = GenerationMode::Replace === $request->mode ? $map->replaceableTables() : $map->generatedTables();
         foreach ($targets as $tableSpec) {
             $allColumns[$tableSpec->name()] = $this->writer->getTableColumns($tableSpec->name());
@@ -250,8 +252,25 @@ final readonly class Generator
                 throw new GeneratorException("The generated key $tableName.$key must be auto-incrementing.");
             }
 
+            $planned = $tableSpec->resolveRowCount($request->count);
+            if ($planned > GenerationRequest::MAX_COUNT) {
+                throw new GeneratorException(\sprintf(
+                    'Planned row count for "%s" must not exceed %d.',
+                    $tableName,
+                    GenerationRequest::MAX_COUNT
+                ));
+            }
             $fields = $tableSpec->fields();
             foreach ($fields as $columnName => $fieldSpec) {
+                if (\in_array($fieldSpec->kind(), [FieldSpec::KIND_UNIQUE, FieldSpec::KIND_EMAIL], true)) {
+                    $plannedValues += $planned;
+                    if ($plannedValues > self::MAX_PLANNED_VALUES) {
+                        throw new GeneratorException(\sprintf(
+                            'A generation plan can reserve at most %d unique and email values across all tables.',
+                            self::MAX_PLANNED_VALUES
+                        ));
+                    }
+                }
                 if (!isset($columns[$columnName])) {
                     throw new GeneratorException(\sprintf('Unknown column "%s.%s" in field map.', $tableName, $columnName));
                 }
@@ -267,15 +286,6 @@ final readonly class Generator
                 if ($colInfo->required && \strtolower($colName) !== \strtolower($key) && !isset($fields[$colName])) {
                     throw new GeneratorException(\sprintf('Missing required column "%s.%s" in field map.', $tableName, $colName));
                 }
-            }
-
-            $planned = $tableSpec->resolveRowCount($request->count);
-            if ($planned > GenerationRequest::MAX_COUNT) {
-                throw new GeneratorException(\sprintf(
-                    'Planned row count for "%s" must not exceed %d.',
-                    $tableName,
-                    GenerationRequest::MAX_COUNT
-                ));
             }
         }
 

@@ -67,6 +67,10 @@ if ('generate' === \Xmf\Request::getCmd('op', '')) {
 }
 ```
 
+Each generated table accepts up to 1,000 rows. Across all tables, the generator
+can reserve up to 10,000 unique and email values before writing. Each such
+field counts once per row, including rows in fixed-size tables.
+
 Add preserves rows. Replace requires confirmation and clears the listed tables.
 For InnoDB, Replace checks incoming foreign keys before confirmation and again
 under the module lock. MySQL requires global PROCESS access for the full InnoDB
