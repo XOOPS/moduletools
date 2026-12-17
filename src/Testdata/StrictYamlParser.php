@@ -477,6 +477,9 @@ final class StrictYamlParser
                     continue;
                 }
             }
+            if (('{' === $ch || '[' === $ch) && [] === $stack && !self::isFlowNodeBoundary($yaml, $i)) {
+                continue;
+            }
             if ('{' === $ch) {
                 $stack[] = ['type' => 'map', 'expectKey' => true, 'keys' => []];
                 continue;
@@ -560,6 +563,24 @@ final class StrictYamlParser
         }
 
         return null;
+    }
+
+    /**
+     * A flow collection starts at a node boundary: the start of the text,
+     * after a line break, or after a structural marker.
+     */
+    private static function isFlowNodeBoundary(string $yaml, int $index): bool
+    {
+        for ($j = $index - 1; $j >= 0; --$j) {
+            $prev = $yaml[$j];
+            if (' ' === $prev || "\t" === $prev) {
+                continue;
+            }
+
+            return \str_contains("\n\r:,[]{}-", $prev);
+        }
+
+        return true;
     }
 
     private static function skipQuotedToken(string $yaml, int $start, string $quote): int

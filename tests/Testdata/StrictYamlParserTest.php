@@ -153,4 +153,17 @@ YAML);
         self::assertNull($valid['tables'][0]['fields']['body']);
         self::assertSame("a: 1\na: 2", $valid['tables'][1]['fields']['body']);
     }
+
+    public function testBracesInsideAPlainScalarAreNotAFlowMap(): void
+    {
+        $parsed = StrictYamlParser::parse("note: hello {world}\n");
+        self::assertSame('hello {world}', $parsed['note']);
+
+        try {
+            StrictYamlParser::parse("fields: {body: null, body: replacement}\n");
+            self::fail('Expected a duplicate flow key to fail.');
+        } catch (FieldMapException) {
+            $this->addToAssertionCount(1);
+        }
+    }
 }
