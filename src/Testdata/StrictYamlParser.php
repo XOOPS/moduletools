@@ -218,7 +218,7 @@ final class StrictYamlParser
      */
     private static function parseBlockScalarHeader(string $strippedLine, int $lineIndent): ?array
     {
-        if (1 !== \preg_match('/(?:^[^:\r\n]+:|\s*-\s*)\s*[|>](?:([+-])([1-9])?|([1-9])([+-])?)?\s*$/', $strippedLine, $m)) {
+        if (1 !== \preg_match('/^(?:[^:\r\n]+:\s*|\s*-(?:\s+-)*\s+)[|>](?:([+-])([1-9])?|([1-9])([+-])?)?\s*$/', $strippedLine, $m)) {
             return null;
         }
 

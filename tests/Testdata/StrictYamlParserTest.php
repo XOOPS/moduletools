@@ -102,6 +102,7 @@ YAML);
         self::assertSame('Folded &copy; text', $parsed['folded']);
         self::assertSame("  Indented &copy; text\n", $parsed['indented']);
         self::assertSame('plain', $parsed['after']);
+        self::assertSame([['Use &copy; here']], StrictYamlParser::parse("- - >2-\n    Use &copy; here\n"));
 
         $rejected = [
             "body: &anchor |\n  safe text\n",
@@ -120,6 +121,8 @@ YAML);
     public function testRejectsDuplicateMappingKeysEvenWhenFirstValueIsNull(): void
     {
         $duplicateCases = [
+            "- name: chapter - |\n  body: null\n  body: replacement\n",
+            "- name: -|\n  body: null\n  body: replacement\n",
             "fields:\n  body: null\n  body: replacement\n",
             "fields:\n  body:\n  body: replacement\n",
             "fields:\n  body: ~\n  body: replacement\n",
