@@ -40,13 +40,11 @@ jobs:
       - name: Validate composer.json
         run: composer validate --strict
 
-      - name: Select Helpers version for this job
-        if: matrix.helpers
-        env:
-          HELPERS_VERSION: ${{ matrix.helpers }}
+      - name: Select the locked Helpers 2 build
+        if: matrix.helpers == '2.0.x-dev'
         run: |
-          composer require "xoops/helpers:$HELPERS_VERSION" --no-update --no-interaction
-          composer update xoops/helpers --no-install --no-interaction --no-progress
+          git apply .github/ci/helpers-2.patch
+          composer validate --strict --no-check-all
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress

@@ -20,6 +20,14 @@ composer test
 composer analyse
 ```
 
+The default lock covers Helpers 1.2.1. The PHP 8.4 compatibility job applies
+`.github/ci/helpers-2.patch` before installing from the lock. To refresh that
+patch, use a clean checkout with the new default lock committed. Run
+`composer require xoops/helpers:2.0.x-dev --no-update`, then
+`composer update xoops/helpers --no-install`. Save the output of
+`git diff -- composer.json composer.lock` as the patch. Keep the default
+manifest and lock on the release branch.
+
 ## Coding expectations
 
 - Use `declare(strict_types=1)` in PHP files.
