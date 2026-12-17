@@ -20,8 +20,8 @@ namespace Xoops\ModuleTools\Testdata;
  */
 final readonly class Generator
 {
-    /** @var \Closure(string): \Faker\Generator */
-    private \Closure $fakerFactory;
+    /** @var null|\Closure(string): \Faker\Generator */
+    private ?\Closure $fakerFactory;
 
     private FakerAvailability $availability;
 
@@ -33,7 +33,7 @@ final readonly class Generator
         ?\Closure $fakerFactory = null,
         ?FakerAvailability $availability = null,
     ) {
-        $this->fakerFactory = $fakerFactory ?? \Faker\Factory::create(...);
+        $this->fakerFactory = $fakerFactory;
         $this->availability = $availability ?? new FakerAvailability();
     }
 
@@ -112,7 +112,7 @@ final readonly class Generator
         $warnings      = [] === $untransacted ? [] : [$this->nonTransactionalWarning($untransacted)];
 
         $seed = $request->seed ?? \random_int(GenerationRequest::MIN_SEED, GenerationRequest::MAX_SEED);
-        $faker = ($this->fakerFactory)($locale);
+        $faker = null !== $this->fakerFactory ? ($this->fakerFactory)($locale) : \Faker\Factory::create($locale);
         $faker->seed($seed);
 
         $clearedTables = [];
