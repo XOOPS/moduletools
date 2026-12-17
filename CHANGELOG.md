@@ -17,6 +17,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 
+- Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.
+- Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
+- Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.
 - Accept dotted upload names in named sets and discard the export receipt if publication fails.
 - Escape form errors once and defer the selector and styles until the admin page renders.
 - Preserve SQL column modifiers after multibyte defaults in the consumer bridge generator.
