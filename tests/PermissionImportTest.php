@@ -175,6 +175,28 @@ final class PermissionImportTest extends TestCase
         self::assertSame(['acquire', 'release'], $db->sampleLocks);
     }
 
+    public function testUploadFailureStopsBothEnginesBeforeTheFirstDelete(): void
+    {
+        $this->fixture('items', [['id' => 1]]);
+        foreach (['InnoDB', 'MyISAM'] as $engine) {
+            $db = new ImportDatabase();
+            $db->engines = ['test_items' => $engine];
+            $store = new SampleDataStore($db, 2, ['items']);
+            $copy = static function () use ($db): void {
+                self::assertSame(['acquire'], $db->sampleLocks);
+                throw new \RuntimeException('Copy interrupted');
+            };
+            try {
+                $store->withModuleLock(fn () => $store->loadLocked($this->directory, new ImportPermissionHandler($db), $copy));
+                self::fail('An incomplete upload must prevent replacement.');
+            } catch (\RuntimeException $error) {
+                self::assertSame('Copy interrupted', $error->getMessage());
+            }
+            self::assertSame('InnoDB' === $engine ? ['start', 'fk:items', 'rollback'] : [], $db->events);
+            self::assertSame(['acquire', 'release'], $db->sampleLocks);
+        }
+    }
+
     public function testLostLockAnswerReleasesWithoutWriting(): void
     {
         $db = new ImportDatabase();

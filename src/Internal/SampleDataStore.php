@@ -289,7 +289,7 @@ final readonly class SampleDataStore
     }
 
     /** @return array{tables: list<string>, grants: 'replaced'|'absent'|'empty'|'mixed', skippedGrants: int, untransacted: array<string, null|string>, unverifiedForeignKeys: list<string>} */
-    public function loadLocked(string $directory, object $permissionHandler): array
+    public function loadLocked(string $directory, object $permissionHandler, ?callable $copyUploads = null): array
     {
         ['fixtures' => $fixtures, 'grants' => $grants, 'skipped' => $skipped] = $this->readFixtures($directory);
         $report = static fn (array $outcome): array => [
@@ -299,7 +299,7 @@ final readonly class SampleDataStore
             ...$outcome,
         ];
         if (!isset($fixtures['group_permission'])) {
-            return $report($this->replaceLocked($fixtures));
+            return $report($this->replaceLocked($fixtures, [], $copyUploads));
         }
         if (($permissionHandler->db ?? null) !== $this->db) {
             throw new \RuntimeException('Permission locks and sample writes require the same connection.');
@@ -311,8 +311,8 @@ final readonly class SampleDataStore
         }
         ksort($items, SORT_NUMERIC);
         $outcome = [];
-        $operation = function () use ($fixtures, $items, &$outcome): void {
-            $outcome = $this->replaceLocked($fixtures, $items);
+        $operation = function () use ($fixtures, $items, $copyUploads, &$outcome): void {
+            $outcome = $this->replaceLocked($fixtures, $items, $copyUploads);
         };
         // Build from the end so locks are acquired in ascending order and released in reverse.
         foreach (array_reverse(array_keys($items)) as $itemId) {
@@ -441,9 +441,12 @@ final readonly class SampleDataStore
      *         engine could not be read), empty when it ran in one; and the tables whose incoming
      *         foreign keys could not be read in full
      */
-    private function replaceLocked(array $fixtures, array $lockedItems = []): array
+    private function replaceLocked(array $fixtures, array $lockedItems = [], ?callable $copyUploads = null): array
     {
         if ($fixtures === []) {
+            if (null !== $copyUploads) {
+                $copyUploads();
+            }
             return ['untransacted' => [], 'unverifiedForeignKeys' => []];
         }
         $db = $this->db;
@@ -500,6 +503,10 @@ final readonly class SampleDataStore
             // one, only the item locks held around this call guard the grants, against writers that take them too.
             if (isset($fixtures['group_permission']) && array_diff_key($this->permissionItems(true), $lockedItems)) {
                 throw new \RuntimeException('Module permissions changed during sample import. Retry the import.');
+            }
+            // Finish uploads after schema checks, before even a nontransactional DELETE.
+            if (null !== $copyUploads) {
+                $copyUploads();
             }
             foreach ($fixtures as $table => $rows) {
                 $name = $this->quotedTable($table);

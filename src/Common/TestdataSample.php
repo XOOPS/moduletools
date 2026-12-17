@@ -194,26 +194,37 @@ class TestdataSample
     /** @param null|list<array{string, string}> $pairs */
     private function importLocked(SampleDataStore $store, string $directory, ?array $pairs = null): array
     {
+        $required = null !== $pairs;
         $pairs ??= (new Configurator($this->modHelper->path()))->copyTestFolders;
         $handler = xoops_getHandler('groupperm');
         if (!is_object($handler)) {
             throw new \RuntimeException('The XOOPS group permission handler is unavailable.');
         }
-        $import = $store->loadLocked($directory, $handler);
         $files = [];
-        try {
-            $failed = array_column(SampleFolders::copy($pairs, static function (string $path) use (&$files): void {
+        $copy = function () use ($pairs, $required, &$files): void {
+            $failed = SampleFolders::copy($pairs, static function (string $path) use (&$files): void {
                 $files[] = $path;
-            }), 1);
-        } catch (\Throwable $error) {
-            $failed = [$error->getMessage()];
+            }, $required);
+            if ([] !== $failed) {
+                throw new \RuntimeException(sprintf(
+                    $this->label('IMPORT_UPLOAD_FAILED', 'No rows were changed. Could not copy sample uploads to %s.'),
+                    implode(', ', array_column($failed, 1)),
+                ));
+            }
+        };
+        try {
+            return $store->loadLocked($directory, $handler, $copy);
+        } catch (\Throwable $failure) {
+            if ([] === $files) {
+                throw $failure;
+            }
+            $recovery = $this->label('IMPORT_FILE_RECOVERY', 'Check these completed file writes against your pre-import backup and restore them if needed: %s');
+            throw new \RuntimeException($failure->getMessage() . ' ' . sprintf($recovery, implode(', ', $files)), 0, $failure);
         }
-        return $import + ['files' => $files, 'failed' => $failed];
     }
 
     private function finishImport(array $import): void
     {
-        $tables = $import['tables'];
         $notes = match ($import['grants']) {
             'replaced' => '',
             'absent' => ' ' . $this->label('LOAD_SAMPLEDATA_NO_PERMISSIONS', 'The module has no permission sample file; its permissions were left unchanged.'),
@@ -224,18 +235,6 @@ class TestdataSample
             $notes .= ' ' . sprintf($this->label('LOAD_SAMPLEDATA_SKIPPED_PERMISSIONS', 'Invalid permission rows skipped: %d.'), $import['skippedGrants']);
         }
         $notes .= $this->replacementNotes($import);
-        $files = $import['files'];
-        $failed = $import['failed'];
-        if ($failed !== []) {
-            $message = sprintf($this->label('LOAD_SAMPLEDATA_COPYFAIL', 'Rows imported, but these folders could not be copied: %s'), HtmlBuilder::escape(implode(', ', $failed)));
-            $message .= ' ' . sprintf(
-                $this->label('LOAD_SAMPLEDATA_RECOVERY', 'Committed tables: %s. Completed file writes: %s. Retry copying the failed folders, or restore the listed data and files from your pre-import backup. Remove files that were newly created.'),
-                HtmlBuilder::escape(implode(', ', $tables)),
-                HtmlBuilder::escape(implode(', ', $files)) ?: '0',
-            );
-            $this->redirect(5, $message . $notes);
-            return;
-        }
         $this->redirect($notes === '' ? 1 : 5, $this->label('LOAD_SAMPLEDATA_SUCCESS', 'Sample data imported.') . $notes);
     }
 

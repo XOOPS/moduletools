@@ -79,6 +79,8 @@ $define('_CO_MTOOLS_' . 'GENERATE_DELETE', 'Replace deletes all existing rows in
 $define('_CO_MTOOLS_' . 'GENERATE_NO_ROLLBACK', 'These writes cannot be rolled back.');
 $define('_CO_MTOOLS_' . 'GENERATE_CONFIRM', 'Confirm replacement');
 $define('_CO_MTOOLS_' . 'GENERATE_SUCCESS', 'Generated %d rows with seed %d.');
+$define('_CO_MTOOLS_IMPORT_UPLOAD_FAILED', 'No rows were changed. Could not copy sample uploads to %s.');
+$define('_CO_MTOOLS_IMPORT_FILE_RECOVERY', 'Check these completed file writes against your pre-import backup and restore them if needed: %s');
 $define('_CO_MTOOLS_' . 'DATASET_SET', 'Data set');
 $define('_CO_MTOOLS_' . 'DATASET_ROWS', 'rows');
 $define('_CO_MTOOLS_' . 'DATASET_IMPORT', 'Import Sample Data');
