@@ -6,13 +6,25 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-17
+
 ### Added
 
-- Generate seeded test data from a module's format 1 field map with optional Faker support. Add rows or replace mapped data, check locale and schema support before writing, and report tables that cannot roll back. Generated e-mail addresses use only `example.invalid`.
-- Offer Generate test data in both sample button renderers when the module has a valid map and Faker is installed. Disable unsupported languages and confirm Replace separately with table and rollback details.
-- Serialize generation with sample imports and clears. Refuse unsafe replacements and retain the database connection after transaction completion.
+- Select sample sets by language and label. The export manifest records the module version, creation time and row counts by table. Named sets can include declared uploads. Import warns about version differences and still accepts older sets.
+- Delete a local export only when its receipt matches and its files are unchanged. Shipped sets are protected.
+- Generate seeded test data from a format 1 field map with optional `fakerphp/faker`. Both button renderers require Faker and a valid map. Generated email addresses use `example.invalid`.
+- Add rows or confirm Replace separately after reviewing the affected tables and rollback limits. Generation checks locale and schema support, refuses unsafe replacements and shares the module lock with imports and clears.
 
-- Select sample data by language and label. Export per-table counts, module version and declared files. Confirm imports with a version warning and delete only verified local exports.
+### Fixed
+
+- Accept dotted upload names in named sets and discard the export receipt if publication fails.
+- Escape form errors once and defer the selector and styles until the admin page renders.
+- Preserve SQL column modifiers after multibyte defaults in the consumer bridge generator.
+
+### Compatibility
+
+- API 1.4.0 adds sample selection and generation. Existing consumers remain supported.
+- Use XMF 1.4.2 for wrapped YAML containing multibyte text.
 
 ## [1.8.2] — 2026-12-15
 
