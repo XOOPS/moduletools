@@ -409,7 +409,7 @@ final readonly class Generator
         return match ($spec->kind()) {
             FieldSpec::KIND_LITERAL => $spec->literalValue(),
             FieldSpec::KIND_REF     => $this->nextRefKey($insertedKeys, $spec->refTable(), $rowIndex),
-            FieldSpec::KIND_TEXT    => $this->generatePlainText($faker, $spec->textLimit()),
+            FieldSpec::KIND_TEXT    => $this->generatePlainText($faker, $spec->textLimit(), $colInfo),
             FieldSpec::KIND_DATE    => $this->generateTimestamp($faker, $spec, $request->referenceTime),
             FieldSpec::KIND_INT     => $faker->numberBetween($spec->intMin(), $spec->intMax()),
             FieldSpec::KIND_CHOICE  => $faker->randomElement($spec->choices()),
@@ -432,12 +432,16 @@ final readonly class Generator
         return $keys[$rowIndex % \count($keys)];
     }
 
-    private function generatePlainText(\Faker\Generator $faker, int $maxChars): string
+    private function generatePlainText(\Faker\Generator $faker, int $maxChars, ColumnInfo $column): string
     {
         $text = (string) $faker->realText(\max(10, $maxChars));
         $text = \trim((string) \preg_replace('/\s+/u', ' ', $text));
         if (\mb_strlen($text, 'UTF-8') > $maxChars) {
             $text = \rtrim(\mb_substr($text, 0, $maxChars, 'UTF-8'));
+        }
+
+        if (null !== $column->maxLength && \str_ends_with($column->type, 'text')) {
+            $text = \rtrim(\mb_strcut($text, 0, $column->maxLength, 'UTF-8'));
         }
 
         return $text;

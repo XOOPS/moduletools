@@ -92,7 +92,8 @@ final readonly class ColumnInfo
 
         $str = \is_bool($value) ? ($value ? '1' : '0') : (\is_scalar($value) ? (string) $value : '');
 
-        if (null !== $this->maxLength && \mb_strlen($str, 'UTF-8') > $this->maxLength) {
+        $length = \str_ends_with($this->type, 'text') ? \strlen($str) : \mb_strlen($str, 'UTF-8');
+        if (null !== $this->maxLength && $length > $this->maxLength) {
             return false;
         }
 
@@ -157,6 +158,7 @@ final readonly class ColumnInfo
             'tinytext'   => 255,
             'text'       => 65535,
             'mediumtext' => 16777215,
+            'longtext'   => 4294967295,
             default      => null,
         };
     }

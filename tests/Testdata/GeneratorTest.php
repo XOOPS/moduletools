@@ -350,6 +350,29 @@ final class GeneratorTest extends TestCase
         }
     }
 
+    public function testTextUsesBytesAndVarcharUsesCharacters(): void
+    {
+        $literal = str_repeat('م', 128);
+        self::assertTrue(ColumnInfo::fromShowColumnsRow(['Type' => 'varchar(128)'])->fitsValue($literal));
+        $writer = $this->withItemColumn('summary', 'tinytext');
+        $generator = new Generator($writer);
+        $request = new GenerationRequest('publisher', 5, 'arabic', GenerationMode::Replace, 275);
+        $yaml = $this->publisherWorkedExampleYaml();
+        try {
+            $generator->generate(FieldMap::fromYaml(str_replace('{text: 160}', $literal, $yaml)), $request);
+            self::fail('A 256-byte literal cannot fit TINYTEXT.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('publisher_items.summary', $error->getMessage());
+            self::assertSame([], $writer->operations());
+        }
+
+        $generator->generate(FieldMap::fromYaml($yaml), $request);
+        foreach ($writer->rows('publisher_items') as $item) {
+            self::assertLessThanOrEqual(255, strlen($item['summary']));
+            self::assertTrue(mb_check_encoding($item['summary'], 'UTF-8'));
+        }
+    }
+
     public function testRollsBackInnoDbTransactionOnMidRunWriteFailure(): void
     {
         $writer = $this->createPublisherWriter('INNODB');
