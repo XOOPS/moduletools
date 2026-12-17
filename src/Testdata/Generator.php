@@ -360,8 +360,6 @@ final readonly class Generator
     {
         $mode = $request->mode;
         $uniqueValues = [];
-        $emailFields = [];
-        $emailProvider = new EmailProvider($faker);
 
         foreach ($map->generatedTables() as $tableSpec) {
             $tableName = $tableSpec->name();
@@ -394,23 +392,21 @@ final readonly class Generator
                         $uniqueValues[$key][] = $value;
                     }
                 } elseif (FieldSpec::KIND_EMAIL === $fieldSpec->kind()) {
+                    // Each column keeps its own reservation set. The field map does not
+                    // declare a cross-column unique key, so one column must not consume
+                    // addresses that only another column already holds.
+                    $provider = new EmailProvider($faker);
                     if (GenerationMode::Add === $mode) {
-                        $emailProvider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
+                        $provider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
                     }
-                    $emailFields[$tableName . '.' . $columnName] = [
-                        $columns[$tableName][$columnName]->maxLength ?? PHP_INT_MAX,
-                        $tableSpec->resolveRowCount($request->count),
-                    ];
+                    $key = $tableName . '.' . $columnName;
+                    $length = $columns[$tableName][$columnName]->maxLength ?? \PHP_INT_MAX;
+                    $count = $tableSpec->resolveRowCount($request->count);
+                    $uniqueValues[$key] = [];
+                    for ($i = 0; $i < $count; ++$i) {
+                        $uniqueValues[$key][] = $provider->generate($length);
+                    }
                 }
-            }
-        }
-
-        // Reserve constrained addresses first, after registering all existing addresses.
-        asort($emailFields);
-        foreach ($emailFields as $key => [$length, $count]) {
-            $uniqueValues[$key] = [];
-            for ($i = 0; $i < $count; ++$i) {
-                $uniqueValues[$key][] = $emailProvider->generate($length);
             }
         }
 

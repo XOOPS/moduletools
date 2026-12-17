@@ -163,6 +163,79 @@ final class GeneratorTest extends TestCase
         self::assertSame('article-3', $items[2]['short_url']);
         self::assertSame(12, $items[1]['categoryid']);
         self::assertSame(13, $items[2]['categoryid']);
+        $emails = [];
+        foreach ([$items[1], $items[2]] as $item) {
+            self::assertIsString($item['contact_email']);
+            self::assertStringEndsWith('@' . EmailProvider::DOMAIN, $item['contact_email']);
+            self::assertNotSame('taken@example.invalid', $item['contact_email']);
+            self::assertNotContains($item['contact_email'], $emails);
+            $emails[] = $item['contact_email'];
+        }
+    }
+
+    public function testAddModeEmailReservationIsPerColumn(): void
+    {
+        $yaml = str_replace(
+            'contact_email: {email: invalid}',
+            "contact_email: {email: invalid}\n      alt_email: {email: invalid}",
+            $this->publisherWorkedExampleYaml(),
+        );
+        $writer = $this->createPublisherWriter('INNODB');
+        $columns = $writer->getTableColumns('publisher_items');
+        $columns['contact_email'] = ColumnInfo::fromShowColumnsRow([
+            'Field' => 'contact_email',
+            'Type' => 'varchar(17)',
+            'Null' => 'YES',
+            'Default' => null,
+            'Extra' => '',
+        ]);
+        $columns['alt_email'] = ColumnInfo::fromShowColumnsRow([
+            'Field' => 'alt_email',
+            'Type' => 'varchar(100)',
+            'Null' => 'YES',
+            'Default' => null,
+            'Extra' => '',
+        ]);
+        $writer->defineTable('publisher_items', $columns, 'itemid', 'INNODB');
+
+        $alphabet = '0123456789abcdefghijklmnopqrstuvwxyz';
+        $rows = [];
+        for ($i = 0; $i < 36; ++$i) {
+            $rows[] = [
+                'itemid' => $i + 1,
+                'categoryid' => 1,
+                'title' => 'Existing',
+                'summary' => 'Summary',
+                'body' => 'Body',
+                'badge' => '',
+                'uid' => 1,
+                'datesub' => 1,
+                'dateexpire' => 0,
+                'status' => 1,
+                'weight' => 1,
+                'level' => 'low',
+                'contact_email' => '',
+                'alt_email' => $alphabet[$i] . '@example.invalid',
+                'short_url' => 'article-' . ($i + 100),
+                'dohtml' => 0,
+                'notifypub' => 0,
+            ];
+        }
+        $writer->seedRows('publisher_categories', [
+            ['categoryid' => 1, 'name' => 'Existing', 'short_url' => 'category-1'],
+        ]);
+        $writer->seedRows('publisher_items', $rows);
+
+        $now = new \DateTimeImmutable('2026-12-16 12:00:00', new \DateTimeZone('UTC'));
+        (new Generator($writer))->generate(
+            FieldMap::fromYaml($yaml),
+            new GenerationRequest('publisher', 1, 'english', GenerationMode::Add, 7, 1, $now),
+        );
+
+        $fresh = $writer->rows('publisher_items')[36];
+        self::assertIsString($fresh['contact_email']);
+        self::assertMatchesRegularExpression('/^[0-9a-z]@example\.invalid$/', $fresh['contact_email']);
+        self::assertNotSame($fresh['alt_email'], $fresh['contact_email']);
     }
 
     public function testReplaceModeClearsDependentsFirstClearsEmptyAndPreservesKeep(): void
