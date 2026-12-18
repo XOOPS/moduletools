@@ -483,6 +483,36 @@ final class GeneratorTest extends TestCase
         self::assertFalse($column->fitsValue('draft'));
     }
 
+    public function testDecimalLiteralsAndChoicesFitExactlyBeforeReplace(): void
+    {
+        $column = ColumnInfo::fromShowColumnsRow(['Type' => 'decimal(5,2) unsigned']);
+        foreach ([0, '999.99', '00012.3400'] as $valid) {
+            self::assertTrue($column->fitsValue($valid));
+        }
+        foreach ([-1, '1000.00', '0.001', '1e2', 0.1] as $invalid) {
+            self::assertFalse($column->fitsValue($invalid));
+        }
+        $fraction = ColumnInfo::fromShowColumnsRow(['Type' => 'decimal(2,2)']);
+        self::assertTrue($fraction->fitsValue('-0.99'));
+        self::assertFalse($fraction->fitsValue(1));
+
+        foreach (["'1000.00'", "{choice: ['1.25', '0.001']}", '{int: [1, 5]}'] as $provider) {
+            $writer = $this->withItemColumn('weight', 'decimal(5,2)');
+            $yaml = str_replace('weight: {int: [1, 5]}', 'weight: ' . $provider, $this->publisherWorkedExampleYaml());
+            try {
+                (new Generator($writer))->generate(
+                    FieldMap::fromYaml($yaml),
+                    new GenerationRequest('publisher', 1, 'english', GenerationMode::Replace),
+                );
+                self::fail('Expected DECIMAL refusal.');
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString('publisher_items.weight', $error->getMessage());
+                self::assertSame([], $writer->operations());
+                self::assertCount(1, $writer->rows('publisher_items'));
+            }
+        }
+    }
+
     public function testLongTextMaxLengthFitsPlatformInteger(): void
     {
         $column = ColumnInfo::fromShowColumnsRow(['Field' => 'body', 'Type' => 'longtext']);

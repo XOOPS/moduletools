@@ -67,6 +67,9 @@ if ('generate' === \Xmf\Request::getCmd('op', '')) {
 }
 ```
 
+Use integers or quoted decimal strings such as '12.50' for DECIMAL literals
+and choices. Quoting preserves the exact digits when YAML is parsed.
+
 Each generated table accepts up to 1,000 rows. Across all tables, the generator
 can reserve up to 10,000 unique and email values before writing. Each such
 field counts once per row, including rows in fixed-size tables.

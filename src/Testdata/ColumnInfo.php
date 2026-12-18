@@ -108,6 +108,18 @@ final readonly class ColumnInfo
 
         $str = \is_bool($value) ? ($value ? '1' : '0') : (\is_scalar($value) ? (string) $value : '');
 
+        if (1 === \preg_match('/^(?:decimal|numeric)\((\d+),(\d+)\)/', $this->type, $limits)) {
+            // A YAML float has already lost its original decimal digits. Require a quoted fraction.
+            if (\is_float($value) || 1 !== \preg_match('/^([+-]?)(\d+)(?:\.(\d+))?$/D', $str, $parts)) {
+                return false;
+            }
+            $scale = (int) $limits[2];
+
+            return ('-' !== $parts[1] || !\str_contains($this->type, 'unsigned'))
+                && \strlen(\ltrim($parts[2], '0')) <= (int) $limits[1] - $scale
+                && \strlen(\rtrim($parts[3] ?? '', '0')) <= $scale;
+        }
+
         $length = \str_ends_with($this->type, 'text') ? \strlen($str) : \mb_strlen($str, self::ENCODING);
         if (null !== $this->maxLength && $length > $this->maxLength) {
             return false;

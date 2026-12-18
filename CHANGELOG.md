@@ -23,6 +23,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Check every replacement target for cascading deletes before clearing any table, including direct generator calls.
 - Recognize escaped YAML keys and keep punctuation in plain scalar values from masking duplicate keys.
 - Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
+- Validate DECIMAL precision, scale and sign for integer and quoted decimal literals and choices. Require quotes for fractional values.
 - Limit fixed tables to 1,000 rows each and check the combined limit of 10,000 unique and email values before planning.
 - Use column collation for mixed-case unique suffixes in Add mode and reserve email addresses separately for each column. ColumnInfo now accepts optional collation metadata.
 - Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.
