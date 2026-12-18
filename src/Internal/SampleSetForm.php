@@ -47,7 +47,11 @@ final readonly class SampleSetForm
             return '';
         }
         $description = HtmlBuilder::escape((string) constant($key . '_DESC'));
-        $href = HtmlBuilder::escape(str_replace('op=datasets', 'op=' . $op, $url));
+        // The standard load and save handlers refuse a request without the one-time token.
+        $href = HtmlBuilder::escape(
+            str_replace('op=datasets', 'op=' . $op, $url)
+            . '&XOOPS_TOKEN_REQUEST=' . rawurlencode($this->security->createToken(0, 'XOOPS_TOKEN'))
+        );
 
         return '<a class="xo-sd-btn" href="' . $href . '" title="' . $description . '" aria-description="'
             . $description . '">' . HtmlBuilder::escape((string) constant($key)) . '</a>';

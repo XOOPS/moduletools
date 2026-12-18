@@ -12,6 +12,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 - Explain why a referenced upload stopped sample export and record the source and destination in the XOOPS debug log. Missing files still stop export.
 - Use compact sample controls for links, form submissions and confirmations, including right-to-left layouts. Correct the English Show and Hide labels.
+- Add the request token to the optional links that import or export a sample with its images.
+- Keep the debug log entry for a stopped export on one line.
 
 ## [1.9.0] — 2026-12-17
 

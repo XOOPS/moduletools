@@ -305,7 +305,9 @@ final readonly class SampleSets
     {
         $logger = $GLOBALS['xoopsLogger'] ?? null;
         if (is_object($logger) && is_callable([$logger, 'addExtra'])) {
-            $logger->addExtra('ModuleTools sample export', "$message Source: $file. Destination: $target.");
+            // A file name comes from stored records. Keep it on one log line.
+            $entry = preg_replace('/[\x00-\x1F\x7F]+/', ' ', "$message Source: $file. Destination: $target.");
+            $logger->addExtra('ModuleTools sample export', (string) $entry);
         }
     }
 
