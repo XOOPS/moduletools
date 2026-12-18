@@ -728,22 +728,52 @@ PHP;
 
     public function testAddProbesBoundedBatchesAndSkipsSeededEmails(): void
     {
-        $writer = $this->createPublisherWriter('INNODB');
+        $writer = new InMemoryRowWriter();
+        $writer->defineTable('items', [
+            'id' => ColumnInfo::fromShowColumnsRow(['Field' => 'id', 'Type' => 'int', 'Extra' => 'auto_increment']),
+            'slug' => ColumnInfo::fromShowColumnsRow(['Field' => 'slug', 'Type' => 'varchar(64)']),
+            'email' => ColumnInfo::fromShowColumnsRow(['Field' => 'email', 'Type' => 'varchar(64)']),
+        ], 'id', 'MYISAM');
         $rows = [];
         for ($i = 1; $i <= 130; ++$i) {
-            $rows[] = ['itemid' => $i, 'short_url' => 'article-' . $i];
+            $rows[] = ['id' => $i, 'slug' => 'article-' . $i];
         }
-        $writer->seedRows('publisher_items', $rows);
-        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
-        $request = new GenerationRequest('publisher', 2, 'english', GenerationMode::Add, 275);
+        $writer->seedRows('items', $rows);
+        $map = FieldMap::fromYaml(<<<'YAML'
+format: 1
+module: demo
+locales: {english: en_US}
+tables:
+  - name: items
+    key: id
+    rows: count
+    fields:
+      slug: {unique: article}
+      email: {email: invalid}
+YAML);
+        $request = new GenerationRequest('demo', 2, 'english', GenerationMode::Add, 275);
         $generator = new Generator($writer);
         $generator->generate($map, $request);
         $generator->generate($map, $request);
 
-        $added = array_slice($writer->rows('publisher_items'), 130);
-        self::assertSame(['article-131', 'article-132', 'article-133', 'article-134'], array_column($added, 'short_url'));
-        self::assertCount(4, array_unique(array_column($added, 'contact_email')));
+        $added = array_slice($writer->rows('items'), 130);
+        self::assertSame(['article-131', 'article-132', 'article-133', 'article-134'], array_column($added, 'slug'));
+        self::assertCount(4, array_unique(array_column($added, 'email')));
         self::assertSame(64, max($writer->candidateBatchSizes));
+
+        $more = [];
+        for ($i = 135; $i <= 10000; ++$i) {
+            $more[] = ['id' => $i, 'slug' => 'article-' . $i];
+        }
+        $writer->seedRows('items', $more);
+        $before = $writer->operations();
+        try {
+            $generator->generate($map, $request);
+            self::fail('Expected a bounded search refusal.');
+        } catch (GeneratorException $error) {
+            self::assertStringContainsString('Candidate search limit', $error->getMessage());
+            self::assertSame($before, $writer->operations());
+        }
     }
 
     public function testUniqueReservationFollowsTheColumnCollation(): void
