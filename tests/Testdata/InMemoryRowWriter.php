@@ -176,7 +176,7 @@ final class InMemoryRowWriter implements RowWriterInterface
         $fold = $this->schemas[$table][$column]->comparesCaseInsensitively();
         $values = array_column($this->rows[$table], $column);
         if ($fold) {
-            $values = array_map('strtolower', $values);
+            $values = array_map(strtolower(...), $values);
         }
 
         return array_values(array_filter(
