@@ -254,6 +254,87 @@ final class SampleSetsTest extends TestCase
         self::assertFileExists($this->root . '/uploads/items.yml');
     }
 
+    public function testMissingUploadStopsExportWithRemedyAndDebugDetail(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['1']);
+        $GLOBALS['xoopsLogger'] = $logger = new class {
+            public string $entry = '';
+
+            public function addExtra(string $label, string $message): void
+            {
+                $this->entry = $message;
+            }
+        };
+        $stage = $this->root . '/english/.partial';
+        mkdir($stage);
+        file_put_contents($stage . '/items.yml', "- filename: missing.jpg\n");
+        try {
+            $this->sets->stageManifest($stage, '', '2.0', ['items' => ['filename' => 'images']]);
+            self::fail('Missing upload accepted.');
+        } catch (\RuntimeException $failure) {
+            self::assertStringContainsString('images/missing.jpg', $failure->getMessage());
+            self::assertStringContainsString('delete the record', $failure->getMessage());
+            self::assertStringContainsString($failure->getMessage(), $logger->entry);
+            self::assertStringContainsString('Source: ' . XOOPS_UPLOAD_PATH . '/', $logger->entry);
+            self::assertStringContainsString('images/missing.jpg. Destination: ' . $stage, $logger->entry);
+        } finally {
+            unset($GLOBALS['xoopsUser'], $GLOBALS['xoopsLogger']);
+        }
+    }
+
+    public function testUploadFailureLogStaysOnOneLine(): void
+    {
+        $GLOBALS['xoopsLogger'] = $logger = new class {
+            public string $entry = '';
+
+            public function addExtra(string $label, string $message): void
+            {
+                $this->entry = $message;
+            }
+        };
+        try {
+            $log = new \ReflectionMethod(SampleSets::class, 'logUploadFailure');
+            $log->invoke(null, "Stopped.\nForged: entry", "/uploads/a\r\nb.jpg", "/stage/c\x00d.jpg");
+            self::assertSame('Stopped. Forged: entry Source: /uploads/a b.jpg. Destination: /stage/c d.jpg.', $logger->entry);
+        } finally {
+            unset($GLOBALS['xoopsLogger']);
+        }
+    }
+
+    public function testImageLinksCarryTheRequestToken(): void
+    {
+        foreach (['LOAD', 'SAVE'] as $action) {
+            define('_AM_IMGDEMO_SAMPLE_IMAGES_' . $action, $action . ' with images');
+            define('_AM_IMGDEMO_SAMPLE_IMAGES_' . $action . '_DESC', 'Includes the image files.');
+        }
+        $form = new SampleSetForm('imgdemo', new class {
+            public function createToken(int $timeout, string $name): string
+            {
+                return 'XOOPS_TOKEN' === $name ? 'link token' : 'form';
+            }
+        });
+        $html = $form->render($this->sets, 'english', '?op=datasets');
+        self::assertStringContainsString('href="?op=load&amp;XOOPS_TOKEN_REQUEST=link%20token"', $html);
+        self::assertStringContainsString('href="?op=save&amp;XOOPS_TOKEN_REQUEST=link%20token"', $html);
+    }
+
+    public function testSampleControlsGroupTheExportAndKeepDeleteDisabled(): void
+    {
+        $html = $this->form->render($this->sets, 'english', '?op=datasets');
+        self::assertMatchesRegularExpression(
+            '/<span class="xo-sd-export">(?:(?!<\/span>).)*value="export"(?:(?!<\/span>).)*<\/span>/s',
+            $html
+        );
+        self::assertSame(1, preg_match('/name="dataset" title="([^"]+)"/', $html, $title));
+        self::assertSame(1, preg_match('/<option [^>]*selected>([^<]+)<\/option>/', $html, $option));
+        self::assertSame($option[1], $title[1]);
+        self::assertStringContainsString('this.title=this.selectedOptions[0].text', $html);
+        self::assertMatchesRegularExpression('/value="import".*value="export".*value="delete"/s', $html);
+        self::assertStringContainsString('value="delete" disabled', $html);
+        self::assertStringContainsString('value="export"', $html);
+    }
+
     public function testNamedSetOwnsOnlyTheReferencedUploads(): void
     {
         defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');

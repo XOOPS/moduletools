@@ -1212,7 +1212,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.9.0'"
+                    "value": "'1.9.1'"
                 }
             },
             "properties": [],
