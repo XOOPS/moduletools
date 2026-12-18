@@ -34,19 +34,21 @@ final class SampleButtons
     public static function css(): string
     {
         return <<<'CSS'
-.xo-sampledata,.xo-sd-export,.xo-sampledata label,.xo-buttons:has(a[href*="/testdata/index.php?op="]){
+.xo-sampledata,.xo-sd-export,.xo-sd-danger,.xo-sampledata label,.xo-buttons:has(a[href*="/testdata/index.php?op="]){
     display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%;margin:0
 }
 div.xo-sampledata{margin:8px 0;clear:both}
-div.xo-sampledata>form.xo-sampledata{flex-basis:100%}
+.xo-sd-danger{margin-inline-start:6px;padding-inline-start:10px;border-inline-start:1px solid #8a99ad}
+.xo-sampledata form{min-width:0}
+.xo-sampledata .xo-sd-export label{flex-wrap:wrap}
 [dir="rtl"] .floatleft:has(>.xo-buttons a[href*="/testdata/index.php?op="]){float:right!important}
 .xo-sampledata :is(select,input[name="label"]){
     box-sizing:border-box;height:32px;padding-inline:6px;border:1px solid #8a99ad;border-radius:4px
 }
 .xo-sampledata input[name="label"]{color:#172739;background:#fff}
 .xo-sampledata label,.xo-sampledata select,.xo-sampledata input{min-width:0;max-width:100%}
-.xo-sampledata select{width:min(340px,55vw)}
-.xo-sampledata input[name="label"]{width:148px}
+.xo-sampledata select{width:min(300px,55vw)}
+.xo-sampledata input[name="label"]{width:120px}
 .xo-sampledata p{flex-basis:100%}
 body :is(.xo-sampledata .xo-sd-btn,.xo-sampledata button,.xo-sd-generate button,
     .xo-buttons a.ui-corner-all:is([href*="/testdata/index.php?op="],[href^="?op=hide_buttons"],[href^="?op=show_buttons"])){

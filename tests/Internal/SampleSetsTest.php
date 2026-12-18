@@ -286,6 +286,9 @@ final class SampleSetsTest extends TestCase
     {
         $html = $this->form->render($this->sets, 'english', '?op=datasets');
         self::assertStringContainsString('class="xo-sd-export"', $html);
+        self::assertStringContainsString('name="dataset" title="', $html);
+        self::assertStringContainsString('this.title=this.selectedOptions[0].text', $html);
+        self::assertMatchesRegularExpression('/value="import".*value="export".*value="delete"/s', $html);
         self::assertStringContainsString('value="delete" disabled', $html);
         self::assertStringContainsString('value="export"', $html);
     }

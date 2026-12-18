@@ -60,17 +60,6 @@ class TestdataButtons
         return $module instanceof \XoopsModule && $module->getInfo('testdata_sets');
     }
 
-    private static function selector(\Xmf\Module\Helper $helper): string
-    {
-        if (!self::hasSelector($helper)) {
-            return '';
-        }
-        $sets = SampleDataStore::catalog($helper->path('testdata'));
-        $form = new SampleSetForm($helper->dirname(), self::runtimeSecurity());
-
-        return $form->render($sets, self::runtimeLanguage(), $helper->url('testdata/index.php?op=datasets'));
-    }
-
     /** @legacy-global-accessor */
     private static function registerButtonStyle(): void
     {
@@ -183,18 +172,26 @@ class TestdataButtons
 
         $out = SampleButtons::style() . '<div class="xo-sampledata">';
         if ($show) {
-            $selector = self::selector($helper);
-            if ('' !== $selector) {
-                $out .= $selector;
+            $actions = '';
+            if (self::canGenerate($helper)) {
+                $actions .= $btn(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'), 'accent');
+            }
+            $actions .= $btn(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token, 'muted');
+            $clear = $btn(PackageLanguage::label('', 'CLEAR_SAMPLEDATA', 'Clear Sample Data'), $helper->url('testdata/index.php?op=clear&amp;XOOPS_TOKEN_REQUEST=' . $token), 'danger');
+            if (self::hasSelector($helper)) {
+                $form = new SampleSetForm($helper->dirname(), self::runtimeSecurity());
+                $out .= $form->render(
+                    SampleDataStore::catalog($helper->path('testdata')),
+                    self::runtimeLanguage(),
+                    $helper->url('testdata/index.php?op=datasets'),
+                    $actions,
+                    $clear,
+                );
             } else {
                 $out .= $btn(PackageLanguage::label('', 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)'), $helper->url('testdata/index.php?op=load&amp;XOOPS_TOKEN_REQUEST=' . $token));
                 $out .= $btn(PackageLanguage::label('', 'SAVE_SAMPLEDATA', 'Export Tables to YAML'), $helper->url('testdata/index.php?op=save&amp;XOOPS_TOKEN_REQUEST=' . $token));
+                $out .= $actions . $clear;
             }
-            if (self::canGenerate($helper)) {
-                $out .= $btn(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'), 'accent');
-            }
-            $out .= $btn(PackageLanguage::label('', 'CLEAR_SAMPLEDATA', 'Clear Sample Data'), $helper->url('testdata/index.php?op=clear&amp;XOOPS_TOKEN_REQUEST=' . $token), 'danger');
-            $out .= $btn(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token, 'muted');
         } else {
             $out .= $btn(PackageLanguage::label('', 'SHOW_SAMPLEDATA_BUTTONS', 'Show the Import buttons'), '?op=show_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token);
         }

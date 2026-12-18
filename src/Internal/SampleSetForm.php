@@ -40,15 +40,36 @@ final readonly class SampleSetForm
         return '<input type="hidden" name="' . $name . '" value="' . HtmlBuilder::escape($value) . '">';
     }
 
-    public function render(SampleSets $catalog, string $language, string $url): string
+    private function imageAction(string $url, string $op): string
     {
+        $key = '_AM_' . strtoupper($this->module) . '_SAMPLE_IMAGES_' . strtoupper($op);
+        if (!defined($key) || !defined($key . '_DESC')) {
+            return '';
+        }
+        $description = HtmlBuilder::escape((string) constant($key . '_DESC'));
+        $href = HtmlBuilder::escape(str_replace('op=datasets', 'op=' . $op, $url));
+
+        return '<a class="xo-sd-btn" href="' . $href . '" title="' . $description . '" aria-description="'
+            . $description . '">' . HtmlBuilder::escape((string) constant($key)) . '</a>';
+    }
+
+    public function render(
+        SampleSets $catalog,
+        string $language,
+        string $url,
+        string $actions = '',
+        string $clear = '',
+    ): string {
+        $delete = '';
         $sets = $catalog->scan();
         $selected = isset($sets[$language]) ? $language : (isset($sets['english']) ? 'english' : array_key_first($sets));
         $html = SampleButtons::style() . '<form class="xo-sampledata" method="post" action="' . HtmlBuilder::escape($url) . '">'
             . $this->hidden('XOOPS_TOKEN_REQUEST', $this->security->createToken(0, $this->scope()));
         if (null !== $selected) {
-            $html .= '<label>' . $this->label('SET') . ' <select name="dataset"'
-                . ' onchange="this.form.elements.deleteSet.disabled=this.selectedOptions[0].dataset.local!==\'1\'">';
+            $set = $sets[$selected];
+            $title = implode(' · ', [$set['label'], $set['language'], $set['created'], (string) $set['count']]);
+            $html .= '<label>' . $this->label('SET') . ' <select name="dataset" title="' . HtmlBuilder::escape($title) . ' ' . $this->label('ROWS') . '"'
+                . ' onchange="this.title=this.selectedOptions[0].text;this.form.elements.deleteSet.disabled=this.selectedOptions[0].dataset.local!==\'1\'">';
             $group = '';
             foreach ($sets as $id => $set) {
                 if ($group !== $set['language']) {
@@ -61,7 +82,8 @@ final readonly class SampleSetForm
             }
             $html .= '</optgroup></select></label> '
                 . '<button type="submit" name="task" value="import">' . $this->label('IMPORT') . '</button> '
-                . '<button type="submit" name="task" id="deleteSet" value="delete"'
+                . $this->imageAction($url, 'load');
+            $delete = '<button type="submit" name="task" id="deleteSet" value="delete"'
                 . ($sets[$selected]['local'] ? '' : ' disabled') . '>' . $this->label('DELETE') . '</button> ';
         }
 
@@ -75,7 +97,9 @@ final readonly class SampleSetForm
         }
 
         return $html . '<span class="xo-sd-export"><label>' . $this->label('LABEL') . ' <input name="label" maxlength="100"></label> '
-            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></span></form>' . $retry;
+            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></span>'
+            . $this->imageAction($url, 'save') . $actions
+            . '<span class="xo-sd-danger">' . $delete . $clear . '</span></form>' . $retry;
     }
 
     /** @param array<string, mixed> $post */
