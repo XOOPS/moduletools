@@ -88,6 +88,23 @@
         "symbols/Xoops\\ModuleTools\\Common\\DbInterface/methods/enumerate/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\SysUtility/methods/cloneRecord/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\SysUtility/methods/enumerate/throws/0:added",
-        "symbols/Xoops\\ModuleTools\\Permission\\ItemPermission/methods/replaceWithOutcome:added"
+        "symbols/Xoops\\ModuleTools\\Permission\\ItemPermission/methods/replaceWithOutcome:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\ColumnInfo:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\EmailProvider:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\FakerAvailability:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\FieldMap:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\FieldMapException:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\FieldSpec:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\GenerationMode:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\GenerationRequest:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\GenerationResult:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\Generator:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\GeneratorException:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\RowWriterInterface:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\StrictYamlParser:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\TableSpec:added",
+        "symbols/Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter:added",
+        "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/generateData:added",
+        "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/dataSets:added"
     ]
 }

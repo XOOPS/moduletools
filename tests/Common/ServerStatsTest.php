@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace {
     // XOOPS_ROOT_PATH ('C:/test&root') comes from tests/bootstrap.php.
-    if (!function_exists('xoops_loadLanguage')) {
-        function xoops_loadLanguage(string $name, string $module): bool
-        {
-            unset($name, $module);
-
-            return true;
-        }
-    }
-
     $labels = [
         'GDLIBSTATUS'       => 'GD: ',
         'GDLIBVERSION'      => 'GD version: ',

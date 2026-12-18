@@ -1,0 +1,229 @@
+diff --git a/composer.json b/composer.json
+index 1e59908..5225424 100644
+--- a/composer.json
++++ b/composer.json
+@@ -16,7 +16,7 @@
+     "ext-mbstring": "*",
+     "ext-tokenizer": "*",
+     "symfony/yaml": "^6.0 || ^7.0",
+-    "xoops/helpers": "^1.2 || ^2.0",
++    "xoops/helpers": "2.0.x-dev",
+     "xoops/xmf": "^1.4.2"
+   },
+   "suggest": {
+diff --git a/composer.lock b/composer.lock
+index e50e76e..9aa5d11 100644
+--- a/composer.lock
++++ b/composer.lock
+@@ -4,7 +4,7 @@
+         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+         "This file is @generated automatically"
+     ],
+-    "content-hash": "b4ce3bcbac87099eb67bd4f9b67e9034",
++    "content-hash": "67c4d25e9c5c06b25953abe1201a888a",
+     "packages": [
+         {
+             "name": "firebase/php-jwt",
+@@ -145,6 +145,107 @@
+             "time": "2026-10-31T12:29:39+00:00",
+             "published-time": "2026-11-18T17:29:40+00:00"
+         },
++        {
++            "name": "psr/clock",
++            "version": "1.0.0",
++            "source": {
++                "type": "git",
++                "url": "https://github.com/php-fig/clock.git",
++                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
++            },
++            "dist": {
++                "type": "zip",
++                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
++                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
++                "shasum": ""
++            },
++            "require": {
++                "php": "^7.0 || ^8.0"
++            },
++            "type": "library",
++            "autoload": {
++                "psr-4": {
++                    "Psr\\Clock\\": "src/"
++                }
++            },
++            "notification-url": "https://packagist.org/downloads/",
++            "license": [
++                "MIT"
++            ],
++            "authors": [
++                {
++                    "name": "PHP-FIG",
++                    "homepage": "https://www.php-fig.org/"
++                }
++            ],
++            "description": "Common interface for reading the clock.",
++            "homepage": "https://github.com/php-fig/clock",
++            "keywords": [
++                "clock",
++                "now",
++                "psr",
++                "psr-20",
++                "time"
++            ],
++            "support": {
++                "issues": "https://github.com/php-fig/clock/issues",
++                "source": "https://github.com/php-fig/clock/tree/1.0.0"
++            },
++            "time": "2022-11-25T14:36:26+00:00",
++            "published-time": "2022-11-25T14:59:22+00:00"
++        },
++        {
++            "name": "psr/simple-cache",
++            "version": "3.0.0",
++            "source": {
++                "type": "git",
++                "url": "https://github.com/php-fig/simple-cache.git",
++                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865"
++            },
++            "dist": {
++                "type": "zip",
++                "url": "https://api.github.com/repos/php-fig/simple-cache/zipball/764e0b3939f5ca87cb904f570ef9be2d78a07865",
++                "reference": "764e0b3939f5ca87cb904f570ef9be2d78a07865",
++                "shasum": ""
++            },
++            "require": {
++                "php": ">=8.0.0"
++            },
++            "type": "library",
++            "extra": {
++                "branch-alias": {
++                    "dev-master": "3.0.x-dev"
++                }
++            },
++            "autoload": {
++                "psr-4": {
++                    "Psr\\SimpleCache\\": "src/"
++                }
++            },
++            "notification-url": "https://packagist.org/downloads/",
++            "license": [
++                "MIT"
++            ],
++            "authors": [
++                {
++                    "name": "PHP-FIG",
++                    "homepage": "https://www.php-fig.org/"
++                }
++            ],
++            "description": "Common interfaces for simple caching",
++            "keywords": [
++                "cache",
++                "caching",
++                "psr",
++                "psr-16",
++                "simple-cache"
++            ],
++            "support": {
++                "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
++            },
++            "time": "2021-10-29T13:26:27+00:00",
++            "published-time": "2021-10-29T13:27:19+00:00"
++        },
+         {
+             "name": "symfony/deprecation-contracts",
+             "version": "v3.8.1",
+@@ -447,26 +548,29 @@
+         },
+         {
+             "name": "xoops/helpers",
+-            "version": "v1.2.1",
++            "version": "dev-master",
+             "source": {
+                 "type": "git",
+                 "url": "https://github.com/XOOPS/helpers.git",
+-                "reference": "f560e1f23eb5e55b52ee8455b19ee08471db9587"
++                "reference": "4a4c90d4bda1aecf71d49c62491218c4e8aaae1a"
+             },
+             "dist": {
+                 "type": "zip",
+-                "url": "https://api.github.com/repos/XOOPS/helpers/zipball/f560e1f23eb5e55b52ee8455b19ee08471db9587",
+-                "reference": "f560e1f23eb5e55b52ee8455b19ee08471db9587",
++                "url": "https://api.github.com/repos/XOOPS/helpers/zipball/4a4c90d4bda1aecf71d49c62491218c4e8aaae1a",
++                "reference": "4a4c90d4bda1aecf71d49c62491218c4e8aaae1a",
+                 "shasum": ""
+             },
+             "require": {
+                 "ext-mbstring": "*",
+-                "php": ">=8.2"
++                "php": ">=8.2",
++                "psr/clock": "^1.0",
++                "psr/simple-cache": "^3.0"
+             },
+             "require-dev": {
+                 "ezyang/htmlpurifier": "^4.18",
+                 "phpstan/phpstan": "^2.1.45",
+-                "phpunit/phpunit": "^11.0"
++                "phpunit/phpunit": "^11.0",
++                "spaze/phpstan-disallowed-calls": "^4.15.1"
+             },
+             "suggest": {
+                 "ext-apcu": "Enables APCu caching backend",
+@@ -474,13 +578,20 @@
+                 "ext-zip": "Required for zip/unzip filesystem operations",
+                 "ezyang/htmlpurifier": "Required by Service\\HtmlSanitizer; without it every entry point returns null so callers can fall back"
+             },
++            "default-branch": true,
+             "type": "library",
+             "extra": {
++                "branch-alias": {
++                    "dev-master": "2.0.x-dev"
++                },
+                 "xoops-helpers": {
+                     "global-functions": false
+                 }
+             },
+             "autoload": {
++                "files": [
++                    "src/functions-namespaced.php"
++                ],
+                 "psr-4": {
+                     "Xoops\\Helpers\\": "src/"
+                 }
+@@ -495,19 +606,24 @@
+                     "homepage": "https://xoops.org"
+                 }
+             ],
+-            "description": "Convention-over-configuration utility and service helpers for XOOPS CMS development",
++            "description": "Standalone PHP utilities for strings, collections and files, with PSR-16 caching, PSR-20 clocks and XOOPS CMS integration",
+             "keywords": [
++                "cache",
+                 "cms",
++                "collections",
++                "filesystem",
+                 "helpers",
+-                "utility",
++                "psr-16",
++                "psr-20",
++                "utilities",
+                 "xoops"
+             ],
+             "support": {
+                 "issues": "https://github.com/XOOPS/helpers/issues",
+-                "source": "https://github.com/XOOPS/helpers/tree/v1.2.1"
++                "source": "https://github.com/XOOPS/helpers/tree/master"
+             },
+-            "time": "2026-12-15T13:59:10+00:00",
+-            "published-time": "2026-12-15T13:59:39+00:00"
++            "time": "2026-12-15T21:56:40+00:00",
++            "published-time": "2026-12-15T21:56:45+00:00"
+         },
+         {
+             "name": "xoops/xmf",
+@@ -2922,6 +3038,7 @@
+     "aliases": [],
+     "minimum-stability": "alpha",
+     "stability-flags": {
++        "xoops/helpers": 20,
+         "xoops/rector-xoops": 15
+     },
+     "prefer-stable": true,

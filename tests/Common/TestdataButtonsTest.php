@@ -42,13 +42,26 @@ final class TestdataButtonsTest extends TestCase
         $helper = $this->createStub(\Xmf\Module\Helper::class);
         $helper->method('dirname')->willReturn('mymodule');
 
-        ob_start(); // the button style sheet
+        $helper->method('getModule')->willReturn(new class extends \XoopsModule {
+            public function getInfo(string $key): bool
+            {
+                return 'testdata_sets' === $key;
+            }
+        });
+        $helper->method('url')->willReturnArgument(0);
+        $helper->method('path')->willReturn('/missing/testdata-map.yml');
+
+        ob_start();
         try {
             TestdataButtons::loadButtonConfig($admin, $helper, 0); // 0: buttons hidden, only the "Show" toggle
+            self::assertSame(['?op=show_buttons&XOOPS_TOKEN_REQUEST=tok'], $admin->links);
+            $admin->links = [];
+            TestdataButtons::loadButtonConfig($admin, $helper, 1);
         } finally {
-            ob_end_clean();
+            $output = ob_get_clean();
         }
 
-        self::assertSame(['?op=show_buttons&XOOPS_TOKEN_REQUEST=tok'], $admin->links);
+        self::assertSame('', $output);
+        self::assertSame('testdata/index.php?op=datasets&view=selector', $admin->links[0]);
     }
 }

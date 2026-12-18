@@ -157,6 +157,46 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::outcome([], ['items']), $store->clear());
     }
 
+    public function testModuleLockCoversWholeImportAndReleasesOnFailure(): void
+    {
+        $db = new ImportDatabase();
+        $store = new SampleDataStore($db, 2, ['items']);
+        $this->fixture('items', [['id' => 42]]);
+        try {
+            $store->withModuleLock(function () use ($db, $store): void {
+                self::assertSame(['acquire'], $db->sampleLocks);
+                $store->loadLocked($this->directory, new ImportPermissionHandler($db));
+                self::assertSame(['acquire'], $db->sampleLocks);
+                throw new \RuntimeException('stop');
+            });
+        } catch (\RuntimeException $failure) {
+            self::assertSame('stop', $failure->getMessage());
+        }
+        self::assertSame(['acquire', 'release'], $db->sampleLocks);
+    }
+
+    public function testUploadFailureStopsBothEnginesBeforeTheFirstDelete(): void
+    {
+        $this->fixture('items', [['id' => 1]]);
+        foreach (['InnoDB', 'MyISAM'] as $engine) {
+            $db = new ImportDatabase();
+            $db->engines = ['test_items' => $engine];
+            $store = new SampleDataStore($db, 2, ['items']);
+            $copy = static function () use ($db): void {
+                self::assertSame(['acquire'], $db->sampleLocks);
+                throw new \RuntimeException('Copy interrupted');
+            };
+            try {
+                $store->withModuleLock(fn () => $store->loadLocked($this->directory, new ImportPermissionHandler($db), $copy));
+                self::fail('An incomplete upload must prevent replacement.');
+            } catch (\RuntimeException $error) {
+                self::assertSame('Copy interrupted', $error->getMessage());
+            }
+            self::assertSame('InnoDB' === $engine ? ['start', 'fk:items', 'rollback'] : [], $db->events);
+            self::assertSame(['acquire', 'release'], $db->sampleLocks);
+        }
+    }
+
     public function testLostLockAnswerReleasesWithoutWriting(): void
     {
         $db = new ImportDatabase();
@@ -169,6 +209,22 @@ final class PermissionImportTest extends TestCase
         }
         self::assertSame([], $db->events);
         self::assertSame(['acquire', 'release'], $db->sampleLocks);
+    }
+
+    public function testUncertainAcquisitionReleasesOnlyOurOwnLock(): void
+    {
+        foreach (['false', 'throw', 'held'] as $case) {
+            $db = new ImportDatabase();
+            $db->lockFailure = $case;
+            try {
+                (new SampleDataStore($db, 2, ['items']))->clear();
+                self::fail('An uncertain lock must refuse writes.');
+            } catch (\RuntimeException $error) {
+                self::assertStringContainsString('lock', $error->getMessage());
+            }
+            self::assertSame([], $db->events);
+            self::assertSame('held' === $case ? [] : ['acquire', 'release'], $db->sampleLocks);
+        }
     }
 
     public function testBusyModuleRefusesBothWritersBeforeDeletion(): void
@@ -252,7 +308,7 @@ final class PermissionImportTest extends TestCase
                 (new SampleDataStore($db, 2, ['items']))->load($this->directory, new ImportPermissionHandler($db));
                 self::fail('A fixture outside the sample folder must stop the import.');
             } catch (\RuntimeException $e) {
-                self::assertSame('Missing sample fixture for items.', $e->getMessage());
+                self::assertSame('Linked sample fixture for items.', $e->getMessage());
             }
             self::assertSame([], $db->events);
         } finally {
@@ -284,7 +340,7 @@ final class PermissionImportTest extends TestCase
                 (new \ReflectionMethod(TestdataSample::class, 'fixtureDirectory'))->invoke($sample);
                 self::fail('A sample folder outside the module folder must be refused.');
             } catch (\RuntimeException $e) {
-                self::assertSame('Missing or invalid module sample-data directory.', $e->getMessage());
+                self::assertSame('Linked sample data directories are not permitted.', $e->getMessage());
             }
         } finally {
             @unlink($module . '/testdata');
@@ -625,15 +681,60 @@ final class PermissionImportTest extends TestCase
         self::assertSame(self::outcome(), (new SampleDataStore(new ImportDatabase(), 2, ['042']))->clear());
     }
 
+    public function testExportWithoutAVariablePathStopsBeforeAnyWrite(): void
+    {
+        $db = new ImportDatabase();
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('XOOPS_VAR_PATH');
+        try {
+            (new SampleDataStore($db, 2, ['items']))->export($this->directory);
+        } finally {
+            self::assertSame([], $db->events);
+            self::assertSame(['.', '..'], scandir($this->directory));
+        }
+    }
+
+    public function testExportCapturesUploadsBeforeTheSnapshotOrReadLocksEnd(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['1']);
+        $root = $this->directory . '/testdata';
+        $dir = $root . '/english';
+        mkdir($dir, 0755, true);
+        $file = $this->directory . '/photo.txt';
+        try {
+            foreach (['InnoDB', 'MyISAM'] as $engine) {
+                file_put_contents($file, 'original');
+                $db = new ImportDatabase();
+                $db->engines['test_items'] = $engine;
+                $db->uploadToChange = $file;
+                $store = new SampleDataStore($db, 2, ['items'], $this->directory);
+                $published = $store->export($dir, '', '', ['items' => ['title' => '']]);
+                self::assertSame('later', file_get_contents($file));
+                self::assertSame('original', file_get_contents($published . '/uploads/photo.txt'), $engine);
+            }
+        } finally {
+            unset($GLOBALS['xoopsUser']);
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($root);
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($this->directory . '/data');
+            unlink($file);
+        }
+    }
+
     public function testAnExportIsPublishedWholeOrLeavesNothing(): void
     {
         $db = new ImportDatabase();
-        $store = new SampleDataStore($db, 2, ['items']);
+        mkdir($this->directory . '/data');
+        $store = new SampleDataStore($db, 2, ['items'], $this->directory);
         $published = $store->export($this->directory);
         try {
             self::assertStringStartsWith($this->directory . '/Exports-', $published);
             self::assertFileExists($published . '/items.yml');
             self::assertFileExists($published . '/group_permission.yml');
+            $manifest = json_decode(file_get_contents($published . '/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+            self::assertEquals(['items' => 1, 'group_permission' => 1], $manifest['rows']);
+            self::assertSame(basename($this->directory), $manifest['language']);
+            self::assertCount(1, glob($this->directory . '/data/moduletools-*.sha256') ?: []);
             self::assertSame([], glob($this->directory . '/.partial-*'));
             self::assertSame(['start', 'read:items', 'read:group_permission', 'rollback'], $db->events, 'read in one snapshot');
             // An import cannot write a generated column or gperm_id, so neither is exported.
@@ -654,6 +755,7 @@ final class PermissionImportTest extends TestCase
             self::assertSame([], glob($this->directory . '/.partial-*', GLOB_ONLYDIR) ?: [], 'staging removed');
             self::assertCount(1, glob($this->directory . '/Exports-*', GLOB_ONLYDIR) ?: [], 'earlier export kept');
         } finally {
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($this->directory . '/data');
             $folders = [...(glob($this->directory . '/Exports-*') ?: []), ...(glob($this->directory . '/.partial-*') ?: [])];
             foreach ($folders as $folder) {
                 \Xoops\Helpers\Utility\Filesystem::deleteDirectory($folder);
@@ -703,6 +805,7 @@ final class ImportDatabase
     public string $lockQuery = '';
     public bool $sampleBusy = false;
     public bool $lostAnswer = false;
+    public string $lockFailure = '';
     /** @var list<string> */
     public array $sampleLocks = [];
     /** SHOW COLUMNS returns its first column, then its fetch fails */
@@ -711,6 +814,7 @@ final class ImportDatabase
     public array $noDefault = [];
     /** ROLLBACK throws, as a connection that reports errors as exceptions does */
     public bool $rollbackThrows = false;
+    public ?string $uploadToChange = null;
     private int $errorNumber = 0;
 
     public function prefix(string $name): string { return 'test_' . $name; }
@@ -724,6 +828,9 @@ final class ImportDatabase
     {
         $table = preg_match('/`test_(\w+)`/', $sql, $m) ? $m[1] : '';
         $verb = strtolower(explode(' ', $sql)[0]);
+        if (null !== $this->uploadToChange && ('unlock' === $verb || ('rollback' === $verb && in_array('read:items', $this->events, true)))) {
+            file_put_contents($this->uploadToChange, 'later');
+        }
         if ($verb === 'start') {
             $this->events[] = 'start';
         } elseif (in_array($verb, ['commit', 'rollback'], true)) {
@@ -753,10 +860,18 @@ final class ImportDatabase
             }
         }
         $rows = [];
-        if (str_contains($sql, ' AS sample_lock')) {
+        if (str_contains($sql, ' AS already_held')) {
+            $rows[] = ['already_held' => (int) ('held' === $this->lockFailure)];
+        } elseif (str_contains($sql, ' AS sample_lock')) {
             $acquire = str_contains($sql, 'GET_LOCK');
             $this->lockQuery = $sql;
             $this->sampleLocks[] = $acquire ? 'acquire' : 'release';
+            if ($acquire && 'throw' === $this->lockFailure) {
+                throw new \RuntimeException('Query answer lost.');
+            }
+            if ($acquire && 'false' === $this->lockFailure) {
+                return false;
+            }
             if (!$acquire || !$this->lostAnswer) {
                 $rows[] = ['sample_lock' => $acquire && $this->sampleBusy ? 0 : 1];
             }
@@ -784,7 +899,7 @@ final class ImportDatabase
             $table = preg_match('/FROM `test_(\w+)`/', $sql, $m) ? $m[1] : '';
             $this->events[] = "read:$table";
             $rows[] = $table === 'items'
-                ? ['id' => '1', 'title' => 'One', 'slug' => 'one']
+                ? ['id' => '1', 'title' => null === $this->uploadToChange ? 'One' : basename($this->uploadToChange), 'slug' => 'one']
                 : ['gperm_id' => '5', 'gperm_groupid' => '1', 'gperm_itemid' => '3', 'gperm_modid' => '2', 'gperm_name' => 'view'];
         } elseif (str_contains($sql, 'parent_name')) {
             $table = preg_match("/'(test_\\w+)'/", $sql, $m) ? $m[1] : '';

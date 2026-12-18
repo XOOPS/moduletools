@@ -53,6 +53,13 @@ final class SampleFoldersTest extends TestCase
         self::assertDirectoryDoesNotExist($this->dir . '/uploads');
     }
 
+    public function testMissingConfirmedUploadsAreNotOptional(): void
+    {
+        $pairs = [[$this->dir . '/missing', $this->dir . '/uploads']];
+        self::assertSame($pairs, SampleFolders::copy($pairs, required: true));
+        self::assertSame([], SampleFolders::copy($pairs));
+    }
+
     public function testARefusedCopyOfAnExistingFolderIsReported(): void
     {
         // A module-only admin is not a webmaster, so the copier refuses.

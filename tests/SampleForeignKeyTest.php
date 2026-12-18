@@ -56,6 +56,9 @@ final class SampleForeignKeyTest extends TestCase
             }
             public function fetchArray($result): ?array
             {
+                if (str_contains($result, ' AS already_held')) {
+                    return ['already_held' => 0];
+                }
                 if (str_contains($result, ' AS sample_lock')) {
                     return ['sample_lock' => 1];
                 }

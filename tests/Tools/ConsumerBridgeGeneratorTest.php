@@ -53,6 +53,23 @@ SQL;
         self::assertSame('non-integer-primary-key', $tables['sample_meta']['skipReason']);
     }
 
+    public function testPreservesColumnModifiersAfterMultibyteDefaults(): void
+    {
+        // Each character contains 0x85, which byte-mode \R treats as a line break.
+        $default = "\u{0645}\u{0445}\u{00C5}\u{5145}";
+        $lines = [
+            'CREATE TABLE articles (',
+            '    id INT PRIMARY KEY,',
+            "    title VARCHAR(100) DEFAULT '$default' NOT NULL",
+            ');',
+        ];
+        $generator = new ConsumerBridgeGenerator();
+        foreach (["\n", "\r\n", "\r"] as $separator) {
+            $tables = $generator->parseSql(implode($separator, $lines));
+            self::assertFalse($tables['articles']['columns']['title']['nullable']);
+        }
+    }
+
     public function testParsesRealWorldTableTailsIndexLinesAndInlineKeys(): void
     {
         $sql = <<<'SQL'

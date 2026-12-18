@@ -6,6 +6,38 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-17
+
+### Added
+
+- Select sample sets by language and label. The export manifest records the module version, creation time and row counts by table. Named sets can include declared uploads. Import warns about version differences and still accepts older sets.
+- Delete a local export only when its receipt matches and its files are unchanged. Shipped sets are protected.
+- Generate seeded test data from a format 1 field map with optional `fakerphp/faker`. Both button renderers require Faker and a valid map. Generated email addresses use `example.invalid`.
+- Add rows or confirm Replace separately after reviewing the affected tables and rollback limits. Generation checks locale and schema support, refuses unsafe replacements and shares the module lock with imports and clears.
+
+### Fixed
+
+- Capture and verify referenced uploads before closing the export snapshot. Publish only after the snapshot or read locks close successfully.
+- Verify confirmed fixtures and named uploads again under the module lock. Copy required files before changing rows.
+- Create the receipt directory on first export and let administrators retry interrupted cleanup from the data sets page.
+- Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.
+- Check every replacement target for cascading deletes before clearing any table, including direct generator calls.
+- Recognize escaped YAML keys and keep punctuation in plain scalar values from masking duplicate keys.
+- Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
+- Validate DECIMAL precision, scale and sign for integer and quoted decimal literals and choices. Require quotes for fractional values.
+- Limit fixed tables to 1,000 rows each and check the combined limit of 10,000 unique and email values before planning.
+- Ask the database to compare bounded batches of Add candidates using the target column's collation. Reserve email addresses separately for each column.
+- The new RowWriterInterface requires assertNoDeleteCascade and availableValues. ColumnInfo accepts optional collation metadata.
+- Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.
+- Accept dotted upload names in named sets and discard the export receipt if publication fails.
+- Escape form errors once and defer the selector and styles until the admin page renders.
+- Preserve SQL column modifiers after multibyte defaults in the consumer bridge generator.
+
+### Compatibility
+
+- API 1.4.0 adds sample selection and generation. Existing consumers remain supported.
+- Require `xoops/xmf` ^1.4.2 to preserve multibyte text when reading wrapped YAML.
+
 ## [1.8.2] — 2026-12-15
 
 ### Fixed

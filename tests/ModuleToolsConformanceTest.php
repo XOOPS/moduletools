@@ -48,16 +48,16 @@ final class ModuleToolsConformanceTest extends TestCase
 
     public function testPublishedVersionsAndRuntimeCompatibility(): void
     {
-        self::assertSame('1.8.2', Bootstrap::VERSION);
-        self::assertSame('1.3.0', Bootstrap::API_VERSION);
-        self::assertSame('1.3.0', Bootstrap::apiVersion());
-        $ready = Bootstrap::checkRuntime('1.3.0', '1.8.2');
-        self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.8.2', 'api_version' => '1.3.0'], $ready);
-        $future = Bootstrap::checkRuntime('1.4.0', '1.8.2');
+        self::assertSame('1.9.0', Bootstrap::VERSION);
+        self::assertSame('1.4.0', Bootstrap::API_VERSION);
+        self::assertSame('1.4.0', Bootstrap::apiVersion());
+        $ready = Bootstrap::checkRuntime('1.4.0', '1.9.0');
+        self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.9.0', 'api_version' => '1.4.0'], $ready);
+        $future = Bootstrap::checkRuntime('1.5.0', '1.9.0');
         self::assertFalse($future['ok']);
-        self::assertSame(['1.8.2', '1.3.0'], [$future['module_version'], $future['api_version']]);
+        self::assertSame(['1.9.0', '1.4.0'], [$future['module_version'], $future['api_version']]);
         self::assertCount(1, $future['errors']);
-        self::assertStringContainsString('1.4.0', $future['errors'][0]);
+        self::assertStringContainsString('1.5.0', $future['errors'][0]);
     }
 
     /** Exercise the real loader with distinguishable site and English catalogs. */
