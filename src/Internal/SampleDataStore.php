@@ -38,6 +38,8 @@ final readonly class SampleDataStore
     /** @var list<string> */
     private array $tables;
 
+    private XoopsDbRowWriter $writer;
+
     /** @param array<int|string, mixed> $tables the manifest's table names; its keys are ignored */
     public function __construct(
         private object $db,
@@ -45,6 +47,7 @@ final readonly class SampleDataStore
         array $tables,
         private ?string $varPath = null,
     ) {
+        $this->writer = new XoopsDbRowWriter($db);
         if ($moduleId < 1) {
             throw new \RuntimeException('The module has no valid sample-data manifest.');
         }
@@ -376,7 +379,7 @@ final readonly class SampleDataStore
             if ($expected !== $engine) {
                 throw new \RuntimeException("The storage engine for $table changed. Review the replacement again.");
             }
-            if ($engine !== 'MYISAM' && !$this->assertNoDeleteCascade($table)) {
+            if ($engine !== 'MYISAM' && !$this->writer->assertNoDeleteCascade($table)) {
                 throw new \RuntimeException("Cannot verify incoming foreign keys for $table. Replace requires access to the full InnoDB catalog (PROCESS). No data was changed.");
             }
         }
@@ -390,7 +393,7 @@ final readonly class SampleDataStore
                 $this->checkReplacement($map, $confirmedEngines);
             }
 
-            return (new Generator(new XoopsDbRowWriter($this->db)))->generate($map, $request, $confirmedEngines);
+            return (new Generator($this->writer))->generate($map, $request, $confirmedEngines);
         });
     }
 
@@ -481,7 +484,7 @@ final readonly class SampleDataStore
                 // Only InnoDB tables have foreign keys; a table of unknown engine is checked too.
                 // Foreign keys that cannot be read keep the transaction: an InnoDB cascade inside it
                 // is rolled back with it, so leaving it would only lose that protection.
-                if (!isset($untransacted[$table]) && !$this->assertNoDeleteCascade($table)) {
+                if (!isset($untransacted[$table]) && !$this->writer->assertNoDeleteCascade($table)) {
                     $unverified[] = $table;
                 }
                 $fields = $this->columns($table);
@@ -705,60 +708,6 @@ final readonly class SampleDataStore
             }
         }
         return null;
-    }
-
-    /**
-     * Refuses when deleting from the table can cascade into another table (ON DELETE CASCADE,
-     * SET NULL or SET DEFAULT). Reads the InnoDB catalog, which also shows child tables in
-     * schemas the account cannot see but needs the global PROCESS privilege; without it, the
-     * referential constraints the account can see. MySQL leaves out of those the child tables the
-     * account has no privilege on, so without PROCESS a cascade from such a table, for instance in
-     * another schema, is not detected.
-     *
-     * @return bool false when only partial or no metadata is available
-     */
-    private function assertNoDeleteCascade(string $table): bool
-    {
-        $child = $this->cascadingChildFromCatalog($table) ?? $this->cascadingChildFromConstraints($table);
-        if ($child === null) {
-            return false;
-        }
-        if ($child !== '') {
-            throw new \RuntimeException("Sample replacement refused: deleting from $table can change rows in "
-                . $child . '. No sample rows were modified.');
-        }
-        return true;
-    }
-
-    /** @return null|string a child table (schema/table), '' for none, null when the catalog cannot be read */
-    private function cascadingChildFromCatalog(string $table): ?string
-    {
-        $catalog = str_contains(strtolower($this->db->getServerVersion()), 'mariadb') ? 'INNODB_SYS_' : 'INNODB_';
-        $name = $this->db->quote($this->db->prefix($table));
-        // Bits 4/8/32 concern UPDATE; bit 16 is DELETE NO ACTION. Refuse any other action.
-        $row = $this->firstRow("SELECT parent.NAME AS parent_name, fk.FOR_NAME AS child_name"
-            . " FROM information_schema.{$catalog}TABLES parent"
-            . " LEFT JOIN information_schema.{$catalog}FOREIGN fk ON BINARY fk.REF_NAME = BINARY parent.NAME"
-            . " AND (fk.TYPE IS NULL OR (fk.TYPE & ~60) <> 0)"
-            . " WHERE BINARY parent.NAME = BINARY CONCAT(DATABASE(), '/', $name) LIMIT 1");
-        // Without PROCESS the query fails; a catalog that does not list the table answers nothing.
-        if ($row === false || !isset($row['parent_name']) || !array_key_exists('child_name', $row)) {
-            return null;
-        }
-        return (string) $row['child_name'];
-    }
-
-    /** @return null|string a visible cascading child, or null when absence cannot be verified */
-    private function cascadingChildFromConstraints(string $table): ?string
-    {
-        $name = $this->db->quote($this->db->prefix($table));
-        // Always one row (child_name NULL when no key cascades), so a missing row is a failed read,
-        // not "none": core's fetchArray() gives false for both.
-        $row = $this->firstRow("SELECT (SELECT CONCAT(CONSTRAINT_SCHEMA, '/', TABLE_NAME) FROM information_schema.REFERENTIAL_CONSTRAINTS"
-            . " WHERE UNIQUE_CONSTRAINT_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = $name"
-            . " AND DELETE_RULE NOT IN ('RESTRICT', 'NO ACTION') LIMIT 1) AS child_name");
-        // An empty result here only rules out the children visible to this account.
-        return isset($row['child_name']) ? (string) $row['child_name'] : null;
     }
 
     /**

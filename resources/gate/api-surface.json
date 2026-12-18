@@ -10410,6 +10410,23 @@
             "constants": [],
             "properties": [],
             "methods": {
+                "assertNoDeleteCascade": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
                 "beginTransaction": {
                     "static": false,
                     "by_ref": false,
@@ -10791,6 +10808,23 @@
                     "return_type": null,
                     "throws": [],
                     "documented_false_or_null": false
+                },
+                "assertNoDeleteCascade": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": true
                 },
                 "beginTransaction": {
                     "static": false,

@@ -140,7 +140,14 @@ final readonly class Generator
                 throw new GeneratorException('A table changed storage engine before generation.');
             }
             if (GenerationMode::Replace === $request->mode) {
-                foreach ($map->replaceableTables() as $tableSpec) {
+                $targets = $map->replaceableTables();
+                foreach ($targets as $tableSpec) {
+                    $table = $tableSpec->name();
+                    if ('MYISAM' !== ($untransacted[$table] ?? null) && !$this->writer->assertNoDeleteCascade($table)) {
+                        throw new GeneratorException("Cannot verify incoming foreign keys for $table. Replace requires access to the full InnoDB catalog (PROCESS). No data was changed.");
+                    }
+                }
+                foreach ($targets as $tableSpec) {
                     $this->writer->clearTable($tableSpec->name());
                     $clearedTables[] = $tableSpec->name();
                 }

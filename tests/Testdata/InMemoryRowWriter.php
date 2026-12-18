@@ -92,6 +92,11 @@ final class InMemoryRowWriter implements RowWriterInterface
         return $this->engines[$table] ?? null;
     }
 
+    public function assertNoDeleteCascade(string $table): bool
+    {
+        return true;
+    }
+
     public function beginTransaction(): void
     {
         $this->inTransaction = true;

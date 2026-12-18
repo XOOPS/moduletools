@@ -601,6 +601,7 @@ spl_autoload_register(static function (string \$class): void {
 });
 \$writer = new class implements \\Xoops\\ModuleTools\\Testdata\\RowWriterInterface {
     public function getStorageEngine(string \$t): ?string { return 'INNODB'; }
+    public function assertNoDeleteCascade(string \$t): bool { return true; }
     public function getTableColumns(string \$t): array { return []; }
     public function fetchColumnValues(string \$t, string \$c): array { return []; }
     public function beginTransaction(): void {}

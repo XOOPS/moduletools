@@ -32,6 +32,9 @@ interface RowWriterInterface
      */
     public function getStorageEngine(string $table): ?string;
 
+    /** Throw for a cascading delete. Return false if full visibility cannot be established. */
+    public function assertNoDeleteCascade(string $table): bool;
+
     public function beginTransaction(): void;
 
     public function commit(): void;

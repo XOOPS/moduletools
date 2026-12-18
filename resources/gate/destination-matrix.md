@@ -601,6 +601,7 @@
 | `Xoops\ModuleTools\Testdata\GeneratorException::clearedTables()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\GeneratorException::rowsInserted()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\RowWriterInterface` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
+| `Xoops\ModuleTools\Testdata\RowWriterInterface::assertNoDeleteCascade()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\RowWriterInterface::beginTransaction()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\RowWriterInterface::clearTable()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\RowWriterInterface::commit()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
@@ -630,6 +631,7 @@
 | `Xoops\ModuleTools\Testdata\TableSpec::usesRequestCount()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\XoopsDbRowWriter` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\XoopsDbRowWriter::__construct()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
+| `Xoops\ModuleTools\Testdata\XoopsDbRowWriter::assertNoDeleteCascade()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\XoopsDbRowWriter::beginTransaction()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\XoopsDbRowWriter::clearTable()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |
 | `Xoops\ModuleTools\Testdata\XoopsDbRowWriter::commit()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/XoopsDbRowWriterTest.php` |

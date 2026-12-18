@@ -6,13 +6,26 @@ namespace Xoops\ModuleTools\Tests\Testdata;
 
 use PHPUnit\Framework\TestCase;
 use Xoops\ModuleTools\Testdata\ColumnInfo;
+use Xoops\ModuleTools\Testdata\FieldMap;
+use Xoops\ModuleTools\Testdata\GenerationMode;
+use Xoops\ModuleTools\Testdata\GenerationRequest;
+use Xoops\ModuleTools\Testdata\Generator;
+use Xoops\ModuleTools\Testdata\GeneratorException;
 use Xoops\ModuleTools\Testdata\XoopsDbRowWriter;
 
 final class XoopsDbRowWriterTest extends TestCase
 {
-    public function testReadsColumnsEngineExistingValuesAndWritesRows(): void
+    private function database(): object
     {
-        $db = new class {
+        return new class {
+            public bool $catalogVisible = true;
+            public ?string $child = null;
+
+            public function getServerVersion(): string
+            {
+                return '8.4';
+            }
+
             /** @var list<string> */
             public array $executed = [];
 
@@ -48,7 +61,17 @@ final class XoopsDbRowWriterTest extends TestCase
             {
                 $this->queried[] = $sql;
                 $id = $this->nextHandle++;
-                if (str_starts_with($sql, 'SHOW FULL COLUMNS FROM `xo_items`')) {
+                if (str_contains($sql, 'information_schema.INNODB_TABLES')) {
+                    if (!$this->catalogVisible) {
+                        return false;
+                    }
+                    $this->results[$id] = [[
+                        'parent_name' => 'site/xo_items',
+                        'child_name' => str_contains($sql, "'xo_items'") ? $this->child : null,
+                    ]];
+                    return $id;
+                }
+                if (str_starts_with($sql, 'SHOW FULL COLUMNS FROM ')) {
                     $this->results[$id] = [
                         ['Field' => 'id', 'Type' => 'int unsigned', 'Null' => 'NO', 'Default' => null, 'Extra' => 'auto_increment'],
                         ['Field' => 'title', 'Type' => 'varchar(80)', 'Null' => 'NO', 'Default' => null, 'Extra' => ''],
@@ -91,7 +114,44 @@ final class XoopsDbRowWriterTest extends TestCase
                 return 0;
             }
         };
+    }
 
+    public function testDirectReplaceChecksEveryTargetBeforeAnyDelete(): void
+    {
+        $map = FieldMap::fromYaml(<<<'YAML'
+format: 1
+module: demo
+locales: {english: en_US}
+tables:
+  - name: items
+    key: id
+    rows: count
+    fields: {title: example}
+  - {name: detail, rows: empty}
+YAML);
+        $request = new GenerationRequest('demo', 1, 'english', GenerationMode::Replace);
+
+        foreach ([true, false] as $visible) {
+            $db = $this->database();
+            $db->catalogVisible = $visible;
+            $db->child = 'other/unmapped';
+            try {
+                (new Generator(new XoopsDbRowWriter($db)))->generate($map, $request);
+                self::fail('A direct replacement must require verified cascade safety.');
+            } catch (GeneratorException $error) {
+                self::assertStringContainsString($visible ? 'other/unmapped' : 'PROCESS', $error->getMessage());
+                self::assertDoesNotMatchRegularExpression('/DELETE|INSERT/', implode(' ', $db->executed));
+            }
+        }
+
+        $db = $this->database();
+        $result = (new Generator(new XoopsDbRowWriter($db)))->generate($map, $request);
+        self::assertSame(['detail', 'items'], $result->clearedTables);
+    }
+
+    public function testReadsColumnsEngineExistingValuesAndWritesRows(): void
+    {
+        $db = $this->database();
         $writer = new XoopsDbRowWriter($db);
 
         $columns = $writer->getTableColumns('items');

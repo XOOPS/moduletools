@@ -20,6 +20,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Verify confirmed fixtures and named uploads again under the module lock. Copy required files before changing rows.
 - Create the receipt directory on first export and let administrators retry interrupted cleanup from the data sets page.
 - Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.
+- Check every replacement target for cascading deletes before clearing any table, including direct generator calls.
 - Recognize escaped YAML keys and keep punctuation in plain scalar values from masking duplicate keys.
 - Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
 - Limit fixed tables to 1,000 rows each and check the combined limit of 10,000 unique and email values before planning.
