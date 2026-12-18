@@ -198,15 +198,14 @@ final readonly class SampleSets
     }
 
     /**
-     * Publish the completed set and retain its receipt only on success.
+     * Capture referenced uploads alongside the fixtures and return the manifest fingerprint.
      *
      * @param array<string, array<string, string>> $uploads Table => column => relative upload folder.
      */
-    public function publish(string $staging, string $published, string $label, string $version, array $uploads = []): void
+    public function stageManifest(string $staging, string $label, string $version, array $uploads = []): string
     {
         $rows = [];
-        $language = basename(dirname($published));
-        $id = $language . '/' . basename($published);
+        $language = basename(dirname($staging));
         $files = [];
         $checksums = [];
         foreach (scandir($staging) ?: [] as $name) {
@@ -236,6 +235,13 @@ final readonly class SampleSets
         if ([] === $rows || strlen($manifest) > 65536 || file_put_contents($staging . '/manifest.json', $manifest) !== strlen($manifest)) {
             throw new \RuntimeException('Cannot write the export manifest.');
         }
+        return hash('sha256', $manifest);
+    }
+
+    /** Publish only once the read transaction or table locks have closed successfully. */
+    public function publish(string $staging, string $published, string $fingerprint): void
+    {
+        $id = basename(dirname($published)) . '/' . basename($published);
         $receipt = $this->receipt($id);
         if (!is_dir($this->receipts) && !@mkdir($this->receipts, 0700) && !is_dir($this->receipts)) {
             throw new \RuntimeException('Cannot create the sample export receipt directory.');
@@ -249,7 +255,7 @@ final readonly class SampleSets
         }
         try {
             try {
-                if (fwrite($handle, hash('sha256', $manifest)) !== 64) {
+                if (fwrite($handle, $fingerprint) !== 64) {
                     throw new \RuntimeException('Cannot register the local export.');
                 }
             } finally {
@@ -276,12 +282,13 @@ final readonly class SampleSets
             !Webmaster::isCurrentUser() || !self::validAsset($relative) || !is_file($file)
             || !Filesystem::isWithin($file, $source) || PathContainment::isLink($source) || PathContainment::isLink($file)
             || !$this->safe($target) || (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true))
-            || !copy($file, $target)
+            || false === ($hash = hash_file('sha256', $file)) || !copy($file, $target)
+            || $hash !== hash_file('sha256', $target) || $hash !== hash_file('sha256', $file)
         ) {
             throw new \RuntimeException('Cannot export a referenced upload.');
         }
 
-        return (string) hash_file('sha256', $target);
+        return $hash;
     }
 
     /** @return list<array{string, string}> */

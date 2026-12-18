@@ -17,6 +17,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 
+- Capture and verify referenced uploads before closing the export snapshot. Publish only after the snapshot or read locks close successfully.
 - Verify confirmed fixtures and named uploads again under the module lock. Copy required files before changing rows.
 - Create the receipt directory on first export and let administrators retry interrupted cleanup from the data sets page.
 - Check incoming foreign keys before offering Replace and stop if a storage engine changes after confirmation.

@@ -694,6 +694,33 @@ final class PermissionImportTest extends TestCase
         }
     }
 
+    public function testExportCapturesUploadsBeforeTheSnapshotOrReadLocksEnd(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['1']);
+        $root = $this->directory . '/testdata';
+        $dir = $root . '/english';
+        mkdir($dir, 0755, true);
+        $file = $this->directory . '/photo.txt';
+        try {
+            foreach (['InnoDB', 'MyISAM'] as $engine) {
+                file_put_contents($file, 'original');
+                $db = new ImportDatabase();
+                $db->engines['test_items'] = $engine;
+                $db->uploadToChange = $file;
+                $store = new SampleDataStore($db, 2, ['items'], $this->directory);
+                $published = $store->export($dir, '', '', ['items' => ['title' => '']]);
+                self::assertSame('later', file_get_contents($file));
+                self::assertSame('original', file_get_contents($published . '/uploads/photo.txt'), $engine);
+            }
+        } finally {
+            unset($GLOBALS['xoopsUser']);
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($root);
+            \Xoops\Helpers\Utility\Filesystem::deleteDirectory($this->directory . '/data');
+            unlink($file);
+        }
+    }
+
     public function testAnExportIsPublishedWholeOrLeavesNothing(): void
     {
         $db = new ImportDatabase();
@@ -787,6 +814,7 @@ final class ImportDatabase
     public array $noDefault = [];
     /** ROLLBACK throws, as a connection that reports errors as exceptions does */
     public bool $rollbackThrows = false;
+    public ?string $uploadToChange = null;
     private int $errorNumber = 0;
 
     public function prefix(string $name): string { return 'test_' . $name; }
@@ -800,6 +828,9 @@ final class ImportDatabase
     {
         $table = preg_match('/`test_(\w+)`/', $sql, $m) ? $m[1] : '';
         $verb = strtolower(explode(' ', $sql)[0]);
+        if (null !== $this->uploadToChange && ('unlock' === $verb || ('rollback' === $verb && in_array('read:items', $this->events, true)))) {
+            file_put_contents($this->uploadToChange, 'later');
+        }
         if ($verb === 'start') {
             $this->events[] = 'start';
         } elseif (in_array($verb, ['commit', 'rollback'], true)) {
@@ -868,7 +899,7 @@ final class ImportDatabase
             $table = preg_match('/FROM `test_(\w+)`/', $sql, $m) ? $m[1] : '';
             $this->events[] = "read:$table";
             $rows[] = $table === 'items'
-                ? ['id' => '1', 'title' => 'One', 'slug' => 'one']
+                ? ['id' => '1', 'title' => null === $this->uploadToChange ? 'One' : basename($this->uploadToChange), 'slug' => 'one']
                 : ['gperm_id' => '5', 'gperm_groupid' => '1', 'gperm_itemid' => '3', 'gperm_modid' => '2', 'gperm_name' => 'view'];
         } elseif (str_contains($sql, 'parent_name')) {
             $table = preg_match("/'(test_\\w+)'/", $sql, $m) ? $m[1] : '';

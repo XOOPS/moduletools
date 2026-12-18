@@ -38,6 +38,10 @@ them. If cleanup stops, restore access and use Retry deletion on the data sets p
 Pending sets stay out of the import selector. The retry checks its own form
 token, the private receipt and all remaining files.
 
+Pause module writes during export. Referenced uploads are copied and checked
+while the database snapshot or read locks are active. A database transaction
+cannot freeze independent filesystem changes.
+
 Back up the database and upload folder first. Import rechecks the confirmed
 fixtures and named uploads, then copies files before replacing rows. Deletion
 waits for the same module lock. A failed copy stops the row changes. Files

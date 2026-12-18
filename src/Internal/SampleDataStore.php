@@ -599,8 +599,12 @@ final readonly class SampleDataStore
             throw new \RuntimeException('Unable to create a sample export directory.');
         }
         try {
-            $this->exportInto($staging);
-            $catalog->publish($staging, $published, $label, $version, $uploads);
+            $capture = function (array $tables) use ($catalog, $staging, $label, $version, $uploads): string {
+                $this->writeFixtures($staging, $tables);
+                return $catalog->stageManifest($staging, $label, $version, $uploads);
+            };
+            $fingerprint = $this->exportSnapshot($capture);
+            $catalog->publish($staging, $published, $fingerprint);
         } catch (\Throwable $failure) {
             // Only this call's staging folder; a published folder no longer has that name.
             if (!Filesystem::deleteDirectory($staging) && is_dir($staging)) {
@@ -612,7 +616,8 @@ final readonly class SampleDataStore
         return $published;
     }
 
-    private function exportInto(string $staging): void
+    /** @param callable(list<string>): string $capture */
+    private function exportSnapshot(callable $capture): string
     {
         $tables = [...$this->tables, 'group_permission'];
         $this->startExportSnapshot();
@@ -624,21 +629,19 @@ final readonly class SampleDataStore
                 }
             }
             if ($transactional) {
-                $this->writeFixtures($staging, $tables);
+                return $capture($tables);
             }
         } finally {
             $this->execute(self::ROLLBACK, 'close the sample export snapshot');
         }
 
-        if (!$transactional) {
-            // A consistent read does not cover MyISAM. Lock every table together.
-            $locks = array_map(fn (string $table): string => $this->quotedTable($table) . ' READ', $tables);
-            $this->execute('LOCK TABLES ' . implode(', ', $locks), 'lock legacy tables for a consistent export');
-            try {
-                $this->writeFixtures($staging, $tables);
-            } finally {
-                $this->execute('UNLOCK TABLES', 'unlock legacy sample tables');
-            }
+        // A consistent read does not cover MyISAM. Lock every table together.
+        $locks = array_map(fn (string $table): string => $this->quotedTable($table) . ' READ', $tables);
+        $this->execute('LOCK TABLES ' . implode(', ', $locks), 'lock legacy tables for a consistent export');
+        try {
+            return $capture($tables);
+        } finally {
+            $this->execute('UNLOCK TABLES', 'unlock legacy sample tables');
         }
     }
 

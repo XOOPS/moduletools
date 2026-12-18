@@ -68,7 +68,7 @@ final class SampleSetsTest extends TestCase
         $stage = $this->root . '/english/.partial';
         mkdir($stage);
         file_put_contents($stage . '/items.yml', "- id: 42\n");
-        $this->sets->publish($stage, $dir, 'My <set>', '2.0 RC1');
+        $this->sets->publish($stage, $dir, $this->sets->stageManifest($stage, 'My <set>', '2.0 RC1'));
         return $dir;
     }
 
@@ -84,7 +84,7 @@ final class SampleSetsTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Unable to publish the sample export.');
         try {
-            $this->sets->publish($stage, $occupied, 'Test', '2.0');
+            $this->sets->publish($stage, $occupied, $this->sets->stageManifest($stage, 'Test', '2.0'));
         } finally {
             self::assertSame($before, glob($this->tmp . '/*.sha256'));
             self::assertTrue($this->sets->resolve(self::ID)['local']);
@@ -271,7 +271,8 @@ final class SampleSetsTest extends TestCase
         file_put_contents($this->tmp . '/images/other.txt', 'unrelated');
         $sets = new SampleSets($root, $this->tmp);
         try {
-            $sets->publish($stage, $dir, '', '2.0', ['items' => ['filename' => 'images']]);
+            $hash = $sets->stageManifest($stage, '', '2.0', ['items' => ['filename' => 'images']]);
+            $sets->publish($stage, $dir, $hash);
             self::assertSame('keep', file_get_contents($dir . '/uploads/images/' . $logo));
             self::assertSame('document', file_get_contents($dir . '/uploads/images/v1.2.pdf'));
             self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');
