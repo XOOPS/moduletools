@@ -53,11 +53,10 @@ final class EmailProviderTest extends TestCase
 
     public function testRegisterExistingPreventsCollisionsAndRespectsMaxLength(): void
     {
-        $faker = Factory::create('en_US');
-        $faker->seed(7);
-        $provider = new EmailProvider($faker);
-
+        $provider = new EmailProvider();
         $seededFirst = $provider->generate(20);
+        $provider->reset();
+        self::assertSame($seededFirst, $provider->generate(20));
         $provider->reset();
         $provider->registerExisting([$seededFirst]);
 
