@@ -254,6 +254,42 @@ final class SampleSetsTest extends TestCase
         self::assertFileExists($this->root . '/uploads/items.yml');
     }
 
+    public function testMissingUploadStopsExportWithRemedyAndDebugDetail(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, ['1']);
+        $GLOBALS['xoopsLogger'] = $logger = new class {
+            public string $entry = '';
+
+            public function addExtra(string $label, string $message): void
+            {
+                $this->entry = $message;
+            }
+        };
+        $stage = $this->root . '/english/.partial';
+        mkdir($stage);
+        file_put_contents($stage . '/items.yml', "- filename: missing.jpg\n");
+        try {
+            $this->sets->stageManifest($stage, '', '2.0', ['items' => ['filename' => 'images']]);
+            self::fail('Missing upload accepted.');
+        } catch (\RuntimeException $failure) {
+            self::assertStringContainsString('images/missing.jpg', $failure->getMessage());
+            self::assertStringContainsString('delete the record', $failure->getMessage());
+            self::assertStringContainsString($failure->getMessage(), $logger->entry);
+            self::assertStringContainsString($stage, $logger->entry);
+        } finally {
+            unset($GLOBALS['xoopsUser'], $GLOBALS['xoopsLogger']);
+        }
+    }
+
+    public function testSampleControlsGroupTheExportAndKeepDeleteDisabled(): void
+    {
+        $html = $this->form->render($this->sets, 'english', '?op=datasets');
+        self::assertStringContainsString('class="xo-sd-export"', $html);
+        self::assertStringContainsString('value="delete" disabled', $html);
+        self::assertStringContainsString('value="export"', $html);
+    }
+
     public function testNamedSetOwnsOnlyTheReferencedUploads(): void
     {
         defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');

@@ -44,7 +44,7 @@ final readonly class SampleSetForm
     {
         $sets = $catalog->scan();
         $selected = isset($sets[$language]) ? $language : (isset($sets['english']) ? 'english' : array_key_first($sets));
-        $html = '<form class="xo-sampledata" method="post" action="' . HtmlBuilder::escape($url) . '">'
+        $html = SampleButtons::style() . '<form class="xo-sampledata" method="post" action="' . HtmlBuilder::escape($url) . '">'
             . $this->hidden('XOOPS_TOKEN_REQUEST', $this->security->createToken(0, $this->scope()));
         if (null !== $selected) {
             $html .= '<label>' . $this->label('SET') . ' <select name="dataset"'
@@ -68,14 +68,14 @@ final readonly class SampleSetForm
         $retry = '';
         foreach ($catalog->pendingDeletions() as $id => $hash) {
             $scope = '_retry_' . hash('sha256', $id . $hash);
-            $retry .= '<form method="post" action="' . HtmlBuilder::escape($url) . '">'
+            $retry .= '<form class="xo-sampledata" method="post" action="' . HtmlBuilder::escape($url) . '">'
                 . $this->hidden('XOOPS_TOKEN_REQUEST', $this->security->createToken(0, $this->scope() . $scope))
                 . $this->hidden('task', 'retry') . $this->hidden('dataset', $id)
                 . '<button type="submit">' . $this->label('RETRY') . ' ' . HtmlBuilder::escape($id) . '</button></form>';
         }
 
-        return $html . '<label>' . $this->label('LABEL') . ' <input name="label" maxlength="100"></label> '
-            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></form>' . $retry;
+        return $html . '<span class="xo-sd-export"><label>' . $this->label('LABEL') . ' <input name="label" maxlength="100"></label> '
+            . '<button type="submit" name="task" value="export">' . $this->label('EXPORT') . '</button></span></form>' . $retry;
     }
 
     /** @param array<string, mixed> $post */
@@ -121,9 +121,9 @@ final readonly class SampleSetForm
             }
         }
 
-        return '<form method="post" action="?op=datasets"><p role="alert">' . $message . '</p>'
+        return SampleButtons::style() . '<form class="xo-sampledata" method="post" action="?op=datasets"><p role="alert">' . $message . '</p>'
             . $this->hidden('task', $task) . $this->hidden('dataset', $id) . $this->hidden('confirm', '1')
             . $this->hidden('XOOPS_TOKEN_REQUEST', $this->security->createToken(0, $this->scope() . $scope))
-            . '<button type="submit">' . $this->label('CONFIRM') . '</button></form>';
+            . '<button type="submit" class="' . ('delete' === $task ? 'xo-sd-btn--danger' : '') . '">' . $this->label('CONFIRM') . '</button></form>';
     }
 }
