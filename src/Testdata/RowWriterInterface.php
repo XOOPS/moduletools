@@ -54,10 +54,10 @@ interface RowWriterInterface
     public function insertRow(string $table, array $values): int;
 
     /**
-     * Fetch existing non-null values from a single column of an unprefixed table (used to seed
-     * uniqueness tracking in Add mode).
+     * Return only candidates absent under the column's own equality rules, in input order.
      *
+     * @param list<string> $candidates
      * @return list<string>
      */
-    public function fetchColumnValues(string $table, string $column): array;
+    public function availableValues(string $table, string $column, array $candidates): array;
 }

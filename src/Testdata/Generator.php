@@ -375,55 +375,50 @@ final readonly class Generator
      */
     private function prepareUniquenessState(FieldMap $map, GenerationRequest $request, \Faker\Generator $faker, array $columns): array
     {
-        $mode = $request->mode;
         $uniqueValues = [];
-
         foreach ($map->generatedTables() as $tableSpec) {
-            $tableName = $tableSpec->name();
-            foreach ($tableSpec->fields() as $columnName => $fieldSpec) {
-                if (FieldSpec::KIND_UNIQUE === $fieldSpec->kind()) {
-                    $key = $tableName . '.' . $columnName;
-                    $used = [];
-                    $prefix = $fieldSpec->uniquePrefix();
-                    if (GenerationMode::Add === $mode) {
-                        $pattern = '/^' . \preg_quote($prefix, '/') . '-([1-9][0-9]*)$/';
-                        if ($columns[$tableName][$columnName]->comparesCaseInsensitively()) {
-                            $pattern .= 'i';
-                        }
-                        foreach ($this->writer->fetchColumnValues($tableName, $columnName) as $existing) {
-                            if (1 === \preg_match($pattern, $existing, $m)) {
-                                $used[(int) $m[1]] = true;
-                            }
-                        }
-                    }
-                    $count = $tableSpec->resolveRowCount($request->count);
-                    $uniqueValues[$key] = [];
-                    for ($n = 1; count($uniqueValues[$key]) < $count; ++$n) {
-                        if (isset($used[$n])) {
+            $table = $tableSpec->name();
+            $count = $tableSpec->resolveRowCount($request->count);
+            foreach ($tableSpec->fields() as $column => $field) {
+                if (!\in_array($field->kind(), [FieldSpec::KIND_UNIQUE, FieldSpec::KIND_EMAIL], true)) {
+                    continue;
+                }
+                $info = $columns[$table][$column];
+                $key = $table . '.' . $column;
+                $emails = FieldSpec::KIND_EMAIL === $field->kind() ? new EmailProvider($faker) : null;
+                $values = [];
+                $attempts = 0;
+                while (\count($values) < $count) {
+                    $needed = $count - \count($values);
+                    $batch = [];
+                    // Probe ahead for dense sequences. Never exhaust a narrow email column speculatively.
+                    $limit = \min(64, null === $emails ? \max($needed, $attempts) : $needed);
+                    while (\count($batch) < $limit && $attempts < self::MAX_PLANNED_VALUES) {
+                        ++$attempts;
+                        if (null !== $emails) {
+                            $batch[] = $emails->generate($info->maxLength ?? \PHP_INT_MAX);
                             continue;
                         }
-                        $value = $prefix . '-' . $n;
-                        if (!$columns[$tableName][$columnName]->fitsValue($value)) {
-                            throw new GeneratorException("Unique sequence exceeds the length of $key.");
+                        $value = $field->uniquePrefix() . '-' . $attempts;
+                        if (!$info->fitsValue($value)) {
+                            if ([] === $batch) {
+                                throw new GeneratorException("Unique sequence exceeds the length of $key.");
+                            }
+                            break;
                         }
-                        $uniqueValues[$key][] = $value;
+                        $batch[] = $value;
                     }
-                } elseif (FieldSpec::KIND_EMAIL === $fieldSpec->kind()) {
-                    // Each column keeps its own reservation set. The field map does not
-                    // declare a cross-column unique key, so one column must not consume
-                    // addresses that only another column already holds.
-                    $provider = new EmailProvider($faker);
-                    if (GenerationMode::Add === $mode) {
-                        $provider->registerExisting($this->writer->fetchColumnValues($tableName, $columnName));
+                    if ([] === $batch) {
+                        throw new GeneratorException("Candidate search limit reached for $key. No rows were written.");
                     }
-                    $key = $tableName . '.' . $columnName;
-                    $length = $columns[$tableName][$columnName]->maxLength ?? \PHP_INT_MAX;
-                    $count = $tableSpec->resolveRowCount($request->count);
-                    $uniqueValues[$key] = [];
-                    for ($i = 0; $i < $count; ++$i) {
-                        $uniqueValues[$key][] = $provider->generate($length);
+                    if (GenerationMode::Add === $request->mode) {
+                        $batch = $this->writer->availableValues($table, $column, $batch);
+                    }
+                    foreach (\array_slice($batch, 0, $needed) as $value) {
+                        $values[] = $value;
                     }
                 }
+                $uniqueValues[$key] = $values;
             }
         }
 

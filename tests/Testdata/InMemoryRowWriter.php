@@ -163,19 +163,26 @@ final class InMemoryRowWriter implements RowWriterInterface
         return $id;
     }
 
+    /** @var list<int> */
+    public array $candidateBatchSizes = [];
+
     /**
+     * @param list<string> $candidates
      * @return list<string>
      */
-    public function fetchColumnValues(string $table, string $column): array
+    public function availableValues(string $table, string $column, array $candidates): array
     {
-        $out = [];
-        foreach ($this->rows[$table] ?? [] as $row) {
-            if (isset($row[$column]) && is_scalar($row[$column])) {
-                $out[] = (string) $row[$column];
-            }
+        $this->candidateBatchSizes[] = count($candidates);
+        $fold = $this->schemas[$table][$column]->comparesCaseInsensitively();
+        $values = array_column($this->rows[$table], $column);
+        if ($fold) {
+            $values = array_map('strtolower', $values);
         }
 
-        return $out;
+        return array_values(array_filter(
+            $candidates,
+            static fn (string $value): bool => !in_array($fold ? strtolower($value) : $value, $values, true),
+        ));
     }
 
     /**

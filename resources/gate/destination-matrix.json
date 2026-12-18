@@ -24058,6 +24058,38 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\RowWriterInterface::availableValues()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/GeneratorTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Testdata\\RowWriterInterface::beginTransaction()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -24123,38 +24155,6 @@
         },
         {
             "symbol": "Xoops\\ModuleTools\\Testdata\\RowWriterInterface::commit()",
-            "kind": "method",
-            "disposition": "retain-compat",
-            "qualifier": "",
-            "coupling": [
-                "pure-php"
-            ],
-            "target_package": "none",
-            "target_symbol": "none",
-            "target_min_version": "none",
-            "target_owner": "none",
-            "target_status": "not-applicable",
-            "availability": "not-applicable",
-            "migration": [
-                "none-yet"
-            ],
-            "rector_rules": [],
-            "rector_config_template": "",
-            "migration_safety": "manual",
-            "capability_profile": "",
-            "parity_test": "tests/Testdata/GeneratorTest.php",
-            "upstream_issue": "",
-            "introduced_version": "1.9.0",
-            "not_before_release": "",
-            "next_review_release": "",
-            "notes": "Module field maps and optional synthetic test data generation.",
-            "consumers": {
-                "usage_count": 0,
-                "modules": []
-            }
-        },
-        {
-            "symbol": "Xoops\\ModuleTools\\Testdata\\RowWriterInterface::fetchColumnValues()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "",
@@ -25018,6 +25018,38 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter::availableValues()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/XoopsDbRowWriterTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter::beginTransaction()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -25083,38 +25115,6 @@
         },
         {
             "symbol": "Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter::commit()",
-            "kind": "method",
-            "disposition": "retain-compat",
-            "qualifier": "",
-            "coupling": [
-                "xoops-runtime"
-            ],
-            "target_package": "none",
-            "target_symbol": "none",
-            "target_min_version": "none",
-            "target_owner": "none",
-            "target_status": "not-applicable",
-            "availability": "not-applicable",
-            "migration": [
-                "none-yet"
-            ],
-            "rector_rules": [],
-            "rector_config_template": "",
-            "migration_safety": "manual",
-            "capability_profile": "",
-            "parity_test": "tests/Testdata/XoopsDbRowWriterTest.php",
-            "upstream_issue": "",
-            "introduced_version": "1.9.0",
-            "not_before_release": "",
-            "next_review_release": "",
-            "notes": "Module field maps and optional synthetic test data generation.",
-            "consumers": {
-                "usage_count": 0,
-                "modules": []
-            }
-        },
-        {
-            "symbol": "Xoops\\ModuleTools\\Testdata\\XoopsDbRowWriter::fetchColumnValues()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "",

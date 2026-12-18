@@ -170,29 +170,33 @@ final readonly class XoopsDbRowWriter implements RowWriterInterface
     }
 
     /**
+     * @param list<string> $candidates
      * @return list<string>
      */
-    public function fetchColumnValues(string $table, string $column): array
+    public function availableValues(string $table, string $column, array $candidates): array
     {
-        $colSql = $this->quoteIdentifier($column);
-        $sql    = 'SELECT ' . $colSql . ' FROM ' . $this->quotedTable($table) . ' WHERE ' . $colSql . ' IS NOT NULL';
-        $result = $this->query($sql, "read existing values for $table.$column");
-        $values = [];
-        try {
-            while (\is_array($row = $this->db->fetchArray($result))) {
-                $val = $row[$column] ?? null;
-                if (\is_scalar($val)) {
-                    $values[] = (string) $val;
-                }
+        if ([] === $candidates) {
+            return [];
+        }
+        $from = $this->quotedTable($table) . ' WHERE ' . $this->quoteIdentifier($column) . ' = ';
+        $checks = [];
+        foreach ($candidates as $value) {
+            // Compare the real column with a literal so the database applies its collation and padding.
+            $checks[] = 'EXISTS(SELECT 1 FROM ' . $from . $this->db->quote($value) . ') AS c' . \count($checks);
+        }
+        $row = $this->firstRow('SELECT ' . \implode(', ', $checks));
+        $available = [];
+        foreach ($candidates as $i => $value) {
+            $taken = $row['c' . $i] ?? null;
+            if (!\in_array($taken, [0, 1, '0', '1'], true)) {
+                throw new GeneratorException("Cannot check existing values for $table.$column.");
             }
-            if (\method_exists($this->db, 'errno') && $this->db->errno()) {
-                throw new GeneratorException("Failed while reading existing values for $table.$column.");
+            if (0 === (int) $taken) {
+                $available[] = $value;
             }
-        } finally {
-            $this->db->freeRecordSet($result);
         }
 
-        return $values;
+        return $available;
     }
 
     private function quotedTable(string $table): string

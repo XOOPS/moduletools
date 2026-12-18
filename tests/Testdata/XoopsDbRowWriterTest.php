@@ -83,8 +83,8 @@ final class XoopsDbRowWriterTest extends TestCase
                     $this->results[$id] = [['ENGINE' => 'InnoDB']];
                     return $id;
                 }
-                if (str_starts_with($sql, 'SELECT `short_url` FROM `xo_items`')) {
-                    $this->results[$id] = [['short_url' => 'article-1'], ['short_url' => 'article-2']];
+                if (str_starts_with($sql, 'SELECT EXISTS(')) {
+                    $this->results[$id] = [['c0' => '1', 'c1' => 1, 'c2' => '0']];
                     return $id;
                 }
                 $this->results[$id] = [];
@@ -149,6 +149,21 @@ YAML);
         self::assertSame(['detail', 'items'], $result->clearedTables);
     }
 
+    public function testCandidateChecksUseColumnEqualityAndRequireEveryAnswer(): void
+    {
+        $db = $this->database();
+        $writer = new XoopsDbRowWriter($db);
+        self::assertSame(['a-3'], $writer->availableValues('items', 'title', ['a-1', 'a-2', 'a-3']));
+        self::assertSame(
+            "SELECT EXISTS(SELECT 1 FROM `xo_items` WHERE `title` = 'a-1') AS c0, "
+            . "EXISTS(SELECT 1 FROM `xo_items` WHERE `title` = 'a-2') AS c1, "
+            . "EXISTS(SELECT 1 FROM `xo_items` WHERE `title` = 'a-3') AS c2",
+            $db->queried[0],
+        );
+        $this->expectException(GeneratorException::class);
+        $writer->availableValues('items', 'title', ['a-1', 'a-2', 'a-3', 'a-4']);
+    }
+
     public function testReadsColumnsEngineExistingValuesAndWritesRows(): void
     {
         $db = $this->database();
@@ -164,7 +179,7 @@ YAML);
         self::assertSame(255, $columns['active']->intMax);
 
         self::assertSame('INNODB', $writer->getStorageEngine('items'));
-        self::assertSame(['article-1', 'article-2'], $writer->fetchColumnValues('items', 'short_url'));
+        self::assertSame(['article-3'], $writer->availableValues('items', 'short_url', ['article-1', 'article-2', 'article-3']));
 
         $writer->beginTransaction();
         $writer->clearTable('items');

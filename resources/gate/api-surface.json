@@ -10427,6 +10427,39 @@
                     "throws": [],
                     "documented_false_or_null": true
                 },
+                "availableValues": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "column",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "candidates",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "beginTransaction": {
                     "static": false,
                     "by_ref": false,
@@ -10459,31 +10492,6 @@
                     "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
-                },
-                "fetchColumnValues": {
-                    "static": false,
-                    "by_ref": false,
-                    "parameters": [
-                        {
-                            "name": "table",
-                            "type": "string",
-                            "by_ref": false,
-                            "variadic": false,
-                            "has_default": false,
-                            "default": null
-                        },
-                        {
-                            "name": "column",
-                            "type": "string",
-                            "by_ref": false,
-                            "variadic": false,
-                            "has_default": false,
-                            "default": null
-                        }
-                    ],
-                    "return_type": "array",
-                    "throws": [],
-                    "documented_false_or_null": true
                 },
                 "getStorageEngine": {
                     "static": false,
@@ -10826,6 +10834,39 @@
                     "throws": [],
                     "documented_false_or_null": true
                 },
+                "availableValues": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "table",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "column",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "candidates",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "beginTransaction": {
                     "static": false,
                     "by_ref": false,
@@ -10856,31 +10897,6 @@
                     "by_ref": false,
                     "parameters": [],
                     "return_type": "void",
-                    "throws": [],
-                    "documented_false_or_null": false
-                },
-                "fetchColumnValues": {
-                    "static": false,
-                    "by_ref": false,
-                    "parameters": [
-                        {
-                            "name": "table",
-                            "type": "string",
-                            "by_ref": false,
-                            "variadic": false,
-                            "has_default": false,
-                            "default": null
-                        },
-                        {
-                            "name": "column",
-                            "type": "string",
-                            "by_ref": false,
-                            "variadic": false,
-                            "has_default": false,
-                            "default": null
-                        }
-                    ],
-                    "return_type": "array",
                     "throws": [],
                     "documented_false_or_null": false
                 },

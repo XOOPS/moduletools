@@ -633,7 +633,7 @@ spl_autoload_register(static function (string \$class): void {
     public function getStorageEngine(string \$t): ?string { return 'INNODB'; }
     public function assertNoDeleteCascade(string \$t): bool { return true; }
     public function getTableColumns(string \$t): array { return []; }
-    public function fetchColumnValues(string \$t, string \$c): array { return []; }
+    public function availableValues(string \$t, string \$c, array \$values): array { return \$values; }
     public function beginTransaction(): void {}
     public function clearTable(string \$t): void {}
     public function insertRow(string \$t, array \$v): int { return 1; }
@@ -724,6 +724,26 @@ PHP;
             self::assertStringContainsString('10000 unique and email values', $error->getMessage());
             self::assertSame([], $writer->operations());
         }
+    }
+
+    public function testAddProbesBoundedBatchesAndSkipsSeededEmails(): void
+    {
+        $writer = $this->createPublisherWriter('INNODB');
+        $rows = [];
+        for ($i = 1; $i <= 130; ++$i) {
+            $rows[] = ['itemid' => $i, 'short_url' => 'article-' . $i];
+        }
+        $writer->seedRows('publisher_items', $rows);
+        $map = FieldMap::fromYaml($this->publisherWorkedExampleYaml());
+        $request = new GenerationRequest('publisher', 2, 'english', GenerationMode::Add, 275);
+        $generator = new Generator($writer);
+        $generator->generate($map, $request);
+        $generator->generate($map, $request);
+
+        $added = array_slice($writer->rows('publisher_items'), 130);
+        self::assertSame(['article-131', 'article-132', 'article-133', 'article-134'], array_column($added, 'short_url'));
+        self::assertCount(4, array_unique(array_column($added, 'contact_email')));
+        self::assertSame(64, max($writer->candidateBatchSizes));
     }
 
     public function testUniqueReservationFollowsTheColumnCollation(): void

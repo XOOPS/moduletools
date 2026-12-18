@@ -25,7 +25,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Check provider types, unique values, email capacity and multibyte text limits before writing sample data.
 - Validate DECIMAL precision, scale and sign for integer and quoted decimal literals and choices. Require quotes for fractional values.
 - Limit fixed tables to 1,000 rows each and check the combined limit of 10,000 unique and email values before planning.
-- Use column collation for mixed-case unique suffixes in Add mode and reserve email addresses separately for each column. ColumnInfo now accepts optional collation metadata.
+- Ask the database to compare bounded batches of Add candidates using the target column's collation. Reserve email addresses separately for each column.
+- The new RowWriterInterface requires assertNoDeleteCascade and availableValues. ColumnInfo accepts optional collation metadata.
 - Allow first exports without an existing testdata directory, preserve fixture filename case and keep interrupted deletions out of the selector.
 - Accept dotted upload names in named sets and discard the export receipt if publication fails.
 - Escape form errors once and defer the selector and styles until the admin page renders.

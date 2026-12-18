@@ -74,6 +74,12 @@ Each generated table accepts up to 1,000 rows. Across all tables, the generator
 can reserve up to 10,000 unique and email values before writing. Each such
 field counts once per row, including rows in fixed-size tables.
 
+Add asks the database which candidate values are available, in batches of up
+to 64. If a field exhausts 10,000 candidates, generation stops before writing.
+Run on a quiet test site. The module lock does not cover ordinary application
+writes. Use unique indexes for concurrent writers. A conflict rolls back an
+InnoDB-only run, but earlier MyISAM inserts may remain.
+
 Add preserves rows. Replace requires confirmation and clears the listed tables.
 For InnoDB, Replace checks incoming foreign keys before confirmation and again
 under the module lock. MySQL requires global PROCESS access for the full InnoDB
