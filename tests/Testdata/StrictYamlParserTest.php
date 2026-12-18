@@ -159,6 +159,13 @@ YAML);
         self::assertSame("a: 1\na: 2", $valid['tables'][1]['fields']['body']);
     }
 
+    public function testOversizedUnicodeEscapeIsRefusedBeforeEncoding(): void
+    {
+        $this->expectException(FieldMapException::class);
+        $this->expectExceptionMessage('invalid escape');
+        StrictYamlParser::parse("\"\\UFFFFFFFF\": null\n");
+    }
+
     public function testQuotedKeysUseYamlEscapesForDuplicateDetection(): void
     {
         $duplicates = [

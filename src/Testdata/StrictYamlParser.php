@@ -616,7 +616,7 @@ final class StrictYamlParser
                 return null;
             }
             $code = \hexdec($hex);
-            if ($code > 0x10FFFF || ($code >= 0xD800 && $code <= 0xDFFF)) {
+            if (!\is_int($code) || $code > 0x10FFFF || ($code >= 0xD800 && $code <= 0xDFFF)) {
                 return null;
             }
 
