@@ -6,6 +6,13 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.9.2] — 2026-12-19
+
+### Fixed
+
+- Render the letter choice bar with Smarty 4, which XOOPS 2.7.5 ships. `LetterChoice` referred to the Smarty 5 class `\Smarty\Smarty` and stopped the page with a fatal error.
+- Add a test that keeps Smarty 5-only class names out of the library.
+
 ## [1.9.1] — 2026-12-18
 
 ### Fixed
