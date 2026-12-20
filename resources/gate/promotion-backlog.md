@@ -56,6 +56,12 @@
 - Blocker: Frozen XOOPS 2.x compatibility surface.
 - Required evidence: behavioral parity corpus plus an explicit stable owner.
 
+## Xoops\ModuleTools\Common\AdminPagination
+
+- Target: `none` / `none` (not-applicable).
+- Blocker: Frozen XOOPS 2.x compatibility surface.
+- Required evidence: behavioral parity corpus plus an explicit stable owner.
+
 ## Xoops\ModuleTools\Common\Blocksadmin
 
 - Target: `none` / `none` (not-applicable).
@@ -75,6 +81,12 @@
 - Required evidence: behavioral parity corpus plus an explicit stable owner.
 
 ## Xoops\ModuleTools\Common\Configurator
+
+- Target: `none` / `none` (not-applicable).
+- Blocker: Frozen XOOPS 2.x compatibility surface.
+- Required evidence: behavioral parity corpus plus an explicit stable owner.
+
+## Xoops\ModuleTools\Common\ConfiguredUploadFolders
 
 - Target: `none` / `none` (not-applicable).
 - Blocker: Frozen XOOPS 2.x compatibility surface.
@@ -186,6 +198,12 @@
 
 - Target: `xoops/xmf` / `Xmf\Media\Storage` (missing).
 - Blocker: No proven stable XMF media/storage contract currently matches this surface.
+- Required evidence: behavioral parity corpus plus an explicit stable owner.
+
+## Xoops\ModuleTools\Common\SampleDataAdmin
+
+- Target: `none` / `none` (not-applicable).
+- Blocker: Frozen XOOPS 2.x compatibility surface.
 - Required evidence: behavioral parity corpus plus an explicit stable owner.
 
 ## Xoops\ModuleTools\Common\ServerStats

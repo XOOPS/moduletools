@@ -14,6 +14,7 @@ if (!function_exists('xoops_loadLanguage')) {
 if (!class_exists('XoopsObject')) {
     class XoopsObject
     {
+        public array $vars = [];
     }
 }
 
@@ -148,5 +149,24 @@ if (!function_exists('xoops_getenv')) {
     function xoops_getenv(string $key): string
     {
         return (string) ($_SERVER[$key] ?? '');
+    }
+}
+
+if (!function_exists('xoops_cp_header')) {
+    function xoops_cp_header(): void
+    {
+    }
+}
+
+if (!function_exists('xoops_cp_footer')) {
+    function xoops_cp_footer(): void
+    {
+    }
+}
+
+if (!function_exists('xoops_confirm')) {
+    function xoops_confirm(array $fields, string $action, string $message): void
+    {
+        $GLOBALS['moduletoolsTestConfirmation'] = [$fields, $action];
     }
 }

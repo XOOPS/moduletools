@@ -323,6 +323,14 @@ final class SampleSetsTest extends TestCase
         }
     }
 
+    public function testImageActionsStayOptInWithoutModuleOverrides(): void
+    {
+        $html = $this->form->render($this->sets, 'english', '?op=datasets');
+
+        self::assertStringNotContainsString('op=load&amp;XOOPS_TOKEN_REQUEST=', $html);
+        self::assertStringNotContainsString('op=save&amp;XOOPS_TOKEN_REQUEST=', $html);
+    }
+
     public function testImageLinksCarryTheRequestToken(): void
     {
         foreach (['LOAD', 'SAVE'] as $action) {
