@@ -50,6 +50,7 @@ final class LetterChoiceCountsTest extends TestCase
         };
         $criteria = new class {
             public string $groupBy = 'title';
+            public string $where = 'WHERE active = 1';
 
             public function setGroupBy(string $groupBy): void
             {
@@ -58,7 +59,7 @@ final class LetterChoiceCountsTest extends TestCase
 
             public function renderWhere(object $db): string
             {
-                return 'WHERE active = 1';
+                return $this->where;
             }
         };
         $db = new class {
@@ -95,7 +96,7 @@ final class LetterChoiceCountsTest extends TestCase
                 return new class extends \XoopsObject {
                     public function getVars(): array
                     {
-                        return ['title' => []];
+                        return ['title' => [], 'letter' => []];
                     }
                 };
             }
@@ -119,13 +120,22 @@ final class LetterChoiceCountsTest extends TestCase
         self::assertSame('/index.php?letter=a', $alphabet['a']['url']);
         self::assertSame(0, $alphabet['z']['count']);
         self::assertSame('title', $criteria->groupBy);
-        self::assertSame('SELECT UPPER(LEFT(`title`, 1)) AS letter, COUNT(*) AS total FROM `xoops_letter_fixture` WHERE active = 1 GROUP BY letter', $db->calls[0]);
+        self::assertSame(
+            'SELECT UPPER(LEFT(`title`, 1)) AS letter, COUNT(*) AS total FROM `xoops_letter_fixture` '
+            . 'WHERE active = 1 GROUP BY UPPER(LEFT(`title`, 1))',
+            $db->calls[0]
+        );
 
+        $criteria->where = 'WHERE category_id = 7';
         $db->rows = [['letter' => 'a', 'total' => '2'], ['letter' => 'A', 'total' => '1']];
         $alphabet = $render('title', true);
         self::assertSame(2, $alphabet['a']['count']);
         self::assertSame(1, $alphabet['A']['count']);
-        self::assertStringContainsString(' AS BINARY)', $db->calls[1]);
+        self::assertSame(
+            'SELECT CAST(LEFT(`title`, 1) AS BINARY) AS letter, COUNT(*) AS total FROM `xoops_letter_fixture` '
+            . 'WHERE category_id = 7 GROUP BY CAST(LEFT(`title`, 1) AS BINARY)',
+            $db->calls[1]
+        );
 
         $db->rows = [];
         $alphabet = $render('title');

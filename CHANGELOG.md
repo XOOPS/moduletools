@@ -10,7 +10,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 
-- Count records by their first letter in the letter index while respecting the caller's filters.
+- Count records by their first letter in the letter index while respecting the caller's filters, including on tables with a `letter` column.
 - Preserve grouping in admin object tables when filters are active.
 - Write an index guard into exported sample sets and show where exports are stored.
 
