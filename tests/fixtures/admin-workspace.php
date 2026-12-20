@@ -1,0 +1,245 @@
+<?php
+
+declare(strict_types=1);
+
+use Xoops\ModuleTools\Admin\ResourceList;
+use Xoops\ModuleTools\Admin\Workspace;
+
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
+
+define('XOOPS_ROOT_PATH', $argv[1]);
+define('XOOPS_VAR_PATH', $argv[1]);
+define('XOOPS_URL', 'http://localhost');
+define('_NOPERM', 'Permission denied.');
+
+final class XoopsModule
+{
+    public function __construct(public int $id, public string $dirname, private bool $enabled = true)
+    {
+    }
+
+    public function getVar(string $name, string $format = 's'): int|string
+    {
+        return match ($name) {
+            'mid' => $this->id,
+            'dirname', 'name' => $this->dirname,
+        };
+    }
+
+    public function isactive(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function getInfo(string $name): bool
+    {
+        return $name === 'admin_workspace';
+    }
+}
+
+final class XoopsUser
+{
+    /** @param list<int> $modules */
+    public function __construct(private array $modules)
+    {
+    }
+
+    public function isAdmin(int $id): bool
+    {
+        return in_array($id, $this->modules, true);
+    }
+}
+
+final class XoopsSecurity
+{
+    public function check(bool $consume, string $token): bool
+    {
+        return $consume && $token === 'fixture-token';
+    }
+
+    public function getTokenHTML(): string
+    {
+        return '<input name="XOOPS_TOKEN_REQUEST" value="fixture-token">';
+    }
+}
+
+final class Criteria
+{
+    public function __construct(public string $name, public string $value)
+    {
+    }
+}
+
+final class FixturePreference
+{
+    public string $value = 'modern';
+
+    public function __construct(private int $module, public string $name = 'admin_dashboard_style')
+    {
+    }
+
+    public function getVar(string $name): int
+    {
+        if ($name !== 'conf_modid') {
+            throw new LogicException('Unexpected preference property');
+        }
+        return $this->module;
+    }
+
+    public function setConfValueForInput(string $value): void
+    {
+        $this->value = $value;
+    }
+}
+
+class XoopsModuleHandler
+{
+}
+
+class XoopsConfigHandler
+{
+}
+
+function xoops_getHandler(string $type): object
+{
+    return match ($type) {
+        'module' => new class extends XoopsModuleHandler {
+            public function getObjects(?Criteria $criteria = null, bool $keyed = false): array
+            {
+                return $keyed ? $GLOBALS['fixtureModules'] : array_values($GLOBALS['fixtureModules']);
+            }
+
+            public function getByDirname(string $dirname): ?XoopsModule
+            {
+                return $dirname === 'system' ? $GLOBALS['fixtureModules'][1] : null;
+            }
+        },
+        'config' => new class extends XoopsConfigHandler {
+            public function getConfigs(Criteria $criteria): array
+            {
+                return array_filter($GLOBALS['fixturePreferences'], static fn (FixturePreference $preference): bool =>
+                    $criteria->name === 'conf_name' && $preference->name === $criteria->value);
+            }
+
+            public function insertConfig(FixturePreference $preference): bool
+            {
+                return $preference->value === 'classic';
+            }
+        },
+    };
+}
+
+$pages = [
+    'home' => ['label' => 'Module home', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+    'articles' => ['label' => 'Articles', 'url' => 'items.php', 'kind' => 'list', 'icon' => 'list'],
+];
+$fixtureModules = [
+    new XoopsModule(0, 'uninstalled'),
+    new XoopsModule(1, 'system'),
+    new XoopsModule(2, 'campus'),
+    new XoopsModule(3, 'other'),
+    new XoopsModule(4, 'inactive', false),
+];
+$fixturePreferences = [new FixturePreference(2), new FixturePreference(3), new FixturePreference(1, 'outside_look')];
+$campusAdmin = new XoopsUser([2]);
+$systemAdmin = new XoopsUser([1, 2, 3]);
+$workspace = new Workspace($fixtureModules[2], $campusAdmin, $pages, 'tools.php');
+$siteWorkspace = new Workspace($fixtureModules[2], $systemAdmin, $pages, 'tools.php');
+$security = new XoopsSecurity();
+$test = $argv[2];
+
+if ($test === 'permissions') {
+    $refusals = [];
+    foreach ([null, new XoopsUser([]), new XoopsUser([3])] as $user) {
+        try {
+            new Workspace($fixtureModules[2], $user, $pages, 'tools.php');
+            $refusals[] = false;
+        } catch (DomainException) {
+            $refusals[] = true;
+        }
+    }
+    echo json_encode([
+        'refusals' => $refusals,
+        'inactive' => Workspace::canAdminister($fixtureModules[4], new XoopsUser([4])),
+        'siteForm' => $workspace->siteLookForm($security),
+        'siteApply' => $workspace->applySiteLook($security),
+    ], JSON_THROW_ON_ERROR);
+    return;
+}
+
+if ($test === 'tokens') {
+    $values = [];
+    $_GET['XOOPS_TOKEN_REQUEST'] = 'fixture-token';
+    foreach ([
+        ['GET', 'fixture-token', 'classic'],
+        ['POST', '', 'classic'],
+        ['POST', 'wrong', 'classic'],
+        ['POST', 'fixture-token', 'invalid'],
+        ['POST', 'fixture-token', 'classic'],
+    ] as [$method, $token, $look]) {
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $_POST = ['XOOPS_TOKEN_REQUEST' => $token, 'look' => $look];
+        $form = $siteWorkspace->siteLookForm($security);
+        $response = $siteWorkspace->applySiteLook($security);
+        $values[] = [
+            'confirmation' => $form !== null,
+            'changed' => $response['saved'],
+            'looks' => array_map(static fn (FixturePreference $preference): string => $preference->value, $fixturePreferences),
+        ];
+    }
+    echo json_encode($values, JSON_THROW_ON_ERROR);
+    return;
+}
+
+if ($test === 'palette') {
+    echo $workspace->search('campus');
+    return;
+}
+
+if ($test === 'counts') {
+    $file = XOOPS_VAR_PATH . '/data/admin-page-counts-campus.json';
+    $workspace->open('unknown', 'Workspace');
+    file_put_contents($file, '{"home":"invalid", "articles":1, "user":"discard"}');
+    $workspace->open('articles', 'Articles');
+    $workspace->open('home', 'Home');
+    echo file_get_contents($file);
+}
+
+if ($test === 'catalog-english' || $test === 'catalog-arabic') {
+    $language = substr($test, strlen('catalog-'));
+    $GLOBALS['xoopsConfig']['language'] = $language;
+    require_once dirname(__DIR__, 2) . '/resources/language/' . $language . '/admin-workspace.php';
+    $catalog = array_filter(get_defined_constants(), static fn (string $name): bool =>
+        str_starts_with($name, '_AM_MODULETOOLS_ADMIN_'), ARRAY_FILTER_USE_KEY);
+    define('_AM_CAMPUS_MODULETOOLS_ADMIN_SEARCH', 'Campus search');
+    define('_MI_CAMPUS_MODULETOOLS_ADMIN_LOOK', 'Campus look');
+    $module = ['dirname' => 'campus'];
+    Workspace::register($module, 'admin/tools.php');
+    $localized = new Workspace($fixtureModules[2], $campusAdmin, $pages, 'tools.php', true);
+    $html = $localized->open('home', 'Workspace') . $localized->home([], [], [], '') . $localized->close();
+    echo json_encode([
+        'catalog' => $catalog,
+        'title' => constant($module['config'][0]['title']),
+        'classic' => constant(array_search('classic', $module['config'][0]['options'], true)),
+        'html' => $html,
+        'list' => ResourceList::render([
+            'url' => 'items.php', 'filters' => [], 'columns' => [], 'actions' => [],
+            'rows' => [], 'size' => '', 'paging' => '', 'shortcuts' => false, 'summary' => '',
+        ], 'campus'),
+    ], JSON_THROW_ON_ERROR);
+}
+
+if ($test === 'asset') {
+    $path = XOOPS_ROOT_PATH . '/media/bootstrap6/css';
+    mkdir($path, 0700, true);
+    $file = $path . '/bootstrap.min.css';
+    file_put_contents($file, ':root,[data-bs-theme=light]{--bs-primary:#000}@keyframes spin{to{transform:rotate(1turn)}}');
+    $asset = $workspace->asset('style');
+    file_put_contents($file, ':root{--bs-primary:#fff}');
+    $updated = $workspace->asset('style');
+    unlink($file);
+    rmdir($path);
+    rmdir(dirname($path));
+    rmdir(dirname($path, 2));
+    echo json_encode(['asset' => $asset, 'updatedEtag' => $updated['etag']], JSON_THROW_ON_ERROR);
+}

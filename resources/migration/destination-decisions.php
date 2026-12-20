@@ -27,6 +27,16 @@ $compat = static fn (array $overrides = []): array => array_replace([
 
 $decisions = [];
 
+foreach (['Admin\\ResourceList', 'Admin\\Workspace'] as $symbol) {
+    $decisions[$symbol] = $compat([
+        'coupling'           => ['xoops-runtime', 'presentation-html'],
+        'qualifier'          => 'shared-admin-workspace',
+        'introduced_version' => '1.11.0',
+        'parity_test'        => 'tests/Admin/WorkspaceTest.php',
+        'notes'              => 'Shared module admin workspace with module-owned queries and transport.',
+    ]);
+}
+
 $decisions['Admin\\Utility'] = $compat([
     'qualifier'          => 'legacy-collapsible-adapter',
     'coupling'           => ['xoops-runtime', 'presentation-html'],

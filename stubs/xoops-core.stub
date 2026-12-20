@@ -1682,7 +1682,7 @@ class XoopsConfigHandler
      * @param bool            $id_as_key    Use the configs' ID as keys?
      * @param bool            $with_options get the options now?
      *
-     * @return array Array of {@link XoopsConfigItem} objects
+     * @return array<int, XoopsConfigItem>
      */
     public function getConfigs(?\CriteriaElement $criteria = \null, $id_as_key = \false, $with_options = \false)
     {
@@ -5428,7 +5428,7 @@ class XoopsModuleHandler extends \XoopsObjectHandler
      *
      * @param  CriteriaElement|CriteriaCompo $criteria  {@link CriteriaElement}
      * @param  boolean         $id_as_key Use the ID as key into the array
-     * @return array
+     * @return array<int, XoopsModule>
      */
     public function getObjects(?\CriteriaElement $criteria = \null, $id_as_key = \false)
     {
@@ -8485,6 +8485,14 @@ function xoops_error($msg, $title = '')
 function xoops_getHandler($name, $optional = \false)
 {
 }
+
+class XoopsConfigItem extends \XoopsObject
+{
+    public function setConfValueForInput(mixed &$value, bool $force_slash = false): void
+    {
+    }
+}
+
 /**
  * xoops_getenv()
  *

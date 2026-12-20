@@ -1,0 +1,469 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Admin;
+
+use Xmf\Module\Helper;
+use Xmf\Request;
+use Xoops\Helpers\Service\Url;
+use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Internal\AdminPresentation;
+
+/**
+ * Shared module admin navigation, dashboard, and preferences.
+ *
+ * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
+ * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string}
+ * @phpstan-type ToolCard array{label: string, icon: string, html?: string, links?: list<RecordLink>}
+ * @phpstan-type SearchResult array{label: string, url: string, detail: string}
+ */
+final class Workspace
+{
+    private const LOOK = 'admin_dashboard_style';
+    private const SHORTCUTS = 'admin_shortcuts';
+
+    private readonly \XoopsUser $user;
+    private readonly string $dirname;
+    private readonly string $title;
+    private readonly string $endpoint;
+
+    /**
+     * @param array<string, Page> $pages Must include a home page.
+     * @throws \DomainException If the user cannot administer the module.
+     * @throws \InvalidArgumentException If the module or workspace declaration is invalid.
+     */
+    public function __construct(
+        \XoopsModule $module,
+        ?\XoopsUser $user,
+        private readonly array $pages,
+        string $endpoint,
+        private readonly bool $shortcuts = false,
+    ) {
+        if ($user === null || !self::canAdminister($module, $user)) {
+            throw new \DomainException('Module administration permission is required.');
+        }
+        $this->user = $user;
+        $this->dirname = (string) $module->getVar('dirname', 'n');
+        $this->title = (string) $module->getVar('name', 'n');
+        $this->endpoint = Url::onSiteTarget($endpoint, '#');
+        if (
+            !self::validDirname($this->dirname) || !isset($pages['home']) || $this->endpoint === '#'
+            || strpbrk($this->endpoint, '?#') !== false
+        ) {
+            throw new \InvalidArgumentException('A workspace requires a module directory, home page and local endpoint.');
+        }
+    }
+
+    public static function canAdminister(\XoopsModule $module, ?\XoopsUser $user): bool
+    {
+        $id = (int) $module->getVar('mid');
+        return $user !== null && $id > 0 && $module->isactive() && $user->isAdmin($id);
+    }
+
+    private static function validDirname(string $dirname): bool
+    {
+        return preg_match('/\A[a-zA-Z0-9_-]+\z/', $dirname) === 1;
+    }
+
+    public function acceptsPost(\XoopsSecurity $security): bool
+    {
+        if (Request::getMethod() !== 'POST') {
+            return false;
+        }
+        $token = Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST');
+        return $token !== '' && $security->check(true, $token);
+    }
+
+    /**
+     * @param array{dirname: string, config?: list<array{name: string, title: string, description: string, formtype: string, valuetype: string, default: string|int|bool|array<array-key, scalar>, options?: array<array-key, scalar>, category?: string}>, admin_workspace?: string} $module
+     * @throws \InvalidArgumentException If the directory or endpoint contains an invalid path.
+     */
+    public static function register(array &$module, string $endpoint): void
+    {
+        $language = self::loadPreferenceLanguage($module['dirname'], $endpoint);
+        $module['admin_workspace'] = $endpoint;
+        $module['config'][] = [
+            'name' => self::LOOK,
+            'title' => $language . 'LOOK',
+            'description' => $language . 'LOOK_DESC',
+            'formtype' => 'select',
+            'valuetype' => 'text',
+            'default' => 'modern',
+            'options' => [$language . 'MODERN' => 'modern', $language . 'CLASSIC' => 'classic'],
+        ];
+        $module['config'][] = [
+            'name' => self::SHORTCUTS,
+            'title' => $language . 'SHORTCUTS',
+            'description' => $language . 'SHORTCUTS_DESC',
+            'formtype' => 'yesno',
+            'valuetype' => 'int',
+            'default' => 0,
+        ];
+    }
+
+    /**
+     * Define missing preference labels after the module's modinfo translations.
+     * @return non-empty-string Prefix of the module's preference language constants.
+     * @throws \InvalidArgumentException If the directory or endpoint contains an invalid path.
+     */
+    public static function loadPreferenceLanguage(string $dirname, string $endpoint): string
+    {
+        if (!self::validDirname($dirname) || preg_match('~\Aadmin/[a-zA-Z0-9_-]+\.php\z~', $endpoint) !== 1) {
+            throw new \InvalidArgumentException('Register a local admin endpoint in the module.');
+        }
+        $prefix = '_MI_' . strtoupper($dirname) . '_MODULETOOLS_ADMIN_';
+        foreach (['LOOK', 'LOOK_DESC', 'MODERN', 'CLASSIC', 'SHORTCUTS', 'SHORTCUTS_DESC'] as $key) {
+            if (defined($prefix . $key)) {
+                continue;
+            }
+            $label = AdminPresentation::label('', $key);
+            if ($key === 'LOOK_DESC') {
+                $label = HtmlBuilder::escape($label) . ' <a href="'
+                    . HtmlBuilder::escape(XOOPS_URL . '/modules/' . $dirname . '/' . $endpoint)
+                    . '?appearance=1">' . HtmlBuilder::escape(AdminPresentation::label('', 'LOOK_ALL')) . '</a>';
+            }
+            define($prefix . $key, $label);
+        }
+        return $prefix;
+    }
+
+    private function label(string $key): string
+    {
+        return AdminPresentation::label($this->dirname, $key);
+    }
+
+    private function text(string $key): string
+    {
+        return HtmlBuilder::escape($this->label($key));
+    }
+
+    public static function isModern(Helper $helper): bool
+    {
+        return $helper->getConfig(self::LOOK) !== 'classic';
+    }
+
+    /**
+     * @param array<string, int> $counts
+     * @param array<string, Page> $pages
+     * @return list<string>
+     */
+    private static function rank(array $pages, array $counts): array
+    {
+        $keys = array_keys($pages);
+        usort($keys, static fn (string $a, string $b): int => ($counts[$b] ?? 0) <=> ($counts[$a] ?? 0));
+        return $keys;
+    }
+
+    /** @return list<string> */
+    private function navigation(string $active): array
+    {
+        $file = XOOPS_VAR_PATH . '/data/admin-page-counts-' . $this->dirname . '.json';
+        $handle = @fopen($file, 'c+');
+        $counts = [];
+        if ($handle !== false) {
+            if (flock($handle, LOCK_EX)) {
+                $saved = json_decode((string) stream_get_contents($handle), true);
+                $counts = is_array($saved) ? array_filter(
+                    array_intersect_key($saved, $this->pages),
+                    static fn ($count): bool => is_int($count) && $count >= 0
+                ) : [];
+                if (isset($this->pages[$active])) {
+                    $counts[$active] = min(PHP_INT_MAX - 1, $counts[$active] ?? 0) + 1;
+                    rewind($handle);
+                    fwrite($handle, (string) json_encode($counts));
+                    ftruncate($handle, ftell($handle));
+                }
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
+        }
+
+        return self::rank($this->pages, $counts);
+    }
+
+    /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
+    public function open(string $active, string $heading, string $description = '', array $actions = []): string
+    {
+        $html = '';
+        $escape = HtmlBuilder::escape(...);
+        $endpoint = $escape($this->endpoint);
+        $keys = $this->navigation($active);
+        $tabs = array_slice($keys, 0, 6);
+        if (isset($this->pages[$active]) && !in_array($active, $tabs, true)) {
+            array_pop($tabs);
+            $tabs[] = $active;
+        }
+        $admin = $escape(XOOPS_URL . '/admin.php');
+        $html .= '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/fontawesome.min.css') . '">'
+            . '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/solid.min.css') . '">'
+            . '<link rel="stylesheet" href="' . $endpoint . '?asset=style">';
+        $html .= '<script defer src="' . $endpoint . '?asset=script"></script>';
+        $messages = json_encode([
+            'searching' => $this->label('SEARCHING'),
+            'noMatches' => $this->label('NO_MATCHES'),
+            'searchUnavailable' => $this->label('SEARCH_UNAVAILABLE'),
+            'selected' => $this->label('SELECTED'),
+            'actionUnavailable' => $this->label('ACTION_UNAVAILABLE'),
+            'noChanges' => $this->label('NO_CHANGES'),
+            'unsavedChanges' => $this->label('UNSAVED_CHANGES'),
+            'save' => $this->label('SAVE'),
+        ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+        $html .= '<section class="mt-admin" data-search="' . $endpoint . '?search=1" data-shortcuts="'
+            . (int) $this->shortcuts . '" data-messages="' . $escape($messages)
+            . '"><header class="mt-heading"><div><nav aria-label="' . $this->text('BREADCRUMB') . '">'
+            . '<a href="' . $admin . '">' . $this->text('CONTROL_PANEL') . '</a> <span aria-hidden="true">›</span> '
+            . '<a href="' . $escape(Url::onSiteTarget($this->pages['home']['url'], '#')) . '">' . $escape($this->title) . '</a></nav>'
+            . '<h1>' . $escape($heading) . '</h1>';
+        if ($description !== '') {
+            $html .= '<p>' . $escape($description) . '</p>';
+        }
+        $html .= '</div><div class="mt-actions"><button type="button" class="mt-button" data-palette-open>'
+            . AdminPresentation::icon('magnifying-glass') . ' ' . $this->text('SEARCH') . ' <kbd>Ctrl+K</kbd></button>';
+        foreach ($actions as $action) {
+            $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
+        }
+        $html .= '</div></header><nav class="mt-tabs" aria-label="' . $this->text('MODULE_PAGES') . '">';
+        foreach ($tabs as $key) {
+            $html .= AdminPresentation::link($this->pages[$key], '', $key === $active);
+        }
+        $overflow = array_diff($keys, $tabs);
+        if ($overflow !== []) {
+            $html .= '<details><summary>' . $this->text('MORE') . '</summary><div class="mt-menu">';
+            foreach ($overflow as $key) {
+                $html .= AdminPresentation::link($this->pages[$key]);
+            }
+            $html .= '</div></details>';
+        }
+        $close = '<button type="submit" class="mt-button">' . $this->text('CLOSE') . '</button>';
+        $html .= '</nav><dialog class="mt-dialog" data-palette aria-label="' . $this->text('SEARCH_ADMIN')
+            . '"><form method="dialog"><label for="mt-palette">' . $this->text('SEARCH_SCOPE') . '</label>' . $close
+            . '</form><input id="mt-palette" type="search" autocomplete="off"><div data-results aria-live="polite"></div></dialog>';
+        if ($this->shortcuts) {
+            $html .= '<dialog class="mt-dialog" data-shortcut-help aria-labelledby="mt-shortcut-title"><form method="dialog">'
+                . '<h2 id="mt-shortcut-title">' . $this->text('SHORTCUT_HELP_TITLE') . '</h2>' . $close
+                . '</form><p>' . $this->text('SHORTCUT_HELP') . '</p></dialog>';
+        }
+        return $html;
+    }
+
+    public function close(): string
+    {
+        return '</section>';
+    }
+
+    /**
+     * Render provider-supplied links, counts, recent records, and health.
+     * @param list<RecordLink> $attention
+     * @param array<string, int> $numbers
+     * @param list<RecordLink> $activity
+     * @param string $healthHtml Trusted output from existing administrative renderers.
+     */
+    public function home(array $attention, array $numbers, array $activity, string $healthHtml): string
+    {
+        $html = '';
+        $escape = HtmlBuilder::escape(...);
+        $html .= '<div class="mt-home"><div class="mt-main"><section class="mt-panel"><h2>' . $this->text('NEEDS_ATTENTION') . '</h2>';
+        $html .= $this->links($attention, $this->label('CAUGHT_UP'));
+        $html .= '</section><section><h2>' . $this->text('KEY_NUMBERS') . '</h2><div class="mt-numbers">';
+        foreach ($numbers as $label => $number) {
+            $html .= '<div class="mt-panel"><span>' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
+        }
+        $html .= '</div></section><section class="mt-panel"><h2>' . $this->text('RECENT_ACTIVITY') . '</h2>';
+        $html .= $this->links($activity, $this->label('NO_ACTIVITY'));
+        $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2>' . $this->text('HEALTH') . '</h2>'
+            . $healthHtml . '</section><section class="mt-panel"><h2>' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
+        foreach ($this->pages as $page) {
+            $html .= AdminPresentation::link($page);
+        }
+        $html .= '</div></section></aside></div>';
+        return $html;
+    }
+
+    /** @param list<ToolCard> $cards */
+    public function tools(array $cards): string
+    {
+        $html = '';
+        $escape = HtmlBuilder::escape(...);
+        $html .= '<div class="mt-tools">';
+        foreach ($cards as $card) {
+            $html .= '<section class="mt-panel"><h2>' . AdminPresentation::icon($card['icon']) . ' ' . $escape($card['label']) . '</h2>';
+            $html .= $card['html'] ?? '';
+            $html .= $this->links($card['links'] ?? [], '');
+            $html .= '</section>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
+    /** @param list<RecordLink> $links */
+    private function links(array $links, string $empty): string
+    {
+        $html = '';
+        $escape = HtmlBuilder::escape(...);
+        if ($links === [] && $empty !== '') {
+            $html .= '<p class="mt-muted">' . $escape($empty) . '</p>';
+        }
+        foreach ($links as $link) {
+            $html .= '<div class="mt-line">' . AdminPresentation::link($link);
+            if (isset($link['detail'])) {
+                $html .= '<span class="mt-muted">' . $escape($link['detail']) . '</span>';
+            }
+            $html .= '</div>';
+        }
+        return $html;
+    }
+
+    /** @return array{type: string, body: string, etag: string}|null Packaged asset response. */
+    public function asset(string $asset): ?array
+    {
+        $files = ['style' => ['admin-workspace.css', 'text/css'], 'script' => ['admin-workspace.js', 'text/javascript']];
+        if (!isset($files[$asset])) {
+            return null;
+        }
+        [$file, $type] = $files[$asset];
+        $content = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/' . $file);
+        if ($asset === 'style') {
+            $bootstrap = XOOPS_ROOT_PATH . '/media/bootstrap6/css/bootstrap.min.css';
+            if (is_file($bootstrap)) {
+                $css = (string) file_get_contents($bootstrap);
+                // Keep Bootstrap component rules inside the workspace and omit the source-map URL.
+                $css = preg_replace('~/\*# sourceMappingURL=.*?\*/~s', '', $css);
+                $content = '@scope (.mt-admin) {' . str_replace(':root', ':scope', (string) $css) . '}' . $content;
+            }
+        }
+        return ['type' => $type, 'body' => $content, 'etag' => '"' . hash('sha256', $content) . '"'];
+    }
+
+    /**
+     * Search declarations belonging to modules this administrator can manage.
+     * Providers must filter item-level permissions before returning matches.
+     *
+     * @throws \JsonException If a provider returns invalid response data.
+     */
+    public function search(string $query): string
+    {
+        $query = mb_substr(trim($query), 0, 80);
+        $results = [];
+        foreach (self::moduleHandler()->getObjects() as $module) {
+            if (!self::canAdminister($module, $this->user) || !$module->getInfo('admin_workspace')) {
+                continue;
+            }
+            $dirname = (string) $module->getVar('dirname', 'n');
+            $path = XOOPS_ROOT_PATH . '/modules/' . $dirname . '/admin/workspace.php';
+            if (!self::validDirname($dirname) || !is_file($path)) {
+                continue;
+            }
+            /** @var array{pages: array<string, Page>, search?: callable(string, \XoopsUser): list<array{label: string, url: string, detail?: string}>} $declaration */
+            $declaration = require $path;
+            $name = (string) $module->getVar('name', 'n');
+            foreach ($declaration['pages'] as $page) {
+                if ($query === '' || mb_stripos($name . ' ' . $page['label'], $query) !== false) {
+                    self::addResult($results, $page, $name);
+                }
+            }
+            if (mb_strlen($query) >= 2 && isset($declaration['search'])) {
+                foreach (($declaration['search'])($query, $this->user) as $record) {
+                    self::addResult($results, $record, $name);
+                }
+            }
+        }
+
+        return json_encode(array_slice($results, 0, 35), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param list<SearchResult> $results
+     * @param array{label: string, url: string, detail?: string} $record
+     */
+    private static function addResult(array &$results, array $record, string $module): void
+    {
+        $url = Url::onSiteTarget($record['url'], '#');
+        if ($url !== '#') {
+            $results[] = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
+        }
+    }
+
+    /** Build the GET confirmation for a site-wide change, or return null if denied. */
+    public function siteLookForm(\XoopsSecurity $security): ?string
+    {
+        if (Request::getMethod() !== 'GET' || !$this->canChangeSiteLook()) {
+            return null;
+        }
+
+        $modules = self::moduleHandler()->getObjects(null, true);
+        $html = '<form method="post" class="mt-panel" action="' . HtmlBuilder::escape($this->endpoint)
+            . '?appearance=1"><h2>' . $this->text('LOOK_MODULES') . '</h2><ul>';
+        foreach (array_keys(self::lookSettings($modules, self::configHandler())) as $id) {
+            $html .= '<li>' . HtmlBuilder::escape($modules[$id]->getVar('name', 'n')) . '</li>';
+        }
+        return $html . '</ul>' . $security->getTokenHTML()
+            . '<label>' . $this->text('LOOK') . ' <select name="look"><option value="modern">' . $this->text('MODERN')
+            . '</option><option value="classic">' . $this->text('CLASSIC') . '</option></select></label> '
+            . '<button type="submit" class="mt-button mt-primary">' . $this->text('CONFIRM') . '</button></form>';
+    }
+
+    /** @return array{saved: bool, message: string} Apply a token-validated site-wide change. */
+    public function applySiteLook(\XoopsSecurity $security): array
+    {
+        $look = Request::getString('look', '', 'POST');
+        if (!$this->canChangeSiteLook() || !in_array($look, ['modern', 'classic'], true) || !$this->acceptsPost($security)) {
+            return ['saved' => false, 'message' => _NOPERM];
+        }
+
+        $modules = self::moduleHandler()->getObjects(null, true);
+        $handler = self::configHandler();
+        $settings = self::lookSettings($modules, $handler);
+        $saved = 0;
+        foreach ($settings as $entry) {
+            $value = $look;
+            $entry->setConfValueForInput($value);
+            $saved += (int) $handler->insertConfig($entry);
+        }
+        return [
+            'saved' => $saved === count($settings),
+            'message' => sprintf($this->label('SAVED'), $saved, count($settings)),
+        ];
+    }
+
+    private function canChangeSiteLook(): bool
+    {
+        $system = self::moduleHandler()->getByDirname('system');
+        return $system instanceof \XoopsModule && self::canAdminister($system, $this->user);
+    }
+
+    private static function moduleHandler(): \XoopsModuleHandler
+    {
+        $handler = xoops_getHandler('module');
+        if (!$handler instanceof \XoopsModuleHandler) {
+            throw new \LogicException('The XOOPS module handler is unavailable.');
+        }
+        return $handler;
+    }
+
+    private static function configHandler(): \XoopsConfigHandler
+    {
+        $handler = xoops_getHandler('config');
+        if (!$handler instanceof \XoopsConfigHandler) {
+            throw new \LogicException('The XOOPS configuration handler is unavailable.');
+        }
+        return $handler;
+    }
+
+    /**
+     * @param array<int, \XoopsModule> $modules
+     * @return array<int, \XoopsConfigItem>
+     */
+    private static function lookSettings(array $modules, \XoopsConfigHandler $handler): array
+    {
+        $settings = [];
+        foreach ($handler->getConfigs(new \Criteria('conf_name', self::LOOK)) as $entry) {
+            $id = (int) $entry->getVar('conf_modid');
+            if (isset($modules[$id])) {
+                $settings[$id] = $entry;
+            }
+        }
+        return $settings;
+    }
+}

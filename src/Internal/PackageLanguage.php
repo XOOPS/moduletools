@@ -63,7 +63,7 @@ final class PackageLanguage
     }
 
     /** @legacy-global-accessor */
-    private static function siteLanguage(): string
+    public static function siteLanguage(): string
     {
         $config = $GLOBALS['xoopsConfig'] ?? [];
 

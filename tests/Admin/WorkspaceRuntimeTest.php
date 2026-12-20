@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Admin;
+
+use PHPUnit\Framework\TestCase;
+
+final class WorkspaceRuntimeTest extends TestCase
+{
+    private string $fixture;
+
+    protected function setUp(): void
+    {
+        $this->fixture = sys_get_temp_dir() . '/workspace-test-' . bin2hex(random_bytes(8));
+        self::assertTrue(mkdir($this->fixture . '/data', 0700, true));
+        foreach (['campus', 'other', 'inactive'] as $module) {
+            self::assertTrue(mkdir($this->fixture . '/modules/' . $module . '/admin', 0700, true));
+        }
+        $this->declaration('other', '<?php throw new \LogicException("Searched unauthorized module");');
+        $this->declaration('inactive', '<?php throw new \LogicException("Searched inactive module");');
+        $this->declaration('campus', <<<'PHP'
+            <?php
+            return [
+                'pages' => [
+                    'home' => ['label' => 'Campus <home>', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+                ],
+                'search' => static fn (string $query, \XoopsUser $user): array => [
+                    ['label' => $user->isAdmin(2) ? $query . ' guide &' : 'Unauthorized', 'url' => 'item.php?id=2'],
+                    ['label' => 'Invalid target', 'url' => 'javascript:void(0)'],
+                ],
+            ];
+            PHP);
+    }
+
+    protected function tearDown(): void
+    {
+        $countFile = $this->fixture . '/data/admin-page-counts-campus.json';
+        if (is_file($countFile)) {
+            unlink($countFile);
+        }
+        foreach (['campus', 'other', 'inactive'] as $module) {
+            $directory = $this->fixture . '/modules/' . $module;
+            unlink($directory . '/admin/workspace.php');
+            rmdir($directory . '/admin');
+            rmdir($directory);
+        }
+        rmdir($this->fixture . '/modules');
+        rmdir($this->fixture . '/data');
+        rmdir($this->fixture);
+    }
+
+    public function testGuestMemberAndUnrelatedAdminCannotOpenWorkspace(): void
+    {
+        $result = $this->decode('permissions');
+        self::assertSame([true, true, true], $result['refusals']);
+        self::assertFalse($result['inactive']);
+        self::assertNull($result['siteForm']);
+        self::assertSame(['saved' => false, 'message' => 'Permission denied.'], $result['siteApply']);
+    }
+
+    public function testSiteAppearanceChangesOnlyOnValidPostAndOnlyWithThePreference(): void
+    {
+        $result = $this->decode('tokens');
+        self::assertTrue($result[0]['confirmation']);
+        foreach (array_slice($result, 0, 4) as $blocked) {
+            self::assertFalse($blocked['changed']);
+            self::assertSame(['modern', 'modern', 'modern'], $blocked['looks']);
+        }
+        self::assertTrue($result[4]['changed']);
+        self::assertSame(['classic', 'classic', 'modern'], $result[4]['looks']);
+    }
+
+    public function testPaletteSearchSkipsUnauthorizedDeclarationsAndEncodesMarkup(): void
+    {
+        $output = $this->runFixture('palette');
+        self::assertStringNotContainsString('<home>', $output);
+        self::assertStringContainsString('\u003Chome\u003E', $output);
+        self::assertStringContainsString('\u0026', $output);
+        $rows = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['Campus <home>', 'campus guide &'], array_column($rows, 'label'));
+    }
+
+    public function testCountsStoreOnlyDeclaredPageIdentifiersAndIntegers(): void
+    {
+        self::assertSame(['articles' => 2, 'home' => 1], $this->decode('counts'));
+    }
+
+    public function testEnglishAndArabicCatalogsAndModuleOverrides(): void
+    {
+        $english = $this->decode('catalog-english');
+        $arabic = $this->decode('catalog-arabic');
+        self::assertNotEmpty($english['catalog']);
+        self::assertSame(array_keys($english['catalog']), array_keys($arabic['catalog']));
+        foreach ($english['catalog'] as $key => $label) {
+            self::assertNotSame('', $label);
+            self::assertNotSame('', $arabic['catalog'][$key]);
+        }
+        self::assertSame('Classic', $english['classic']);
+        self::assertSame('تقليدي', $arabic['classic']);
+        self::assertSame('Campus look', $arabic['title']);
+        self::assertStringContainsString('Campus search', $arabic['html']);
+        self::assertStringContainsString('لا توجد سجلات مطابقة.', $arabic['list']);
+        self::assertStringContainsString('Campus search', $arabic['list']);
+        self::assertStringContainsString('data-shortcut-help', $arabic['html']);
+        self::assertMatchesRegularExpression('/data-messages="([^"]+)"/', $arabic['html']);
+        preg_match('/data-messages="([^"]+)"/', $arabic['html'], $matches);
+        $messages = json_decode(html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('Searching…', $english['catalog']['_AM_MODULETOOLS_ADMIN_SEARCHING']);
+        self::assertSame('جارٍ البحث…', $messages['searching']);
+    }
+
+    public function testStyleAssetScopesBootstrapAndVersionsItsResponse(): void
+    {
+        $result = $this->decode('asset');
+        $asset = $result['asset'];
+        self::assertSame('text/css', $asset['type']);
+        self::assertStringStartsWith('@scope (.mt-admin) {:scope,[data-bs-theme=light]', $asset['body']);
+        self::assertStringContainsString('@keyframes spin{to{transform:rotate(1turn)}}', $asset['body']);
+        self::assertMatchesRegularExpression('/^"[0-9a-f]{64}"$/', $asset['etag']);
+        self::assertNotSame($asset['etag'], $result['updatedEtag']);
+    }
+
+    private function declaration(string $module, string $source): void
+    {
+        self::assertNotFalse(file_put_contents($this->fixture . '/modules/' . $module . '/admin/workspace.php', $source));
+    }
+
+    /** @return array<array-key, mixed> */
+    private function decode(string $name): array
+    {
+        return json_decode($this->runFixture($name), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    private function runFixture(string $name): string
+    {
+        $process = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/fixtures/admin-workspace.php', $this->fixture, $name],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($process);
+        $out = (string) stream_get_contents($pipes[1]);
+        $err = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        self::assertSame(0, proc_close($process), $err);
+        return $out;
+    }
+}
