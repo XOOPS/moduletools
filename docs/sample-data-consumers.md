@@ -5,7 +5,7 @@ Modules that use them can check `Bootstrap::checkRuntime('1.6.0', '1.10.0')`.
 
 | Helper | Use |
 | --- | --- |
-| `SampleDataAdmin::serve($helper)` | Dispatch standard sample-data operations from a module's XOOPS admin endpoint, normally `testdata/index.php`. Load and clear confirmations post to the current local script, with `index.php` as the fallback. |
+| `SampleDataAdmin::serve($helper)` | Dispatch standard sample-data operations from a module's XOOPS admin endpoint, normally `testdata/index.php`. Load and clear confirmations post to the current script by its file name, as a relative action, with `index.php` as the fallback. |
 | `SampleDataAdmin::handleDashboardAction($helper)` | Handle the standard show/hide action for a module administrator with a valid token. It returns `false` for other operations. |
 | `SampleDataAdmin::label($suffix, $fallback)`, `engineList($engines)` | Read a shared sample-data label and format table engine information for admin feedback. Escape the resulting text for its output context. |
 | `SampleDataAdmin::isWebmaster()` | Check membership in the XOOPS Webmasters group for site-wide file operations. |

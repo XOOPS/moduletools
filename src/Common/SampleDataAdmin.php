@@ -96,7 +96,8 @@ final class SampleDataAdmin
                     ? (string) constant("_CO_{$moduleName}_{$key}")
                     : $default;
                 xoops_cp_header();
-                $script = Output::localPath(Request::getString('SCRIPT_NAME', '', 'SERVER'));
+                // A relative action keeps any path prefix that a reverse proxy strips from SCRIPT_NAME.
+                $script = Output::localPath(basename(str_replace('\\', '/', Request::getString('SCRIPT_NAME', '', 'SERVER'))));
                 xoops_confirm(['op' => $op, 'ok' => 1], $script, $message);
                 xoops_cp_footer();
                 return;

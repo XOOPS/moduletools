@@ -212,7 +212,7 @@ final class SampleDataAdminTest extends TestCase
         SampleDataAdmin::serve($this->helper());
 
         self::assertSame(
-            [['op' => $operation, 'ok' => 1], '/modules/sample/testdata/maintenance.php'],
+            [['op' => $operation, 'ok' => 1], 'maintenance.php'],
             $GLOBALS['moduletoolsTestConfirmation'],
         );
         unset($GLOBALS['moduletoolsTestConfirmation']);
