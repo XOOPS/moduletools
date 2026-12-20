@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Common;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Xoops\ModuleTools\Common\ConfiguredUploadFolders;
+
+#[CoversClass(ConfiguredUploadFolders::class)]
+final class ConfiguredUploadFoldersTest extends TestCase
+{
+    public static function refusedActions(): iterable
+    {
+        yield 'undeclared path' => ['undeclared', 'mtools_createdir', false, true];
+        yield 'upload root' => ['root', 'mtools_setdirperm', false, true];
+        yield 'wrong mode' => ['declared', 'mtools_createdir', true, true];
+        yield 'declared path reaches token validation' => ['declared', 'mtools_createdir', false, false];
+    }
+
+    #[DataProvider('refusedActions')]
+    public function testRefusesActionsOutsideTheConfiguredPolicy(string $target, string $operation, bool $wrongMode, bool $refused): void
+    {
+        if (!defined('_NOPERM')) {
+            define('_NOPERM', 'Permission denied.');
+        }
+        $uploadRoot = rtrim(XOOPS_UPLOAD_PATH, '/\\');
+        $module = $uploadRoot . '/mt-upload-admin-' . bin2hex(random_bytes(8));
+        $config = $module . '/config/config.php';
+        $declared = $module . '/declared';
+        $undeclared = $module . '/undeclared';
+        mkdir(dirname($config), 0777, true);
+        file_put_contents($config, '<?php return ' . var_export(['uploadFolders' => [$uploadRoot, $declared]], true) . ';');
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $oldPost = $_POST;
+        $oldGlobals = array_intersect_key($GLOBALS, array_flip(['xoopsUser', 'xoopsSecurity']));
+        $GLOBALS['xoopsUser'] = new \XoopsUser(true, [XOOPS_GROUP_ADMIN]);
+        $security = $this->createMock(UploadFolderSecurity::class);
+        $security->expects($refused ? $this->never() : $this->once())->method('check')->willReturn(false);
+        $security->method('getErrors')->willReturn(['Invalid upload folder token.']);
+        $GLOBALS['xoopsSecurity'] = $security;
+        $mode = PHP_OS_FAMILY === 'Windows' ? '0777' : '0755';
+        $_POST = [
+            'op' => $operation,
+            'path' => ['root' => $uploadRoot, 'declared' => $declared, 'undeclared' => $undeclared][$target],
+            'mode' => $wrongMode ? '0700' : $mode,
+        ];
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage($refused ? _NOPERM : 'Invalid upload folder token.');
+            (new ConfiguredUploadFolders($module))->handle();
+        } finally {
+            $_POST = $oldPost;
+            unset($GLOBALS['xoopsUser'], $GLOBALS['xoopsSecurity']);
+            foreach ($oldGlobals as $key => $value) {
+                $GLOBALS[$key] = $value;
+            }
+            self::assertDirectoryDoesNotExist($declared);
+            self::assertDirectoryDoesNotExist($undeclared);
+            unlink($config);
+            rmdir(dirname($config));
+            rmdir($module);
+        }
+    }
+}
+
+interface UploadFolderSecurity
+{
+    public function check(): bool;
+
+    public function getErrors(): array;
+}
