@@ -285,3 +285,8 @@ $define('_CO_MTOOLS_EXPORT_UPLOAD_TARGET', 'The export destination for %s is uns
 $define('_CO_MTOOLS_EXPORT_UPLOAD_FOLDER', 'Cannot create the export folder for %s. Check directory permissions and available space.');
 $define('_CO_MTOOLS_EXPORT_UPLOAD_COPY', 'Cannot read or copy %s. Check file permissions and available space.');
 $define('_CO_MTOOLS_EXPORT_UPLOAD_CHANGED', 'The checksum for %s changed during export. Wait for file updates to finish and try again.');
+
+$define('_CO_MTOOLS_DATASET_IMPORT_IMAGES', 'Import with images');
+$define('_CO_MTOOLS_DATASET_EXPORT_IMAGES', 'Export with images');
+$define('_CO_MTOOLS_DATASET_IMPORT_IMAGES_DESC', 'Import the site-language sample and copy any bundled uploads.');
+$define('_CO_MTOOLS_DATASET_EXPORT_IMAGES_DESC', 'Export module tables and any configured uploads.');

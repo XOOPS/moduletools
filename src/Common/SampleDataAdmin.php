@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Common;
+
+use Xmf\Module\Helper;
+use Xmf\Request;
+
+/** Shared dispatcher for modules that use the standard sample-data operations. */
+final class SampleDataAdmin
+{
+    public static function handleDashboardAction(Helper $helper): bool
+    {
+        $op = Request::getCmd('op', '', 'GET');
+        if ($op === 'hide_buttons') {
+            TestdataButtons::hideButtons($helper);
+            return true;
+        }
+        if ($op === 'show_buttons') {
+            TestdataButtons::showButtons($helper);
+            return true;
+        }
+        return false;
+    }
+
+    public static function serve(Helper $helper): void
+    {
+        $module = $helper->getModule();
+        $user = self::runtimeUser();
+        if (!$module instanceof \XoopsModule || !$user instanceof \XoopsUser || !$user->isAdmin((int) $module->getVar('mid'))) {
+            redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
+            return;
+        }
+
+        $helper->loadLanguage('admin');
+        $sample = new TestdataSample($helper);
+        $op = Request::getCmd('op', '', 'REQUEST');
+
+        switch ($op) {
+            case 'datasets':
+            case 'generate':
+                $html = $op === 'datasets' ? $sample->dataSets() : $sample->generateData();
+                xoops_cp_header();
+                echo $html;
+                xoops_cp_footer();
+                return;
+            case 'save':
+                $sample->saveData();
+                return;
+            case 'load':
+            case 'clear':
+                if (Request::getMethod() === 'POST' && Request::getInt('ok', 0, 'POST') === 1) {
+                    if ($op === 'load') {
+                        $sample->loadData();
+                    } else {
+                        $sample->clearData();
+                    }
+                    return;
+                }
+
+                $moduleName = strtoupper($helper->dirname());
+                $key = $op === 'load' ? 'LOAD_SAMPLEDATA_CONFIRM' : 'CLEAR_SAMPLEDATA_CONFIRM';
+                $default = $op === 'load'
+                    ? 'Replace current records with the shipped sample data?'
+                    : 'Clear all sample-data tables for this module?';
+                $message = defined("_CO_{$moduleName}_{$key}")
+                    ? (string) constant("_CO_{$moduleName}_{$key}")
+                    : $default;
+                xoops_cp_header();
+                xoops_confirm(['op' => $op, 'ok' => 1], 'index.php', $message);
+                xoops_cp_footer();
+                return;
+            default:
+                redirect_header($helper->url('admin/index.php'), 1, '');
+        }
+    }
+
+    /** @legacy-global-accessor */
+    private static function runtimeUser(): mixed
+    {
+        return $GLOBALS['xoopsUser'] ?? null;
+    }
+}

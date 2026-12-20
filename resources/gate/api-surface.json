@@ -1196,7 +1196,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.4.0'"
+                    "value": "'1.5.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,
@@ -1212,7 +1212,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.9.1'"
+                    "value": "'1.10.0'"
                 }
             },
             "properties": [],
@@ -1305,6 +1305,158 @@
                         }
                     ],
                     "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Common\\AdminPagination": {
+            "kind": "class",
+            "file": "src/Common/AdminPagination.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "control": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "action",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "filters",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "limit",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "default",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "limit": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "list",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "default",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "links": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "state",
+                            "type": "Xoops\\ModuleTools\\Common\\PaginationState",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "action",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "filters",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "offset",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "'start'"
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "state": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "total",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "limit",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "offset",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "Xoops\\ModuleTools\\Common\\PaginationState",
                     "throws": [],
                     "documented_false_or_null": false
                 }
@@ -2135,6 +2287,51 @@
                         }
                     ],
                     "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Common\\ConfiguredUploadFolders": {
+            "kind": "class",
+            "file": "src/Common/ConfiguredUploadFolders.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "moduleRoot",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "handle": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "render": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
                 }
@@ -5174,6 +5371,52 @@
                         }
                     ],
                     "return_type": "Xoops\\ModuleTools\\Common\\ResizeResult",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Common\\SampleDataAdmin": {
+            "kind": "class",
+            "file": "src/Common/SampleDataAdmin.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "handleDashboardAction": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Xmf\\Module\\Helper",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "serve": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Xmf\\Module\\Helper",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
                 }

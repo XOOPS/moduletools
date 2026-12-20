@@ -75,6 +75,11 @@
 | `Xoops\ModuleTools\Bootstrap::assertRuntime()` | method | retain-compat (reassess) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Bootstrap::checkRuntime()` | method | retain-compat (reassess) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Bootstrap::statusMessage()` | method | retain-compat (reassess) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\AdminPagination` | type | retain-compat (admin-list) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\AdminPagination::control()` | method | retain-compat (admin-list) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\AdminPagination::limit()` | method | retain-compat (admin-list) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\AdminPagination::links()` | method | retain-compat (admin-list) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\AdminPagination::state()` | method | retain-compat (admin-list) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Blocksadmin` | type | retain-compat | not-applicable | `—` | not-applicable | 55 | `missing` |
 | `Xoops\ModuleTools\Common\Blocksadmin::$db` | property | retain-compat | not-applicable | `—` | not-applicable | 55 | `missing` |
 | `Xoops\ModuleTools\Common\Blocksadmin::$helper` | property | retain-compat | not-applicable | `—` | not-applicable | 55 | `missing` |
@@ -119,6 +124,10 @@
 | `Xoops\ModuleTools\Common\Configurator::config()` | method | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Configurator::forModule()` | method | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 9 | `missing` |
 | `Xoops\ModuleTools\Common\Configurator::getPath()` | method | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\ConfiguredUploadFolders` | type | retain-compat (admin-upload-config) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\ConfiguredUploadFolders::__construct()` | method | retain-compat (admin-upload-config) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\ConfiguredUploadFolders::handle()` | method | retain-compat (admin-upload-config) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\ConfiguredUploadFolders::render()` | method | retain-compat (admin-upload-config) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Confirm` | type | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 93 | `missing` |
 | `Xoops\ModuleTools\Common\Confirm::__construct()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Confirm::forModule()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
@@ -300,6 +309,9 @@
 | `Xoops\ModuleTools\Common\ResizeResult::success()` | method | blocked-on-upstream (provisional-adapter) | migrate-on-4.0 | `Xmf\Media\Storage` | missing | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Resizer` | type | blocked-on-upstream (provisional-adapter) | migrate-on-4.0 | `Xmf\Media\Storage` | missing | 6 | `missing` |
 | `Xoops\ModuleTools\Common\Resizer::resize()` | method | blocked-on-upstream (provisional-adapter) | migrate-on-4.0 | `Xmf\Media\Storage` | missing | 0 | `missing` |
+| `Xoops\ModuleTools\Common\SampleDataAdmin` | type | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\SampleDataAdmin::handleDashboardAction()` | method | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\SampleDataAdmin::serve()` | method | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\ServerStats` | type | retain-compat (find-owner) | not-applicable | `—` | not-applicable | 25 | `missing` |
 | `Xoops\ModuleTools\Common\ServerStats::getServerStats()` | method | retain-compat (find-owner) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SocialBookmarks` | type | blocked-on-upstream (find-exact-presentation-owner) | not-applicable | `—` | missing | 0 | `missing` |

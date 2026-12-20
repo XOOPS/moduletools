@@ -43,10 +43,14 @@ final readonly class SampleSetForm
     private function imageAction(string $url, string $op): string
     {
         $key = '_AM_' . strtoupper($this->module) . '_SAMPLE_IMAGES_' . strtoupper($op);
-        if (!defined($key) || !defined($key . '_DESC')) {
-            return '';
-        }
-        $description = HtmlBuilder::escape((string) constant($key . '_DESC'));
+        $verb = $op === 'load' ? 'IMPORT' : 'EXPORT';
+        $label = defined($key)
+            ? (string) constant($key)
+            : PackageLanguage::label('', 'DATASET_' . $verb . '_IMAGES', $op === 'load' ? 'Import with images' : 'Export with images');
+        $descriptionKey = $key . '_DESC';
+        $description = HtmlBuilder::escape(defined($descriptionKey)
+            ? (string) constant($descriptionKey)
+            : PackageLanguage::label('', 'DATASET_' . $verb . '_IMAGES_DESC', 'Include the available sample uploads.'));
         // The standard load and save handlers refuse a request without the one-time token.
         $href = HtmlBuilder::escape(
             str_replace('op=datasets', 'op=' . $op, $url)
@@ -54,7 +58,7 @@ final readonly class SampleSetForm
         );
 
         return '<a class="xo-sd-btn" href="' . $href . '" title="' . $description . '" aria-description="'
-            . $description . '">' . HtmlBuilder::escape((string) constant($key)) . '</a>';
+            . $description . '">' . HtmlBuilder::escape($label) . '</a>';
     }
 
     public function render(

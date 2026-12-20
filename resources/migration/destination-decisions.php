@@ -274,6 +274,9 @@ foreach (['Common\\TestdataButtons', 'Common\\TestdataSample'] as $symbol) {
 }
 
 $simpleCompat = [
+    'Common\\AdminPagination'          => ['admin-list', ['xoops-runtime', 'request-global', 'presentation-html']],
+    'Common\\ConfiguredUploadFolders'  => ['admin-upload-config', ['xoops-runtime', 'request-global', 'presentation-html']],
+    'Common\\SampleDataAdmin'          => ['admin-sample-data', ['xoops-runtime', 'request-global', 'presentation-html']],
     'Module\\Installer'       => ['then-migrate', ['xoops-runtime', 'request-global', 'presentation-html']],
     'Module\\Dependency'      => ['reassess', ['xoops-runtime']],
     'Module\\ConsumerRuntime' => ['reassess', ['xoops-runtime', 'presentation-html']],

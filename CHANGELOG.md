@@ -6,6 +6,23 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.10.0] — Unreleased
+
+### Added
+
+- Add `Common\AdminPagination` for persistent per-list page sizes and offset pagination in module administration.
+- Add `Common\ConfiguredUploadFolders` to display and manage declared upload directories through the administrator controls.
+- Add `Common\SampleDataAdmin` to dispatch the standard sample-data operations and dashboard visibility controls.
+
+### Fixed
+
+- Keep the token-protected image actions visible when a module has no custom labels.
+
+### Compatibility
+
+- Public API 1.5.0 adds the three admin helpers. Existing public signatures are unchanged.
+- Require `xoops/smartyextensions` ^2.0 for admin pagination rendering.
+
 ## [1.9.2] — 2026-12-19
 
 ### Fixed
