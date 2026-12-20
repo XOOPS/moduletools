@@ -194,7 +194,7 @@ class LetterChoice
         // Binary grouping keeps lowercase and uppercase initials distinct under a case-insensitive table collation.
         $expression = $this->caseSensitive ? "CAST($initial AS BINARY)" : "UPPER($initial)";
         $where = $this->criteria->renderWhere($db);
-        $result = $db->query("SELECT $expression AS letter, COUNT(*) AS total FROM `$table` $where GROUP BY letter");
+        $result = $db->query("SELECT $expression AS letter, COUNT(*) AS total FROM `$table` $where GROUP BY $expression");
         if (false === $result) {
             return [];
         }
