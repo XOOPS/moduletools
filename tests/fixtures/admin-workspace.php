@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Xoops\ModuleTools\Admin\ResourceList;
 use Xoops\ModuleTools\Admin\Workspace;
+use Xoops\ModuleTools\Internal\PackageLanguage;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -205,20 +206,24 @@ if ($test === 'counts') {
     echo file_get_contents($file);
 }
 
-if ($test === 'catalog-english' || $test === 'catalog-arabic') {
-    $language = substr($test, strlen('catalog-'));
+if ($test === 'catalog-english' || $test === 'catalog-site') {
+    $language = 'fixture';
     $GLOBALS['xoopsConfig']['language'] = $language;
-    require_once dirname(__DIR__, 2) . '/resources/language/' . $language . '/admin-workspace.php';
-    $catalog = array_filter(get_defined_constants(), static fn (string $name): bool =>
-        str_starts_with($name, '_AM_MODULETOOLS_ADMIN_'), ARRAY_FILTER_USE_KEY);
+    $traversal = PackageLanguage::load('../x', $language);
     define('_AM_CAMPUS_MODULETOOLS_ADMIN_SEARCH', 'Campus search');
     define('_MI_CAMPUS_MODULETOOLS_ADMIN_LOOK', 'Campus look');
+    define('_CO_CAMPUS_ALL', 'Campus all');
     $module = ['dirname' => 'campus'];
     Workspace::register($module, 'admin/tools.php');
     $localized = new Workspace($fixtureModules[2], $campusAdmin, $pages, 'tools.php', true);
     $html = $localized->open('home', 'Workspace') . $localized->home([], [], [], '') . $localized->close();
     echo json_encode([
-        'catalog' => $catalog,
+        'catalog' => array_filter(get_defined_constants(), static fn (string $name): bool =>
+            str_starts_with($name, '_AM_MODULETOOLS_ADMIN_'), ARRAY_FILTER_USE_KEY),
+        'traversal' => $traversal,
+        'common' => PackageLanguage::label('', 'ALL'),
+        'commonFallback' => PackageLanguage::label('', 'OTHER'),
+        'moduleCommon' => PackageLanguage::label('CAMPUS', 'ALL'),
         'title' => constant($module['config'][0]['title']),
         'classic' => constant(array_search('classic', $module['config'][0]['options'], true)),
         'html' => $html,

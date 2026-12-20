@@ -47,6 +47,15 @@ final class WorkspaceRuntimeTest extends TestCase
         }
         rmdir($this->fixture . '/modules');
         rmdir($this->fixture . '/data');
+        $language = $this->fixture . '/language/fixture';
+        if (is_dir($language)) {
+            unlink($language . '/moduletools/admin-workspace.php');
+            unlink($language . '/moduletools/common.php');
+            unlink($language . '/x.php');
+            rmdir($language . '/moduletools');
+            rmdir($language);
+            rmdir(dirname($language));
+        }
         rmdir($this->fixture);
     }
 
@@ -86,28 +95,45 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame(['articles' => 2, 'home' => 1], $this->decode('counts'));
     }
 
-    public function testEnglishAndArabicCatalogsAndModuleOverrides(): void
+    public function testSiteCatalogsWinAndKeepParityWithEnglish(): void
     {
         $english = $this->decode('catalog-english');
-        $arabic = $this->decode('catalog-arabic');
         self::assertNotEmpty($english['catalog']);
-        self::assertSame(array_keys($english['catalog']), array_keys($arabic['catalog']));
-        foreach ($english['catalog'] as $key => $label) {
-            self::assertNotSame('', $label);
-            self::assertNotSame('', $arabic['catalog'][$key]);
-        }
         self::assertSame('Classic', $english['classic']);
-        self::assertSame('تقليدي', $arabic['classic']);
-        self::assertSame('Campus look', $arabic['title']);
-        self::assertStringContainsString('Campus search', $arabic['html']);
-        self::assertStringContainsString('لا توجد سجلات مطابقة.', $arabic['list']);
-        self::assertStringContainsString('Campus search', $arabic['list']);
-        self::assertStringContainsString('data-shortcut-help', $arabic['html']);
-        self::assertMatchesRegularExpression('/data-messages="([^"]+)"/', $arabic['html']);
-        preg_match('/data-messages="([^"]+)"/', $arabic['html'], $matches);
+        self::assertSame('All', $english['common']);
+        self::assertStringContainsString('No matching records.', $english['list']);
+
+        $directory = $this->fixture . '/language/fixture/moduletools';
+        self::assertTrue(mkdir($directory, 0700, true));
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/language/english/admin-workspace.php');
+        $pack = preg_replace("/^(    '[A-Z_]+' => ')/m", '$1Pack ', $source);
+        self::assertNotFalse(file_put_contents($directory . '/admin-workspace.php', $pack));
+        self::assertNotFalse(file_put_contents($directory . '/common.php', <<<'PHP'
+            <?php
+            \defined('_CO_MTOOLS_ALL') || \define('_CO_MTOOLS_ALL', 'Pack all');
+            PHP));
+        self::assertNotFalse(file_put_contents(dirname($directory) . '/x.php', '<?php throw new LogicException("Traversal");'));
+
+        $site = $this->decode('catalog-site');
+        self::assertSame(array_keys($english['catalog']), array_keys($site['catalog']));
+        foreach ($english['catalog'] as $name => $label) {
+            self::assertNotSame('', $label);
+            self::assertSame('Pack ' . $label, $site['catalog'][$name]);
+        }
+        self::assertFalse($site['traversal']);
+        self::assertSame('Pack all', $site['common']);
+        self::assertSame('Other', $site['commonFallback']);
+        self::assertSame('Campus all', $site['moduleCommon']);
+        self::assertSame('Pack Classic', $site['classic']);
+        self::assertSame('Campus look', $site['title']);
+        self::assertStringContainsString('Campus search', $site['html']);
+        self::assertStringContainsString('Campus search', $site['list']);
+        self::assertStringContainsString('Pack No matching records.', $site['list']);
+        self::assertStringContainsString('data-shortcut-help', $site['html']);
+        self::assertMatchesRegularExpression('/data-messages="([^"]+)"/', $site['html']);
+        preg_match('/data-messages="([^"]+)"/', $site['html'], $matches);
         $messages = json_decode(html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('Searching…', $english['catalog']['_AM_MODULETOOLS_ADMIN_SEARCHING']);
-        self::assertSame('جارٍ البحث…', $messages['searching']);
+        self::assertSame('Pack Searching…', $messages['searching']);
     }
 
     public function testStyleAssetScopesBootstrapAndVersionsItsResponse(): void
