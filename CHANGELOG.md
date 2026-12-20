@@ -6,6 +6,14 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+## [1.9.3] — 2026-12-20
+
+### Fixed
+
+- Count records by their first letter in the letter index while respecting the caller's filters.
+- Preserve grouping in admin object tables when filters are active.
+- Write an index guard into exported sample sets and show where exports are stored.
+
 ## [1.9.2] — 2026-12-19
 
 ### Fixed

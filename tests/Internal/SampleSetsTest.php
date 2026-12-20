@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Xoops\Helpers\Utility\Filesystem;
 use Xoops\ModuleTools\Common\TestdataSample;
 use Xoops\ModuleTools\Internal\SampleDataStore;
+use Xoops\ModuleTools\Internal\SampleFolders;
 use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xoops\ModuleTools\Internal\SampleSets;
 
@@ -104,6 +105,26 @@ final class SampleSetsTest extends TestCase
         file_put_contents($path, 'invalid');
         $this->expectException(\RuntimeException::class);
         (new SampleSets($path, $this->tmp))->scan();
+    }
+
+    public function testExportGuardsAreOptionalForImport(): void
+    {
+        $id = str_replace('english/', 'spanish/', self::ID);
+        $stage = $this->root . '/spanish/.partial';
+        mkdir($stage, 0755, true);
+        file_put_contents($stage . '/items.yml', "- id: 42\n");
+        $dir = $this->root . '/' . $id;
+        $this->sets->publish($stage, $dir, $this->sets->stageManifest($stage, '', '2.0'));
+        self::assertSame("<?php\nhttp_response_code(404);\nexit;\n", file_get_contents($this->root . '/spanish/index.php'));
+        self::assertSame("<?php\nhttp_response_code(404);\nexit;\n", file_get_contents($dir . '/index.php'));
+        self::assertFileDoesNotExist($dir . '/uploads/index.php');
+        self::assertFileDoesNotExist($this->root . '/english/index.php');
+        $set = $this->sets->resolve($id);
+        $fingerprint = $this->sets->importFingerprint($set);
+
+        // An older set has the same import fingerprint without its index guard.
+        unlink($dir . '/index.php');
+        self::assertSame($fingerprint, $this->sets->importFingerprint($this->sets->resolve($id)));
     }
 
     public function testDiscoveryUsesTheActualFixtureSpelling(): void
@@ -333,6 +354,7 @@ final class SampleSetsTest extends TestCase
         self::assertMatchesRegularExpression('/value="import".*value="export".*value="delete"/s', $html);
         self::assertStringContainsString('value="delete" disabled', $html);
         self::assertStringContainsString('value="export"', $html);
+        self::assertStringContainsString('Exports are stored in a public folder of the module and should contain sample data only.', $html);
     }
 
     public function testNamedSetOwnsOnlyTheReferencedUploads(): void
@@ -354,6 +376,8 @@ final class SampleSetsTest extends TestCase
         try {
             $hash = $sets->stageManifest($stage, '', '2.0', ['items' => ['filename' => 'images']]);
             $sets->publish($stage, $dir, $hash);
+            self::assertSame("<?php\nhttp_response_code(404);\nexit;\n", file_get_contents($dir . '/uploads/index.php'));
+            self::assertFileExists($dir . '/uploads/images/events/logos/index.php');
             self::assertSame('keep', file_get_contents($dir . '/uploads/images/' . $logo));
             self::assertSame('document', file_get_contents($dir . '/uploads/images/v1.2.pdf'));
             self::assertFileDoesNotExist($dir . '/uploads/images/other.txt');
@@ -370,6 +394,11 @@ final class SampleSetsTest extends TestCase
             $pairs = $sets->uploadPairs($dir);
             self::assertSame($dir . '/uploads', $pairs[0][0]);
             self::assertSame(realpath($this->tmp), realpath($pairs[0][1]));
+            $restored = $this->tmp . '/restored';
+            self::assertSame([], SampleFolders::copy([[$pairs[0][0], $restored]], required: true));
+            self::assertSame('keep', file_get_contents($restored . '/images/' . $logo));
+            self::assertFileDoesNotExist($restored . '/index.php');
+            self::assertFileDoesNotExist($restored . '/images/events/logos/index.php');
             $sets->delete(self::ID);
             self::assertFileExists($this->tmp . '/images/' . $logo);
             self::assertFileExists($this->tmp . '/images/v1.2.pdf');
@@ -383,7 +412,7 @@ final class SampleSetsTest extends TestCase
     {
         $dir = $this->export();
         mkdir($dir . '/uploads');
-        foreach (['.hidden.jpg', 'v1..2.pdf', 'file.php', 'file.PHP.jpg'] as $name) {
+        foreach (['.hidden.jpg', 'v1..2.pdf', 'file.php', 'file.PHP.jpg', 'index.php'] as $name) {
             $file = $dir . '/uploads/' . $name;
             file_put_contents($file, 'unexpected');
             try {
