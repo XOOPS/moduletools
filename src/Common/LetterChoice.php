@@ -200,7 +200,7 @@ class LetterChoice
         }
 
         $counts = [];
-        while (false !== ($row = $db->fetchArray($result))) {
+        while (\is_array($row = $db->fetchArray($result))) {
             $letter = (string) $row['letter'];
             if ('' !== $letter) {
                 $counts[$letter] = (int) $row['total'];
