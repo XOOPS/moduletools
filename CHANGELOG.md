@@ -15,6 +15,11 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Add `Common\SampleDataAdmin` to dispatch the standard sample-data operations and dashboard visibility controls.
 - Expose shared sample-data labels, storage-engine messages and webmaster checks through `Common\SampleDataAdmin`.
 
+### Fixed
+
+- Preserve action query parameters when navigating admin lists or changing page size.
+- Submit sample-data confirmations to the current admin script.
+
 ### Compatibility
 
 - Public API 1.6.0 adds the admin and sample-data helpers.

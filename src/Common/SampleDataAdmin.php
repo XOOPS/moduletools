@@ -96,7 +96,8 @@ final class SampleDataAdmin
                     ? (string) constant("_CO_{$moduleName}_{$key}")
                     : $default;
                 xoops_cp_header();
-                xoops_confirm(['op' => $op, 'ok' => 1], 'index.php', $message);
+                $script = Output::localPath(Request::getString('SCRIPT_NAME', '', 'SERVER'));
+                xoops_confirm(['op' => $op, 'ok' => 1], $script, $message);
                 xoops_cp_footer();
                 return;
             default:

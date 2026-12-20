@@ -54,9 +54,10 @@ final class AdminPagination
     /** @param array<string, scalar|array<array-key, mixed>> $filters */
     public static function control(string $action, array $filters, int $limit, int $default): string
     {
+        [$path, $fragment, $filters] = self::splitAction($action, $filters);
         $label = defined('_ROWS') ? (string) constant('_ROWS') : 'Rows per page';
         $submit = defined('_SUBMIT') ? (string) constant('_SUBMIT') : 'Submit';
-        $html = '<form class="xo-admin-page-size" method="get" action="' . HtmlBuilder::escape($action) . '">';
+        $html = '<form class="xo-admin-page-size" method="get" action="' . HtmlBuilder::escape($path . $fragment) . '">';
         foreach (explode('&', Data::toQueryString($filters)) as $pair) {
             if ($pair === '') {
                 continue;
@@ -85,15 +86,29 @@ final class AdminPagination
             return '';
         }
 
+        [$path, $fragment, $filters] = self::splitAction($action, $filters);
         unset($filters[$offset]);
         $query = Data::toQueryString($filters);
         return (new NavigationExtension())->renderPagination([
             'total' => $state->total(),
             'limit' => $state->limit(),
             'start' => $state->offset(),
-            'urlPattern' => $action . '?' . ($query === '' ? '' : $query . '&') . $offset . '={start}',
+            'urlPattern' => $path . '?' . ($query === '' ? '' : $query . '&') . $offset . '={start}' . $fragment,
             'window' => 2,
         ], $template);
+    }
+
+    /**
+     * @param array<string, scalar|array<array-key, mixed>> $filters
+     * @return array{string, string, array<string, scalar|array<array-key, mixed>>}
+     */
+    private static function splitAction(string $action, array $filters): array
+    {
+        $parts = explode('#', $action, 2);
+        [$path, $query] = array_pad(explode('?', $parts[0], 2), 2, '');
+        $fragment = isset($parts[1]) ? '#' . $parts[1] : '';
+
+        return [$path, $fragment, array_replace(Data::fromQueryString($query), $filters)];
     }
 
     /** @legacy-global-accessor */

@@ -204,13 +204,17 @@ final class SampleDataAdminTest extends TestCase
             }
         };
         $_SERVER['REQUEST_METHOD'] = $method;
+        $_SERVER['SCRIPT_NAME'] = '/modules/sample/testdata/maintenance.php';
         $_REQUEST = ['op' => $operation, 'ok' => $confirmed];
         $_POST = $method === 'POST' ? $_REQUEST : [];
         $_GET = $method === 'GET' ? $_REQUEST : [];
 
         SampleDataAdmin::serve($this->helper());
 
-        self::assertSame([['op' => $operation, 'ok' => 1], 'index.php'], $GLOBALS['moduletoolsTestConfirmation']);
+        self::assertSame(
+            [['op' => $operation, 'ok' => 1], '/modules/sample/testdata/maintenance.php'],
+            $GLOBALS['moduletoolsTestConfirmation'],
+        );
         unset($GLOBALS['moduletoolsTestConfirmation']);
     }
 }

@@ -5,7 +5,7 @@ Modules that use them can check `Bootstrap::checkRuntime('1.6.0', '1.10.0')`.
 
 | Helper | Use |
 | --- | --- |
-| `SampleDataAdmin::serve($helper)` | Dispatch standard sample-data operations from a module's XOOPS admin endpoint. |
+| `SampleDataAdmin::serve($helper)` | Dispatch standard sample-data operations from a module's XOOPS admin endpoint, normally `testdata/index.php`. Load and clear confirmations post to the current local script, with `index.php` as the fallback. |
 | `SampleDataAdmin::handleDashboardAction($helper)` | Handle the standard show/hide action for a module administrator with a valid token. It returns `false` for other operations. |
 | `SampleDataAdmin::label($suffix, $fallback)`, `engineList($engines)` | Read a shared sample-data label and format table engine information for admin feedback. Escape the resulting text for its output context. |
 | `SampleDataAdmin::isWebmaster()` | Check membership in the XOOPS Webmasters group for site-wide file operations. |
@@ -14,5 +14,5 @@ Use `TestdataSample` for the standard import, export and clear flows. Custom ope
 
 ## Other admin helpers
 
-- `AdminPagination` provides per-user page sizes, clamped offsets and controls that preserve list filters. With `xoops/smartyextensions` 2.0+ and an active XOOPS template, `links()` renders navigation. It returns an empty string when the renderer is unavailable.
-- `ConfiguredUploadFolders` reads a module's declared upload folders, displays their status and handles the shared admin actions for those paths.
+- `AdminPagination` provides per-user page sizes, clamped offsets and controls that preserve action query parameters and list filters. Explicit filters take precedence over parameters in the action. With `xoops/smartyextensions` 2.0+ and an active XOOPS template, `links()` renders navigation with the current offset parameter and keeps any fragment at the end. It returns an empty string when the renderer is unavailable.
+- `ConfiguredUploadFolders` reads a module's declared folders below the uploads root, displays their status and handles shared admin actions for the exact declared paths.

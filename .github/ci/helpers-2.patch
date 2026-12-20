@@ -1,5 +1,5 @@
 diff --git a/composer.json b/composer.json
-index 1e59908..5225424 100644
+index aff6f98..7aab580 100644
 --- a/composer.json
 +++ b/composer.json
 @@ -16,7 +16,7 @@
@@ -12,15 +12,15 @@ index 1e59908..5225424 100644
    },
    "suggest": {
 diff --git a/composer.lock b/composer.lock
-index e50e76e..9aa5d11 100644
+index f43334e..75b5807 100644
 --- a/composer.lock
 +++ b/composer.lock
 @@ -4,7 +4,7 @@
          "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
          "This file is @generated automatically"
      ],
--    "content-hash": "b4ce3bcbac87099eb67bd4f9b67e9034",
-+    "content-hash": "67c4d25e9c5c06b25953abe1201a888a",
+-    "content-hash": "980504f7e88157d24bf9664d49da95b4",
++    "content-hash": "f0903e9147a7a27299b766595f373470",
      "packages": [
          {
              "name": "firebase/php-jwt",
@@ -219,7 +219,7 @@ index e50e76e..9aa5d11 100644
          },
          {
              "name": "xoops/xmf",
-@@ -2922,6 +3038,7 @@
+@@ -3142,6 +3258,7 @@
      "aliases": [],
      "minimum-stability": "alpha",
      "stability-flags": {

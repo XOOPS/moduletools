@@ -16,6 +16,8 @@ final class ConfiguredUploadFoldersTest extends TestCase
     {
         yield 'undeclared path' => ['undeclared', 'mtools_createdir', false, true];
         yield 'upload root' => ['root', 'mtools_setdirperm', false, true];
+        yield 'upload root with a dot segment' => ['root-alias', 'mtools_setdirperm', false, true];
+        yield 'declared path with trailing whitespace' => ['declared-with-space', 'mtools_createdir', false, true];
         yield 'wrong mode' => ['declared', 'mtools_createdir', true, true];
         yield 'declared path reaches token validation' => ['declared', 'mtools_createdir', false, false];
     }
@@ -32,7 +34,11 @@ final class ConfiguredUploadFoldersTest extends TestCase
         $declared = $module . '/declared';
         $undeclared = $module . '/undeclared';
         mkdir(dirname($config), 0777, true);
-        file_put_contents($config, '<?php return ' . var_export(['uploadFolders' => [$uploadRoot, $declared]], true) . ';');
+        file_put_contents($config, '<?php return ' . var_export(['uploadFolders' => [
+            $uploadRoot,
+            $uploadRoot . '/.',
+            $declared,
+        ]], true) . ';');
         defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
         $oldPost = $_POST;
         $oldGlobals = array_intersect_key($GLOBALS, array_flip(['xoopsUser', 'xoopsSecurity']));
@@ -44,7 +50,13 @@ final class ConfiguredUploadFoldersTest extends TestCase
         $mode = PHP_OS_FAMILY === 'Windows' ? '0777' : '0755';
         $_POST = [
             'op' => $operation,
-            'path' => ['root' => $uploadRoot, 'declared' => $declared, 'undeclared' => $undeclared][$target],
+            'path' => [
+                'root' => $uploadRoot,
+                'root-alias' => $uploadRoot . '/.',
+                'declared' => $declared,
+                'declared-with-space' => $declared . ' ',
+                'undeclared' => $undeclared,
+            ][$target],
             'mode' => $wrongMode ? '0700' : $mode,
         ];
 
