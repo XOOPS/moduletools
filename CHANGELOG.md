@@ -23,6 +23,14 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Public API 1.5.0 adds the three admin helpers. Existing public signatures are unchanged.
 - Require `xoops/smartyextensions` ^2.0 for admin pagination rendering.
 
+## [1.9.3] — 2026-12-20
+
+### Fixed
+
+- Count records by their first letter in the letter index while respecting the caller's filters, including on tables with a `letter` column.
+- Preserve grouping in admin object tables when filters are active.
+- Write an index guard into exported sample sets and show where exports are stored.
+
 ## [1.9.2] — 2026-12-19
 
 ### Fixed

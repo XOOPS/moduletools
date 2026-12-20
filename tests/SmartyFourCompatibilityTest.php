@@ -36,7 +36,7 @@ final class SmartyFourCompatibilityTest extends TestCase
             }
             $lines = \file($file->getPathname()) ?: [];
             foreach ($lines as $number => $line) {
-                if (1 === \preg_match('/(?:\\\\|\buse\s+)Smarty\\\\[A-Z]/', $line)) {
+                if (1 === \preg_match('/(?:\\\\|\buse\s+)Smarty\\\\\w/i', $line)) {
                     $found[] = \substr($file->getPathname(), \strlen($source) + 1) . ':' . ($number + 1);
                 }
             }

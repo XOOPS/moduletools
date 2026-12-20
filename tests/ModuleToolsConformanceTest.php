@@ -48,14 +48,14 @@ final class ModuleToolsConformanceTest extends TestCase
 
     public function testPublishedVersionsAndRuntimeCompatibility(): void
     {
-        self::assertSame('1.9.1', Bootstrap::VERSION);
+        self::assertSame('1.10.0', Bootstrap::VERSION);
         self::assertSame('1.5.0', Bootstrap::API_VERSION);
         self::assertSame('1.5.0', Bootstrap::apiVersion());
-        $ready = Bootstrap::checkRuntime('1.5.0', '1.9.1');
-        self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.9.1', 'api_version' => '1.5.0'], $ready);
-        $future = Bootstrap::checkRuntime('1.6.0', '1.9.1');
+        $ready = Bootstrap::checkRuntime('1.4.0', '1.9.3');
+        self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.10.0', 'api_version' => '1.5.0'], $ready);
+        $future = Bootstrap::checkRuntime('1.6.0', '1.9.3');
         self::assertFalse($future['ok']);
-        self::assertSame(['1.9.1', '1.5.0'], [$future['module_version'], $future['api_version']]);
+        self::assertSame(['1.10.0', '1.5.0'], [$future['module_version'], $future['api_version']]);
         self::assertCount(1, $future['errors']);
         self::assertStringContainsString('1.6.0', $future['errors'][0]);
     }
