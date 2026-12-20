@@ -1196,7 +1196,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.5.0'"
+                    "value": "'1.6.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,
@@ -3414,6 +3414,77 @@
                 }
             }
         },
+        "Xoops\\ModuleTools\\Common\\FilesystemPath": {
+            "kind": "class",
+            "file": "src/Common/FilesystemPath.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "isLink": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isSafe": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isWithin": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "base",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
         "Xoops\\ModuleTools\\Common\\Highlighter": {
             "kind": "class",
             "file": "src/Common/Highlighter.php",
@@ -5386,6 +5457,23 @@
             "constants": [],
             "properties": [],
             "methods": {
+                "engineList": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "engines",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
                 "handleDashboardAction": {
                     "static": true,
                     "by_ref": false,
@@ -5403,6 +5491,39 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "isWebmaster": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "label": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "suffix",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "fallback",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "''"
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "serve": {
                     "static": true,
                     "by_ref": false,
@@ -5417,6 +5538,205 @@
                         }
                     ],
                     "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Common\\SampleDataFiles": {
+            "kind": "class",
+            "file": "src/Common/SampleDataFiles.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "copyUploads": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "root",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "directory",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "destination",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fixtures": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "directory",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "uploadPairs": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "root",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "directory",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Common\\SampleDataSelection": {
+            "kind": "class",
+            "file": "src/Common/SampleDataSelection.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "root",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "module",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "security",
+                            "type": "object",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "authorize": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "post",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "confirmImport": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "version",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "post",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "importDirectory": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
                 }

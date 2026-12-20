@@ -8090,6 +8090,134 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\FilesystemPath",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "module-paths",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\FilesystemPath::isLink()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "module-paths",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\FilesystemPath::isSafe()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "module-paths",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\FilesystemPath::isWithin()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "module-paths",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\Highlighter",
             "kind": "type",
             "disposition": "retain-compat",
@@ -13122,7 +13250,109 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataAdmin::engineList()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "admin-sample-data",
+            "coupling": [
+                "xoops-runtime",
+                "request-global",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\SampleDataAdmin::handleDashboardAction()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "admin-sample-data",
+            "coupling": [
+                "xoops-runtime",
+                "request-global",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataAdmin::isWebmaster()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "admin-sample-data",
+            "coupling": [
+                "xoops-runtime",
+                "request-global",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataAdmin::label()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "admin-sample-data",
@@ -13184,6 +13414,299 @@
             "not_before_release": "",
             "next_review_release": "",
             "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataFiles",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "sample-fixtures-and-uploads",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataFiles::copyUploads()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-fixtures-and-uploads",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataFiles::fixtures()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-fixtures-and-uploads",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataFiles::uploadPairs()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-fixtures-and-uploads",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataSelection",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "sample-selection",
+            "coupling": [
+                "xoops-runtime",
+                "request-global"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataSelection::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-selection",
+            "coupling": [
+                "xoops-runtime",
+                "request-global"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataSelection::authorize()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-selection",
+            "coupling": [
+                "xoops-runtime",
+                "request-global"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataSelection::confirmImport()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-selection",
+            "coupling": [
+                "xoops-runtime",
+                "request-global"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\SampleDataSelection::importDirectory()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "sample-selection",
+            "coupling": [
+                "xoops-runtime",
+                "request-global"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Common/SampleDataConsumerTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.10.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Stable operations for module-owned sample data.",
             "consumers": {
                 "usage_count": 0,
                 "modules": []

@@ -257,6 +257,20 @@ foreach (['Common\\Breadcrumb', 'Common\\SocialBookmarks', 'Common\\LetterChoice
     ]);
 }
 
+foreach ([
+    'Common\\FilesystemPath'      => ['module-paths', ['pure-php']],
+    'Common\\SampleDataFiles'     => ['sample-fixtures-and-uploads', ['xoops-runtime']],
+    'Common\\SampleDataSelection' => ['sample-selection', ['xoops-runtime', 'request-global']],
+] as $symbol => [$qualifier, $coupling]) {
+    $decisions[$symbol] = $compat([
+        'qualifier'          => $qualifier,
+        'coupling'           => $coupling,
+        'introduced_version' => '1.10.0',
+        'parity_test'        => 'tests/Common/SampleDataConsumerTest.php',
+        'notes'              => 'Stable operations for module-owned sample data.',
+    ]);
+}
+
 foreach (['Common\\TestdataButtons', 'Common\\TestdataSample'] as $symbol) {
     $decisions[$symbol] = $compat([
         'disposition'        => 'migrate-to-target',

@@ -21,7 +21,8 @@ final class ConfiguredUploadFolders
         }
         $root = rtrim(XOOPS_UPLOAD_PATH, '/\\');
         foreach ((new Configurator($moduleRoot))->uploadFolders as $path) {
-            if (is_string($path)
+            if (
+                is_string($path)
                 && PathContainment::isSafePath($path)
                 && strcasecmp(rtrim($path, '/\\'), $root) !== 0
                 && PathContainment::isInside($path, $root)

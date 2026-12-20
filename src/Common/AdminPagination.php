@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xoops\ModuleTools\Common;
 
+use Composer\InstalledVersions;
 use Xmf\Request;
 use Xoops\Helpers\Utility\Data;
 use Xoops\Helpers\Utility\HtmlBuilder;
@@ -16,7 +17,12 @@ final class AdminPagination
 
     public static function limit(string $list, int $default): int
     {
-        $uid = (int) self::runtimeGlobal('xoopsUser')->getVar('uid');
+        $user = self::runtimeGlobal('xoopsUser');
+        if (!$user instanceof \XoopsUser) {
+            return max(1, min(100, $default));
+        }
+
+        $uid = (int) $user->getVar('uid');
         $choices = self::choices($default);
         $cookie = 'xo_admin_rows_' . $uid . '_' . substr(hash('sha256', $list), 0, 12);
         $requested = Request::getInt('rows', 0, 'GET');
@@ -45,7 +51,7 @@ final class AdminPagination
         return new PaginationState($total, $limit, intdiv($offset, max(1, $limit)) + 1);
     }
 
-    /** @param array<string, scalar|array> $filters */
+    /** @param array<string, scalar|array<array-key, mixed>> $filters */
     public static function control(string $action, array $filters, int $limit, int $default): string
     {
         $label = defined('_ROWS') ? (string) constant('_ROWS') : 'Rows per page';
@@ -54,7 +60,7 @@ final class AdminPagination
             if ($pair === '') {
                 continue;
             }
-            [$name, $value] = array_map('rawurldecode', explode('=', $pair, 2));
+            [$name, $value] = array_map(rawurldecode(...), explode('=', $pair, 2));
             $html .= '<input type="hidden" name="' . HtmlBuilder::escape($name)
                 . '" value="' . HtmlBuilder::escape($value) . '">';
         }
@@ -66,9 +72,19 @@ final class AdminPagination
         return $html . '</select></label> <button type="submit">' . HtmlBuilder::escape((string) _SUBMIT) . '</button></form>';
     }
 
-    /** @param array<string, scalar|array> $filters */
+    /** @param array<string, scalar|array<array-key, mixed>> $filters */
     public static function links(PaginationState $state, string $action, array $filters = [], string $offset = 'start'): string
     {
+        $template = self::runtimeGlobal('xoopsTpl');
+        if (
+            !is_object($template)
+            || !InstalledVersions::isInstalled('xoops/smartyextensions')
+            || version_compare(InstalledVersions::getVersion('xoops/smartyextensions') ?? '0', '2.0.0', '<')
+        ) {
+            return '';
+        }
+
+        unset($filters[$offset]);
         $query = Data::toQueryString($filters);
         return (new NavigationExtension())->renderPagination([
             'total' => $state->total(),
@@ -76,7 +92,7 @@ final class AdminPagination
             'start' => $state->offset(),
             'urlPattern' => $action . '?' . ($query === '' ? '' : $query . '&') . $offset . '={start}',
             'window' => 2,
-        ], self::runtimeGlobal('xoopsTpl'));
+        ], $template);
     }
 
     /** @legacy-global-accessor */

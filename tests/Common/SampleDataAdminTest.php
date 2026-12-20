@@ -48,6 +48,18 @@ final class SampleDataAdminTest extends TestCase
         return $helper;
     }
 
+    public function testCustomActionsCanUseSharedLabelsAndWebmasterChecks(): void
+    {
+        defined('XOOPS_GROUP_ADMIN') || define('XOOPS_GROUP_ADMIN', '1');
+        $GLOBALS['xoopsUser'] = new \XoopsUser(true, ['2']);
+        self::assertFalse(SampleDataAdmin::isWebmaster());
+        $GLOBALS['xoopsUser'] = new \XoopsUser(false, [(string) XOOPS_GROUP_ADMIN]);
+        self::assertTrue(SampleDataAdmin::isWebmaster());
+        self::assertNotSame('', SampleDataAdmin::label('DATASET_EXPORT'));
+        self::assertSame('Custom fallback', SampleDataAdmin::label('UNDEFINED_SAMPLE_LABEL', 'Custom fallback'));
+        self::assertSame('entries uses MyISAM', SampleDataAdmin::engineList(['entries' => 'MyISAM']));
+    }
+
     public function testNonAdministratorIsRefusedBeforeTokenCheck(): void
     {
         $GLOBALS['xoopsUser'] = new \XoopsUser(false);

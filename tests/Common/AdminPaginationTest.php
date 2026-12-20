@@ -37,7 +37,7 @@ final class AdminPaginationTest extends TestCase
         $GLOBALS['xoopsTpl'] = new \stdClass();
         try {
             $state = AdminPagination::state(25, 10, 10);
-            $markup = AdminPagination::links($state, 'plugin.php', ['q' => 'A&B'], 'pending');
+            $markup = AdminPagination::links($state, 'plugin.php', ['q' => 'A&B', 'pending' => 10], 'pending');
             self::assertStringContainsString('href="plugin.php?q=A%26B&amp;pending=20"', $markup);
             self::assertStringContainsString('href="plugin.php?q=A%26B&amp;pending=10">2</a>', $markup);
         } finally {
@@ -45,6 +45,24 @@ final class AdminPaginationTest extends TestCase
                 unset($GLOBALS['xoopsTpl']);
             } else {
                 $GLOBALS['xoopsTpl'] = $previous;
+            }
+        }
+    }
+
+    public function testListHelpersHandleMissingAdminRuntime(): void
+    {
+        $user = $GLOBALS['xoopsUser'] ?? null;
+        $template = $GLOBALS['xoopsTpl'] ?? null;
+        unset($GLOBALS['xoopsUser'], $GLOBALS['xoopsTpl']);
+        try {
+            self::assertSame(20, AdminPagination::limit('entries', 20));
+            self::assertSame('', AdminPagination::links(AdminPagination::state(50, 20, 0), 'index.php'));
+        } finally {
+            if ($user !== null) {
+                $GLOBALS['xoopsUser'] = $user;
+            }
+            if ($template !== null) {
+                $GLOBALS['xoopsTpl'] = $template;
             }
         }
     }

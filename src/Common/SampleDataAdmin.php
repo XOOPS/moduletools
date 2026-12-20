@@ -6,10 +6,35 @@ namespace Xoops\ModuleTools\Common;
 
 use Xmf\Module\Helper;
 use Xmf\Request;
+use Xoops\ModuleTools\Internal\PackageLanguage;
+use Xoops\ModuleTools\Internal\SampleDataStore;
+use Xoops\ModuleTools\Internal\Webmaster;
 
 /** Shared dispatcher for modules that use the standard sample-data operations. */
 final class SampleDataAdmin
 {
+    /** Get a translated label from the ModuleTools sample-data catalog. */
+    public static function label(string $suffix, string $fallback = ''): string
+    {
+        return PackageLanguage::label('', $suffix, $fallback);
+    }
+
+    /**
+     * Format the table engines reported by a sample-data operation.
+     *
+     * @param array<string, string|null> $engines
+     */
+    public static function engineList(array $engines): string
+    {
+        return SampleDataStore::engineList($engines);
+    }
+
+    /** Check membership in the site-wide Webmasters group. */
+    public static function isWebmaster(): bool
+    {
+        return Webmaster::isCurrentUser();
+    }
+
     public static function handleDashboardAction(Helper $helper): bool
     {
         $op = Request::getCmd('op', '', 'GET');
