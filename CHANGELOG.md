@@ -13,7 +13,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Add `Common\AdminPagination` for persistent per-list page sizes and offset pagination in module administration.
 - Add `Common\ConfiguredUploadFolders` to display and manage declared upload directories through the administrator controls.
 - Add `Common\SampleDataAdmin` to dispatch the standard sample-data operations and dashboard visibility controls.
-- Add public helpers for sample-data labels, webmaster checks, fixture and upload files, and confirmed selection in module-specific handlers.
+- Expose shared sample-data labels, storage-engine messages and webmaster checks through `Common\SampleDataAdmin`.
 
 ### Compatibility
 

@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Xmf\Module\Helper;
+use Xmf\Yaml;
 use Xoops\ModuleTools\Common\SampleDataAdmin;
 
 #[CoversClass(SampleDataAdmin::class)]
@@ -38,14 +39,91 @@ final class SampleDataAdminTest extends TestCase
         }
     }
 
-    private function helper(): Helper
+    private function helper(?string $configPath = null, int $moduleId = 17): Helper
     {
         $helper = $this->createStub(Helper::class);
-        $helper->method('getModule')->willReturn(new \XoopsModule('sample'));
+        $helper->method('getModule')->willReturn(new class ($moduleId) extends \XoopsModule {
+            public function __construct(private readonly int $moduleId)
+            {
+                parent::__construct('sample');
+            }
+
+            public function getVar(string $key, ?string $format = null): ?string
+            {
+                return $key === 'mid' ? (string) $this->moduleId : parent::getVar($key);
+            }
+        });
         $helper->method('dirname')->willReturn('sample');
         $helper->method('url')->willReturn('/modules/sample/admin/index.php');
-        $helper->method('path')->willReturn(XOOPS_ROOT_PATH . '/modules/sample/testdata/english');
+        $helper->method('path')->willReturn($configPath ?? XOOPS_ROOT_PATH . '/modules/sample/testdata/english');
         return $helper;
+    }
+
+    public static function dashboardActions(): iterable
+    {
+        yield 'guest' => [null, 'hide_buttons', 1, null];
+        yield 'non-admin' => [0, 'show_buttons', 0, null];
+        yield 'admin of another module' => [18, 'hide_buttons', 1, null];
+        yield 'module without an ID' => [18, 'hide_buttons', 1, null, 0];
+        yield 'module admin hides buttons' => [17, 'hide_buttons', 1, 0];
+        yield 'module admin shows buttons' => [17, 'show_buttons', 0, 1];
+        yield 'unknown operation' => [null, 'unknown', 1, 1];
+    }
+
+    #[DataProvider('dashboardActions')]
+    public function testDashboardActionsRequireAnAdministratorOfTheTargetModule(
+        ?int $adminOf,
+        string $operation,
+        int $before,
+        ?int $after,
+        int $moduleId = 17,
+    ): void {
+        $config = tempnam(sys_get_temp_dir(), 'mt-admin-');
+        self::assertIsString($config);
+        $initial = "displaySampleButton: $before\n";
+        file_put_contents($config, $initial);
+        $GLOBALS['xoopsUser'] = $adminOf === null ? null : new class ($adminOf) extends \XoopsUser {
+            public function __construct(private readonly int $adminOf)
+            {
+                parent::__construct();
+            }
+
+            public function isAdmin(int $moduleId = 0): bool
+            {
+                return $this->adminOf !== 0 && ($moduleId === 0 || $this->adminOf === $moduleId);
+            }
+        };
+        $GLOBALS['xoopsUserIsAdmin'] = true;
+        $security = $GLOBALS['xoopsSecurity'] = new class {
+            public int $checks = 0;
+
+            public function check(): bool
+            {
+                return ++$this->checks === 1;
+            }
+        };
+        $_GET = ['op' => $operation];
+        $helper = $this->helper($config, $moduleId);
+
+        try {
+            if ($after === null) {
+                $this->expectException(\RuntimeException::class);
+                $this->expectExceptionMessage(_NOPERM);
+                SampleDataAdmin::handleDashboardAction($helper);
+                return;
+            }
+
+            self::assertSame($operation !== 'unknown', SampleDataAdmin::handleDashboardAction($helper));
+            self::assertSame($after, Yaml::readWrapped($config)['displaySampleButton']);
+        } finally {
+            if ($after === null || $operation === 'unknown') {
+                self::assertSame($initial, file_get_contents($config));
+                self::assertSame(0, $security->checks);
+            } else {
+                self::assertSame(1, $security->checks);
+            }
+            unlink($config);
+        }
     }
 
     public function testCustomActionsCanUseSharedLabelsAndWebmasterChecks(): void

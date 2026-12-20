@@ -108,9 +108,6 @@
         "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/dataSets:added",
         "symbols/Xoops\\ModuleTools\\Common\\AdminPagination:added",
         "symbols/Xoops\\ModuleTools\\Common\\ConfiguredUploadFolders:added",
-        "symbols/Xoops\\ModuleTools\\Common\\SampleDataAdmin:added",
-        "symbols/Xoops\\ModuleTools\\Common\\FilesystemPath:added",
-        "symbols/Xoops\\ModuleTools\\Common\\SampleDataFiles:added",
-        "symbols/Xoops\\ModuleTools\\Common\\SampleDataSelection:added"
+        "symbols/Xoops\\ModuleTools\\Common\\SampleDataAdmin:added"
     ]
 }

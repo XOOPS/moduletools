@@ -168,10 +168,6 @@
 | `Xoops\ModuleTools\Common\FilesManagement::rmove()` | method | promote (delegating-shim) | delegate-now | `Xoops\Helpers\Utility\Filesystem` | stable | 0 | `tests/Migration/FilesystemDelegationTest.php` |
 | `Xoops\ModuleTools\Common\FilesManagement::rrmdir()` | method | promote (delegating-shim) | delegate-now | `Xoops\Helpers\Utility\Filesystem` | stable | 1 | `tests/Migration/FilesystemDelegationTest.php` |
 | `Xoops\ModuleTools\Common\FilesManagement::xcopy()` | method | promote (delegating-shim) | delegate-now | `Xoops\Helpers\Utility\Filesystem` | stable | 0 | `tests/Migration/FilesystemDelegationTest.php` |
-| `Xoops\ModuleTools\Common\FilesystemPath` | type | retain-compat (module-paths) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\FilesystemPath::isLink()` | method | retain-compat (module-paths) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\FilesystemPath::isSafe()` | method | retain-compat (module-paths) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\FilesystemPath::isWithin()` | method | retain-compat (module-paths) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
 | `Xoops\ModuleTools\Common\Highlighter` | type | retain-compat | not-applicable | `—` | not-applicable | 1 | `missing` |
 | `Xoops\ModuleTools\Common\Highlighter::__construct()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Highlighter::highlight()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
@@ -319,15 +315,6 @@
 | `Xoops\ModuleTools\Common\SampleDataAdmin::isWebmaster()` | method | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SampleDataAdmin::label()` | method | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SampleDataAdmin::serve()` | method | retain-compat (admin-sample-data) | not-applicable | `—` | not-applicable | 0 | `missing` |
-| `Xoops\ModuleTools\Common\SampleDataFiles` | type | retain-compat (sample-fixtures-and-uploads) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataFiles::copyUploads()` | method | retain-compat (sample-fixtures-and-uploads) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataFiles::fixtures()` | method | retain-compat (sample-fixtures-and-uploads) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataFiles::uploadPairs()` | method | retain-compat (sample-fixtures-and-uploads) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataSelection` | type | retain-compat (sample-selection) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataSelection::__construct()` | method | retain-compat (sample-selection) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataSelection::authorize()` | method | retain-compat (sample-selection) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataSelection::confirmImport()` | method | retain-compat (sample-selection) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
-| `Xoops\ModuleTools\Common\SampleDataSelection::importDirectory()` | method | retain-compat (sample-selection) | not-applicable | `—` | not-applicable | 0 | `tests/Common/SampleDataConsumerTest.php` |
 | `Xoops\ModuleTools\Common\ServerStats` | type | retain-compat (find-owner) | not-applicable | `—` | not-applicable | 25 | `missing` |
 | `Xoops\ModuleTools\Common\ServerStats::getServerStats()` | method | retain-compat (find-owner) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SocialBookmarks` | type | blocked-on-upstream (find-exact-presentation-owner) | not-applicable | `—` | missing | 0 | `missing` |

@@ -55,6 +55,7 @@ final class AdminPagination
     public static function control(string $action, array $filters, int $limit, int $default): string
     {
         $label = defined('_ROWS') ? (string) constant('_ROWS') : 'Rows per page';
+        $submit = defined('_SUBMIT') ? (string) constant('_SUBMIT') : 'Submit';
         $html = '<form class="xo-admin-page-size" method="get" action="' . HtmlBuilder::escape($action) . '">';
         foreach (explode('&', Data::toQueryString($filters)) as $pair) {
             if ($pair === '') {
@@ -69,7 +70,7 @@ final class AdminPagination
             $html .= '<option value="' . $size . '"' . ($size === $limit ? ' selected' : '') . '>' . $size . '</option>';
         }
 
-        return $html . '</select></label> <button type="submit">' . HtmlBuilder::escape((string) _SUBMIT) . '</button></form>';
+        return $html . '</select></label> <button type="submit">' . HtmlBuilder::escape($submit) . '</button></form>';
     }
 
     /** @param array<string, scalar|array<array-key, mixed>> $filters */

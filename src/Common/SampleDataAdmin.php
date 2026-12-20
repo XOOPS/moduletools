@@ -38,22 +38,25 @@ final class SampleDataAdmin
     public static function handleDashboardAction(Helper $helper): bool
     {
         $op = Request::getCmd('op', '', 'GET');
+        if ($op !== 'hide_buttons' && $op !== 'show_buttons') {
+            return false;
+        }
+        if (!self::isModuleAdministrator($helper)) {
+            redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
+            return true;
+        }
+
         if ($op === 'hide_buttons') {
             TestdataButtons::hideButtons($helper);
-            return true;
-        }
-        if ($op === 'show_buttons') {
+        } else {
             TestdataButtons::showButtons($helper);
-            return true;
         }
-        return false;
+        return true;
     }
 
     public static function serve(Helper $helper): void
     {
-        $module = $helper->getModule();
-        $user = self::runtimeUser();
-        if (!$module instanceof \XoopsModule || !$user instanceof \XoopsUser || !$user->isAdmin((int) $module->getVar('mid'))) {
+        if (!self::isModuleAdministrator($helper)) {
             redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
             return;
         }
@@ -99,6 +102,18 @@ final class SampleDataAdmin
             default:
                 redirect_header($helper->url('admin/index.php'), 1, '');
         }
+    }
+
+    private static function isModuleAdministrator(Helper $helper): bool
+    {
+        $user = self::runtimeUser();
+        $module = $helper->getModule();
+        if (!$user instanceof \XoopsUser || !$module instanceof \XoopsModule) {
+            return false;
+        }
+
+        $moduleId = (int) $module->getVar('mid');
+        return $moduleId > 0 && $user->isAdmin($moduleId);
     }
 
     /** @legacy-global-accessor */

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Tests\Common;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Xoops\ModuleTools\Common\AdminPagination;
 
@@ -22,13 +24,25 @@ final class AdminPaginationTest extends TestCase
     public function testSizeFormPreservesAndEscapesExistingFilters(): void
     {
         if (!defined('_SUBMIT')) {
-            define('_SUBMIT', 'Submit');
+            define('_SUBMIT', 'Save & continue');
         }
         $html = AdminPagination::control('plugin.php', ['title' => 'A & "B"', 'ids' => [3, 4]], 15, 15);
         self::assertStringContainsString('name="title" value="A &amp; &quot;B&quot;"', $html);
         self::assertStringContainsString('name="ids[0]" value="3"', $html);
         self::assertStringContainsString('<option value="15" selected>15</option>', $html);
         self::assertStringContainsString('<select name="rows">', $html);
+        self::assertStringContainsString('>Save &amp; continue</button>', $html);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testSizeFormFallsBackWithoutTheCoreSubmitConstant(): void
+    {
+        self::assertFalse(defined('_SUBMIT'));
+        self::assertStringContainsString(
+            '<button type="submit">Submit</button>',
+            AdminPagination::control('plugin.php', [], 10, 10),
+        );
     }
 
     public function testLinksPreserveFiltersAndUseTheNamedOffset(): void
