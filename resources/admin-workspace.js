@@ -25,15 +25,7 @@
                 if (href.origin !== location.origin || !['http:', 'https:'].includes(href.protocol)) continue;
                 const link = document.createElement('a');
                 link.href = href.href;
-                const title = document.createElement('span');
-                title.textContent = item.label;
-                if (item.badge) {
-                    const badge = document.createElement('span');
-                    badge.className = 'mt-nav-badge';
-                    badge.textContent = item.badge;
-                    title.append(' ', badge);
-                }
-                link.append(title);
+                link.textContent = item.label;
                 const detail = document.createElement('small');
                 detail.textContent = item.detail;
                 link.append(detail);
@@ -78,7 +70,7 @@
     };
     const nav = root.querySelector('.mt-tabs');
     const more = nav?.querySelector('details');
-    const tabs = more ? [...nav.querySelectorAll(':scope > a')] : [];
+    const tabs = more ? [...nav.querySelectorAll(':scope > a:not(.mt-tab-pinned)')] : [];
     const fitTabs = () => {
         if (!more || !tabs.length) return;
         const menu = more.querySelector('.mt-menu');
@@ -89,18 +81,12 @@
 
         for (const link of tabs) nav.insertBefore(link, more);
         more.hidden = true;
-        nav.removeAttribute('data-compact-badges');
-        if (!fits()) nav.setAttribute('data-compact-badges', '');
         if (!fits()) {
             more.hidden = false;
             for (const link of [...tabs].reverse()) {
                 if (fits()) break;
                 if (!link.matches('[aria-current="page"]')) menu.prepend(link);
             }
-        }
-        if (nav.hasAttribute('data-compact-badges')) {
-            nav.removeAttribute('data-compact-badges');
-            if (!fits()) nav.setAttribute('data-compact-badges', '');
         }
         if (more.hidden) more.open = false;
         if (focused) {

@@ -75,29 +75,6 @@
 .mt-admin .mt-tabs { --mt-tab-rows: 1; position: relative; align-items: stretch; margin-block: 1.15rem; border-block-end: 1px solid var(--mt-border); gap: .15rem 0; }
 .mt-admin .mt-tabs > :is(a,details) { display: flex; align-items: center; padding: .45rem .55rem; color: var(--mt-text); max-inline-size: 100%; }
 .mt-admin .mt-tabs > :not([hidden]) + :is(a,details) { border-inline-start: 1px solid var(--mt-border); }
-.mt-admin .mt-nav-badge {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    margin-inline-start: .3em;
-    padding: .08em .4em;
-    border-radius: .3em;
-    background: color-mix(in srgb, var(--mt-muted) 13%, transparent);
-    color: var(--mt-muted);
-    font-size: .72em;
-    font-weight: 600;
-    line-height: 1.4;
-    white-space: nowrap;
-}
-.mt-admin .mt-nav-badge > .fa-solid { display: none; }
-.mt-admin .mt-tabs[data-compact-badges] > a .mt-nav-badge > .fa-solid { display: inline-block; }
-.mt-admin .mt-tabs[data-compact-badges] > a .mt-nav-badge > span:not(.fa-solid) {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
 .mt-admin .mt-tabs > details { position: static; }
 .mt-admin .mt-tabs summary { display: flex; align-items: center; gap: .3rem; }
 .mt-admin .mt-tabs > a[aria-current="page"] { border-block-end: 2px solid var(--mt-accent); color: var(--mt-accent); font-weight: 700; }
@@ -113,6 +90,42 @@
 .mt-admin .xo-admin-upload-folders { min-inline-size: 0; overflow-wrap: anywhere; }
 .mt-admin .mt-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; padding-block: .55rem; border-block-start: 1px solid var(--mt-border); }
 .mt-admin .mt-line > a { display: inline-flex; align-items: baseline; gap: .3rem; min-inline-size: 0; }
+.mt-admin .mt-activity {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 2fr) minmax(0, 1fr) max-content max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.mt-admin .mt-activity-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    gap: .3rem .65rem;
+    min-inline-size: 0;
+    padding: .5rem;
+    border-block-start: 1px solid var(--mt-border);
+}
+.mt-admin .mt-activity-row > :is(span, a) {
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
+}
+.mt-admin .mt-activity-review {
+    background: color-mix(in srgb, var(--mt-accent) 8%, var(--mt-surface));
+    box-shadow: inset 0 0 0 1px var(--mt-border);
+}
+.mt-admin .mt-activity-action {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .3rem .5rem;
+}
+.mt-admin .mt-activity-action > span { font-weight: 700; }
+@container (max-width: 46rem) {
+    .mt-admin .mt-activity { grid-template-columns: max-content minmax(0, 1fr); }
+    .mt-admin .mt-activity-action { grid-column: 1 / -1; }
+}
 .mt-admin .mt-numbers,.mt-admin .mt-page-grid,.mt-admin .mt-tools { display: grid; gap: .55rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .mt-admin .mt-numbers { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .mt-admin .mt-numbers strong { display: block; font-size: 1.8rem; line-height: 1.2; }

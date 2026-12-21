@@ -13,10 +13,11 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
 /**
  * Shared module admin navigation, dashboard, and preferences.
  *
- * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string, badge?: string}
- * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int, badge?: string}
+ * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
+ * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int}
+ * @phpstan-type Activity array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: RecordLink}
  * @phpstan-type ToolCard array{label: string, icon: string, html?: string, links?: list<RecordLink>}
- * @phpstan-type SearchResult array{label: string, url: string, detail: string, badge?: string}
+ * @phpstan-type SearchResult array{label: string, url: string, detail: string}
  */
 final class Workspace
 {
@@ -110,11 +111,6 @@ final class Workspace
             'default' => 'fixed',
             'options' => [$language . 'TAB_ORDER_FIXED' => 'fixed', $language . 'TAB_ORDER_POPULAR' => 'popular'],
         ];
-    }
-
-    public static function developerLabel(): string
-    {
-        return AdminPresentation::label('', 'DEVELOPER');
     }
 
     /**
@@ -227,6 +223,8 @@ final class Workspace
         $escape = HtmlBuilder::escape(...);
         $endpoint = $escape($this->endpoint);
         $keys = $this->navigation($active);
+        $pinned = array_values(array_intersect(['about', 'help'], $keys));
+        $tabs = array_diff($keys, $pinned);
         $admin = $escape(XOOPS_URL . '/admin.php');
         $html .= '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/fontawesome.min.css') . '">'
             . '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/solid.min.css') . '">'
@@ -257,11 +255,14 @@ final class Workspace
             $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
         }
         $html .= '</div></header><nav class="mt-tabs" aria-label="' . $this->text('MODULE_PAGES') . '">';
-        foreach ($keys as $key) {
+        foreach ($tabs as $key) {
             $html .= AdminPresentation::link($this->pages[$key], '', $key === $active);
         }
         $html .= '<details hidden><summary>' . $this->text('MORE') . ' ' . AdminPresentation::icon('chevron-down')
             . '</summary><div class="mt-menu"></div></details>';
+        foreach ($pinned as $key) {
+            $html .= AdminPresentation::link($this->pages[$key], 'mt-tab-pinned', $key === $active);
+        }
         $close = '<button type="submit" class="mt-button">' . $this->text('CLOSE') . '</button>';
         $html .= '</nav><dialog class="mt-dialog" data-palette aria-label="' . $this->text('SEARCH_ADMIN')
             . '"><form method="dialog"><label for="mt-palette">' . $this->text('SEARCH_SCOPE') . '</label>' . $close
@@ -316,7 +317,7 @@ final class Workspace
      * Render provider-supplied links, counts, recent records, and health.
      * @param list<RecordLink> $attention A link with a count can place it in its label using {count}.
      * @param array<string, int> $numbers
-     * @param list<RecordLink> $activity
+     * @param list<Activity> $activity
      * @param string $healthHtml Trusted output from existing administrative renderers.
      */
     public function home(array $attention, array $numbers, array $activity, string $healthHtml): string
@@ -330,7 +331,7 @@ final class Workspace
             $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
         }
         $html .= '</div></section><section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>';
-        $html .= $this->links($activity, $this->label('NO_ACTIVITY'));
+        $html .= $this->activity($activity);
         $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
             . $healthHtml . '</section><section class="mt-panel"><h2 dir="auto">' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
         foreach ($this->pages as $page) {
@@ -354,6 +355,32 @@ final class Workspace
         }
         $html .= '</div>';
         return $html;
+    }
+
+    /** @param list<Activity> $rows */
+    private function activity(array $rows): string
+    {
+        if ($rows === []) {
+            return '<p class="mt-muted" dir="auto">' . $this->text('NO_ACTIVITY') . '</p>';
+        }
+        usort($rows, static fn (array $a, array $b): int =>
+            (isset($b['action']) <=> isset($a['action'])) ?: ($b['timestamp'] <=> $a['timestamp']));
+        $escape = HtmlBuilder::escape(...);
+        $html = '<ul class="mt-activity" role="list">';
+        foreach ($rows as $row) {
+            $review = isset($row['action']);
+            $html .= '<li class="mt-activity-row' . ($review ? ' mt-activity-review' : '') . '">'
+                . '<span class="mt-badge mt-badge-' . $escape($row['tone']) . '">' . $escape($row['status']) . '</span>'
+                . AdminPresentation::link($row, 'mt-activity-title')
+                . '<span class="mt-muted" dir="auto">' . $escape($row['author']) . '</span>'
+                . '<time class="mt-muted" datetime="' . gmdate('c', $row['timestamp']) . '">' . $escape($row['date']) . '</time>';
+            if ($review) {
+                $html .= '<div class="mt-activity-action"><span>' . $this->text('ACTIVITY_REVIEW') . '</span>'
+                    . AdminPresentation::link($row['action'], 'mt-button') . '</div>';
+            }
+            $html .= '</li>';
+        }
+        return $html . '</ul>';
     }
 
     /** @param list<RecordLink> $links */
@@ -443,17 +470,13 @@ final class Workspace
 
     /**
      * @param list<SearchResult> $results
-     * @param array{label: string, url: string, detail?: string, badge?: string} $record
+     * @param array{label: string, url: string, detail?: string} $record
      */
     private static function addResult(array &$results, array $record, string $module): void
     {
         $url = Url::onSiteTarget($record['url'], '#');
         if ($url !== '#') {
-            $result = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
-            if (!empty($record['badge'])) {
-                $result['badge'] = $record['badge'];
-            }
-            $results[] = $result;
+            $results[] = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
         }
     }
 

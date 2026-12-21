@@ -98,6 +98,16 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertMatchesRegularExpression('/items\.php.*index\.php/s', $result['popular']);
     }
 
+    public function testActivityPrioritizesActionsThenSortsNewestFirst(): void
+    {
+        $output = $this->runFixture('activity');
+        self::assertMatchesRegularExpression('/Submitted oldest.*Newer published.*Older published/s', $output);
+        self::assertSame(1, substr_count($output, 'Needs review'));
+        self::assertStringContainsString('article=5&amp;operation=approve', $output);
+        self::assertStringContainsString('Fixture &lt;author&gt;', $output);
+        self::assertStringContainsString('Site short date</time>', $output);
+    }
+
     public function testSiteCatalogsWinAndKeepParityWithEnglish(): void
     {
         $english = $this->decode('catalog-english');

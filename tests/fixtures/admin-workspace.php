@@ -219,6 +219,16 @@ if ($test === 'counts') {
     ], JSON_THROW_ON_ERROR);
 }
 
+if ($test === 'activity') {
+    $row = ['label' => 'Older published', 'url' => 'items.php', 'status' => 'Published', 'tone' => 'success',
+        'author' => 'Fixture <author>', 'timestamp' => 10, 'date' => 'Site short date'];
+    $recent = ['label' => 'Newer published', 'timestamp' => 20] + $row;
+    $review = ['label' => 'Submitted oldest', 'status' => 'Submitted', 'tone' => 'warning', 'timestamp' => 5,
+        'action' => ['label' => 'Approve', 'url' => 'tools.php?article=5&operation=approve']] + $row;
+    echo $workspace->home([], [], [$row, $recent, $review], '');
+    return;
+}
+
 if ($test === 'catalog-english' || $test === 'catalog-site') {
     $language = 'fixture';
     $GLOBALS['xoopsConfig']['language'] = $language;

@@ -28,7 +28,7 @@ final class AdminPresentation
         return (string) constant($package);
     }
 
-    /** @param array{label: string, url: string, icon?: string, count?: int, badge?: string} $link */
+    /** @param array{label: string, url: string, icon?: string, count?: int} $link */
     public static function link(array $link, string $class = '', bool $current = false): string
     {
         $escape = HtmlBuilder::escape(...);
@@ -36,11 +36,9 @@ final class AdminPresentation
         if (isset($link['count'])) {
             $label = str_replace('{count}', '<bdi>' . (int) $link['count'] . '</bdi>', $label);
         }
-        $badge = empty($link['badge']) ? '' : ' <span class="mt-nav-badge">'
-            . self::icon('code') . '<span>' . $escape($link['badge']) . '</span></span>';
         return '<a class="' . $escape($class) . '" href="' . $escape(Url::onSiteTarget($link['url'], '#')) . '"'
             . ($current ? ' aria-current="page"' : '') . '>'
-            . (!empty($link['icon']) ? self::icon($link['icon']) . ' ' : '') . '<span dir="auto">' . $label . '</span>' . $badge . '</a>';
+            . (!empty($link['icon']) ? self::icon($link['icon']) . ' ' : '') . '<span dir="auto">' . $label . '</span></a>';
     }
 
     public static function icon(string $icon): string

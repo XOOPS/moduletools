@@ -4,11 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [Unreleased]
+## [1.11.0]
 
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
 - Share schema comparison controls, SQL previews and the Developer tools preference across admin pages.
-- Public API 1.8.0 adds the workspace Developer tools preference and label, response helpers, and schema comparison helpers. Consumers using these additions should request API 1.8.0.
+- Public API 1.8.0 adds the workspace Developer tools preference, response helpers, and schema comparison helpers. Consumers using these additions should request API 1.8.0.
+
+- Add review-first dashboard activity rows and keep About and Help visible at the end of the workspace tabs.
 
 ## [1.10.0] — 2026-12-20
 
