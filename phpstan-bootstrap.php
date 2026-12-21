@@ -11,3 +11,5 @@ foreach (['XOOPS_ROOT_PATH' => __DIR__, 'XOOPS_TRUST_PATH' => __DIR__, 'XOOPS_VA
 }
 require_once __DIR__ . '/resources/language/english/common.php';
 require_once __DIR__ . '/stubs/xoops-constants.php';
+// ObjectTree can be autoloaded during analysis and needs its Core parent at runtime.
+require_once __DIR__ . '/tests/fixtures/core-object-tree.php';

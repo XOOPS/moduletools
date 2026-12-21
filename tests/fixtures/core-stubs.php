@@ -19,9 +19,7 @@ if (!class_exists('XoopsObject')) {
 }
 
 if (!class_exists('XoopsObjectTree')) {
-    class XoopsObjectTree
-    {
-    }
+    require_once __DIR__ . '/core-object-tree.php';
 }
 
 if (!class_exists('XoopsPersistableObjectHandler')) {

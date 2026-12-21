@@ -11,6 +11,7 @@ parameters:
     # registers them so extends/implements resolve (stubFiles would not).
     scanFiles:
         - stubs/xoops-core.stub
+        - stubs/xoops-admin.stub
     bootstrapFiles:
         - phpstan-bootstrap.php
     treatPhpDocTypesAsCertain: false

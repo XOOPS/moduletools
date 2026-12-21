@@ -144,10 +144,12 @@ final class Workspace
             throw new \InvalidArgumentException('Register a local admin endpoint in the module.');
         }
         $prefix = '_MI_' . strtoupper($dirname) . '_MODULETOOLS_ADMIN_';
-        foreach ([
-            'LOOK', 'LOOK_DESC', 'MODERN', 'CLASSIC', 'SHORTCUTS', 'SHORTCUTS_DESC',
-            'TAB_ORDER', 'TAB_ORDER_DESC', 'TAB_ORDER_FIXED', 'TAB_ORDER_POPULAR',
-        ] as $key) {
+        foreach (
+            [
+                'LOOK', 'LOOK_DESC', 'MODERN', 'CLASSIC', 'SHORTCUTS', 'SHORTCUTS_DESC',
+                'TAB_ORDER', 'TAB_ORDER_DESC', 'TAB_ORDER_FIXED', 'TAB_ORDER_POPULAR',
+            ] as $key
+        ) {
             if (defined($prefix . $key)) {
                 continue;
             }
@@ -282,7 +284,8 @@ final class Workspace
     {
         $module = $GLOBALS['xoopsModule'] ?? null;
         $template = $GLOBALS['xoopsTpl'] ?? null;
-        if (!$module instanceof \XoopsModule || $module->getVar('dirname', 'n') !== $this->dirname
+        if (
+            !$module instanceof \XoopsModule || $module->getVar('dirname', 'n') !== $this->dirname
             || !$template instanceof \XoopsTpl || $this->dirname === 'system'
         ) {
             return '';
