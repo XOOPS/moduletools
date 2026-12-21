@@ -41,8 +41,26 @@
 .mt-admin :is(input[type="search"],select) { padding: .4rem .65rem; color: var(--mt-text); background-color: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .35rem; }
 .mt-admin .mt-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem; }
 .mt-admin .mt-heading nav { color: var(--mt-muted); font-size: .8rem; margin-block-end: .7rem; }
-.mt-admin .mt-core-links { display: flex; flex-wrap: wrap; gap: .2rem .85rem; margin-block-end: .65rem; font-size: .8rem; }
-.mt-admin .mt-core-links a { padding-block: .2rem; }
+.mt-admin:has(> .mt-core-links) { padding-block-start: .5rem; }
+.mt-admin .mt-core-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .85rem;
+    margin-block-end: .65rem;
+    font-size: .8rem;
+    /* Clip dividers on the outside of the inline edge when links wrap. */
+    overflow-x: clip;
+}
+.mt-admin .mt-core-links a { position: relative; padding-block: .2rem; }
+.mt-admin .mt-core-links a:focus-visible { outline-offset: -2px; }
+.mt-admin .mt-core-links a + a::before {
+    content: "";
+    position: absolute;
+    inset-block: .4em;
+    inset-inline-start: -.425rem;
+    border-inline-start: 1px solid var(--mt-muted);
+    pointer-events: none;
+}
 .mt-admin .mt-heading p,.mt-admin .mt-muted { color: var(--mt-muted); }
 .mt-admin .mt-actions,.mt-admin .mt-tabs,.mt-admin .mt-views,.mt-admin .mt-filters,.mt-admin .mt-page-controls,.mt-admin .mt-bulk,.mt-admin .mt-save-bar {
     display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;

@@ -1622,7 +1622,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.7.0'"
+                    "value": "'1.8.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,

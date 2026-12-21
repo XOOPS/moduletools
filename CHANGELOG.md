@@ -8,7 +8,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
 - Share schema comparison controls, SQL previews and the Developer tools preference across admin pages.
-- Public API 1.7.0 enables the admin workspace. Consumers should request API 1.7.0 when checking the runtime.
+- Public API 1.8.0 adds the workspace Developer tools preference and label, response helpers, and schema comparison helpers. Consumers using these additions should request API 1.8.0.
 
 ## [1.10.0] — 2026-12-20
 
