@@ -12,7 +12,7 @@ index aff6f98..7aab580 100644
    },
    "suggest": {
 diff --git a/composer.lock b/composer.lock
-index f43334e..75b5807 100644
+index 0a8ae80..dcc53ee 100644
 --- a/composer.lock
 +++ b/composer.lock
 @@ -4,7 +4,7 @@
@@ -24,9 +24,9 @@ index f43334e..75b5807 100644
      "packages": [
          {
              "name": "firebase/php-jwt",
-@@ -145,6 +145,107 @@
-             "time": "2026-10-31T12:29:39+00:00",
-             "published-time": "2026-11-18T17:29:40+00:00"
+@@ -143,6 +143,107 @@
+             },
+             "time": "2026-10-31T12:29:39+00:00"
          },
 +        {
 +            "name": "psr/clock",
@@ -132,7 +132,7 @@ index f43334e..75b5807 100644
          {
              "name": "symfony/deprecation-contracts",
              "version": "v3.8.1",
-@@ -447,26 +548,29 @@
+@@ -441,26 +542,29 @@
          },
          {
              "name": "xoops/helpers",
@@ -168,7 +168,7 @@ index f43334e..75b5807 100644
              },
              "suggest": {
                  "ext-apcu": "Enables APCu caching backend",
-@@ -474,13 +578,20 @@
+@@ -468,13 +572,20 @@
                  "ext-zip": "Required for zip/unzip filesystem operations",
                  "ezyang/htmlpurifier": "Required by Service\\HtmlSanitizer; without it every entry point returns null so callers can fall back"
              },
@@ -189,7 +189,7 @@ index f43334e..75b5807 100644
                  "psr-4": {
                      "Xoops\\Helpers\\": "src/"
                  }
-@@ -495,19 +606,24 @@
+@@ -489,18 +600,24 @@
                      "homepage": "https://xoops.org"
                  }
              ],
@@ -212,14 +212,13 @@ index f43334e..75b5807 100644
 -                "source": "https://github.com/XOOPS/helpers/tree/v1.2.1"
 +                "source": "https://github.com/XOOPS/helpers/tree/master"
              },
--            "time": "2026-12-15T13:59:10+00:00",
--            "published-time": "2026-12-15T13:59:39+00:00"
+-            "time": "2026-12-15T13:59:10+00:00"
 +            "time": "2026-12-15T21:56:40+00:00",
 +            "published-time": "2026-12-15T21:56:45+00:00"
          },
          {
              "name": "xoops/xmf",
-@@ -3142,6 +3258,7 @@
+@@ -3096,6 +3213,7 @@
      "aliases": [],
      "minimum-stability": "alpha",
      "stability-flags": {
