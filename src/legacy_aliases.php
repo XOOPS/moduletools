@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/fallback_autoload.php';
+
 /**
  * Lazy compatibility bridge for modules released against mTools 1.x.
  *

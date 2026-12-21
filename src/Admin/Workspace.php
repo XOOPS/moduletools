@@ -13,6 +13,8 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
 /**
  * Shared module admin navigation, dashboard, and preferences.
  *
+ * @api Stable Common-tier API
+ *
  * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
  * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int}
  * @phpstan-type Activity array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: RecordLink}

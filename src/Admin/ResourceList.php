@@ -11,6 +11,8 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
 /**
  * Render a paged list of module-owned records and actions.
  *
+ * @api Stable Common-tier API
+ *
  * @phpstan-type Row array{title: string, url: string, subtitle?: string, tone?: string, cells?: array<string, int|string>, actions: array<string, string>, unavailable?: array<string, string>, ...}
  */
 final class ResourceList
