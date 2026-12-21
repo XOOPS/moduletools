@@ -69,6 +69,23 @@ final class WorkspaceTest extends TestCase
         self::assertMatchesRegularExpression('/data-key="v".*data-key="e"/s', $output);
     }
 
+    public function testRowActionLabelOverridesTheSharedNameAndEscapesIt(): void
+    {
+        $output = ResourceList::render([
+            'url' => 'list.php', 'filters' => [], 'size' => '', 'paging' => '', 'summary' => '2',
+            'shortcuts' => true, 'columns' => ['title' => 'Article'],
+            'actions' => ['item' => ['view' => ['label' => 'View', 'icon' => 'eye', 'key' => 'v']]],
+            'rows' => [
+                ['title' => 'Draft', 'url' => 'draft.php', 'actions' => ['view' => 'draft.php'],
+                    'actionLabels' => ['view' => 'Preview <draft>']],
+                ['title' => 'Published', 'url' => 'published.php', 'actions' => ['view' => 'published.php']],
+            ],
+        ]);
+        self::assertStringContainsString('aria-label="Preview &lt;draft&gt;: Draft"', $output);
+        self::assertStringContainsString('title="Preview &lt;draft&gt;: Draft (V)"', $output);
+        self::assertStringContainsString('aria-label="View: Published"', $output);
+    }
+
     public function testBulkSelectionRequiresIntegerRowIds(): void
     {
         $view = [

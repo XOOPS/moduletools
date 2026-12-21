@@ -14,6 +14,7 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
  * Shared module admin navigation, dashboard, and preferences.
  *
  * @api Stable Common-tier API
+ *      In 1.x, array shapes may gain optional keys and enum values. Existing keys and their meaning do not change.
  *
  * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
  * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int}
@@ -323,7 +324,7 @@ final class Workspace
      * @param list<RecordLink> $attention A link with a count can place it in its label using {count}.
      * @param array<string, int> $numbers
      * @param list<Activity> $activity
-     * @param string $healthHtml Trusted output from existing administrative renderers.
+     * @param string $healthHtml Trusted HTML written as given. The caller must escape all user-supplied content.
      */
     public function home(array $attention, array $numbers, array $activity, string $healthHtml): string
     {

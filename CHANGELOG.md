@@ -12,6 +12,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Load new ModuleTools classes after a folder replacement on XOOPS 2.7.5. Composer's class map retains precedence.
 
 - Add review-first dashboard activity rows and keep About and Help visible at the end of the workspace tabs.
+- Allow `ResourceList` rows to override shared action names with the optional `actionLabels` key.
 
 ## [1.10.0] — 2026-12-20
 

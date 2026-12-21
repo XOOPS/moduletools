@@ -12,8 +12,9 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
  * Render a paged list of module-owned records and actions.
  *
  * @api Stable Common-tier API
+ *      In 1.x, array shapes may gain optional keys and enum values. Existing keys and their meaning do not change.
  *
- * @phpstan-type Row array{title: string, url: string, subtitle?: string, tone?: string, cells?: array<string, int|string>, actions: array<string, string>, unavailable?: array<string, string>, ...}
+ * @phpstan-type Row array{title: string, url: string, subtitle?: string, tone?: string, cells?: array<string, int|string>, actions: array<string, string>, actionLabels?: array<string, string>, unavailable?: array<string, string>, ...}
  */
 final class ResourceList
 {
@@ -21,6 +22,7 @@ final class ResourceList
      * Rows supply plain text cells, an optional title link, a status badge,
      * and action URLs keyed by the shared action definitions. Action URLs open
      * pages or token-protected POST confirmation forms. GET must never change data.
+     * Use actionLabels to override shared action names and unavailable to explain disabled actions.
      * Each rows[].id is required when bulk is set.
      *
      * @param array{
@@ -115,7 +117,8 @@ final class ResourceList
                 $html .= '<div class="mt-action-group mt-group-' . $escape($group) . '">';
                 foreach ($definitions as $key => $action) {
                     $url = Url::onSiteTarget($row['actions'][$key] ?? '', '#');
-                    $label = sprintf($labelText('ACTION_FOR_ROW'), $action['label'], $row['title']);
+                    $name = $row['actionLabels'][$key] ?? $action['label'];
+                    $label = sprintf($labelText('ACTION_FOR_ROW'), $name, $row['title']);
                     $shortcut = $view['shortcuts'] ? ($action['key'] ?? '') : '';
                     $tooltip = $label . ($shortcut === '' ? '' : ' (' . strtoupper($shortcut) . ')');
                     if ($url === '#') {
