@@ -44,13 +44,9 @@ class Output
         self::disableDebugOutput();
         $method = Request::getMethod();
         if ($status === 200 && isset($headers['ETag']) && in_array($method, ['GET', 'HEAD'], true)) {
-            $validators = explode(',', Request::getString('HTTP_IF_NONE_MATCH', '', 'SERVER'));
-            foreach ($validators as $validator) {
-                $validator = trim($validator);
-                if ($validator === '*' || $headers['ETag'] === (str_starts_with($validator, 'W/') ? substr($validator, 2) : $validator)) {
-                    $status = 304;
-                    break;
-                }
+            $condition = Request::getText('HTTP_IF_NONE_MATCH', '', 'SERVER');
+            if (self::matchesEtag($condition, $headers['ETag'])) {
+                $status = 304;
             }
         }
 
@@ -58,7 +54,7 @@ class Output
         foreach ($headers + ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'] as $name => $value) {
             header($name . ': ' . $value);
         }
-        if ($status === 304 || $status === 204) {
+        if (in_array($status, [204, 205, 304], true)) {
             return;
         }
         header('Content-Type: ' . $type);
@@ -69,6 +65,24 @@ class Output
                 $body();
             }
         }
+    }
+
+    private static function matchesEtag(string $condition, string $etag): bool
+    {
+        if (trim($condition, " \t") === '*') {
+            return true;
+        }
+
+        $opaque = static fn (string $tag): string => str_starts_with($tag, 'W/') ? substr($tag, 2) : $tag;
+        $etag = $opaque($etag);
+        // Skip quoted opaque tags when finding list separators.
+        $validators = preg_split('~"[^"]*"(*SKIP)(*F)|,~', $condition) ?: [];
+        foreach ($validators as $validator) {
+            if ($etag === $opaque(trim($validator, " \t"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @legacy-global-accessor */

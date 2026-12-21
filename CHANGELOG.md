@@ -13,6 +13,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 - Add review-first dashboard activity rows and keep About and Help visible at the end of the workspace tabs.
 - Allow `ResourceList` rows to override shared action names with the optional `actionLabels` key.
+- Keep resource-list bulk selections and filter routes scoped to the right list, and resolve search links in the supplying module.
+- Honor weak and quoted ETags for conditional responses and omit bodies from HTTP 205 responses.
 
 ## [1.10.0] — 2026-12-20
 

@@ -163,7 +163,7 @@ if (!function_exists('xoops_cp_footer')) {
 }
 
 if (!function_exists('xoops_confirm')) {
-    function xoops_confirm(array $fields, string $action, string $message): void
+    function xoops_confirm(array $fields, string $action, string $message, string $submit = '', bool $addtoken = true): void
     {
         $GLOBALS['moduletoolsTestConfirmation'] = [$fields, $action];
     }

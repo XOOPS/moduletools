@@ -38,12 +38,14 @@ final class ResourceList
      */
     public static function render(array $view, string $dirname = ''): string
     {
+        static $bulkSequence = 0;
         $html = '';
         $escape = HtmlBuilder::escape(...);
         $labelText = static fn (string $key): string => AdminPresentation::label($dirname, $key);
         $translated = static fn (string $key): string => $escape($labelText($key));
         $bulk = $view['bulk'] ?? null;
         $selectable = $bulk !== null;
+        $bulkId = $selectable ? 'mt-bulk-' . ++$bulkSequence : '';
         $actions = $view['actions'];
         $labels = $view['columns'];
         if (!empty($view['views'])) {
@@ -53,8 +55,17 @@ final class ResourceList
             }
             $html .= '</nav>';
         }
-        $html .= '<form method="get" class="mt-filters" action="' . $escape(Url::onSiteTarget($view['url'], '#')) . '">'
-            . '<label>' . $translated('SEARCH') . ' <input type="search" name="q" value="' . $escape($view['query'] ?? '') . '"></label>';
+        $filterUrl = Url::onSiteTarget($view['url'], '#');
+        $html .= '<form method="get" class="mt-filters" action="' . $escape($filterUrl) . '">';
+        $query = (string) parse_url($filterUrl, PHP_URL_QUERY);
+        foreach (explode('&', $query) as $pair) {
+            [$name, $value] = array_map(urldecode(...), array_pad(explode('=', $pair, 2), 2, ''));
+            $key = explode('[', $name, 2)[0];
+            if ($key !== '' && $key !== 'q' && !isset($view['filters'][$key])) {
+                $html .= '<input type="hidden" name="' . $escape($name) . '" value="' . $escape($value) . '">';
+            }
+        }
+        $html .= '<label>' . $translated('SEARCH') . ' <input type="search" name="q" value="' . $escape($view['query'] ?? '') . '"></label>';
         foreach ($view['filters'] as $name => $filter) {
             $html .= '<label>' . $escape($filter['label']) . ' <select name="' . $escape($name) . '">';
             foreach ($filter['options'] as $value => $label) {
@@ -67,7 +78,7 @@ final class ResourceList
         $html .= '<div class="mt-page-controls">' . $view['size'] . $view['paging'] . '</div>';
 
         if ($selectable) {
-            $html .= '<form id="mt-bulk" method="post" action="' . $escape(Url::onSiteTarget($bulk['url'], '#')) . '">'
+            $html .= '<form id="' . $bulkId . '" method="post" action="' . $escape(Url::onSiteTarget($bulk['url'], '#')) . '">'
                 . $bulk['token'] . '<div class="mt-bulk" hidden>'
                 . '<strong data-selection-count aria-live="polite">' . $escape(sprintf($labelText('SELECTED'), '0')) . '</strong>'
                 . '<label>' . $translated('ACTION') . ' <select name="operation" required><option value="">' . $translated('CHOOSE_ACTION') . '</option>';
@@ -80,7 +91,8 @@ final class ResourceList
 
         $html .= '<div class="mt-table-wrap"><table class="mt-table"><thead><tr>';
         if ($selectable) {
-            $html .= '<th scope="col"><input type="checkbox" data-select-all aria-label="' . $translated('SELECT_VISIBLE') . '"></th>';
+            $html .= '<th scope="col"><input type="checkbox" form="' . $bulkId . '" data-select-all aria-label="'
+                . $translated('SELECT_VISIBLE') . '"></th>';
         }
         foreach ($labels as $label) {
             $html .= '<th scope="col">' . $escape($label) . '</th>';
@@ -93,7 +105,7 @@ final class ResourceList
                     throw new \InvalidArgumentException('Each bulk-selectable row requires an integer ID.');
                 }
                 $html .= '<td class="mt-row-select"><label><input aria-label="' . $escape(sprintf($labelText('SELECT_ROW'), $row['title']))
-                    . '" name="ids[]" form="mt-bulk" type="checkbox" value="' . $row['id'] . '"></label></td>';
+                    . '" name="ids[]" form="' . $bulkId . '" type="checkbox" value="' . $row['id'] . '"></label></td>';
             }
             foreach ($labels as $key => $label) {
                 $value = $row['cells'][$key] ?? '';

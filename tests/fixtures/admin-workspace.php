@@ -32,9 +32,9 @@ final class XoopsModule
         return $this->enabled;
     }
 
-    public function getInfo(string $name): bool
+    public function getInfo(string $name): string|false
     {
-        return $name === 'admin_workspace';
+        return $name === 'admin_workspace' ? 'admin/tools.php' : false;
     }
 }
 
@@ -132,7 +132,7 @@ function xoops_getHandler(string $type): object
 
 function xoops_getModuleOption(string $name, string $dirname): string|false
 {
-    return $name === 'admin_tab_order' && $dirname === 'campus' ? ($GLOBALS['tabOrder'] ?? false) : false;
+    return $name === 'admin_tab_order' && $dirname === 'demo' ? ($GLOBALS['tabOrder'] ?? false) : false;
 }
 
 $pages = [
@@ -142,14 +142,14 @@ $pages = [
 $fixtureModules = [
     new XoopsModule(0, 'uninstalled'),
     new XoopsModule(1, 'system'),
-    new XoopsModule(2, 'campus'),
+    new XoopsModule(2, 'demo'),
     new XoopsModule(3, 'other'),
     new XoopsModule(4, 'inactive', false),
 ];
 $fixturePreferences = [new FixturePreference(2), new FixturePreference(3), new FixturePreference(1, 'outside_look')];
-$campusAdmin = new XoopsUser([2]);
+$demoAdmin = new XoopsUser([2]);
 $systemAdmin = new XoopsUser([1, 2, 3]);
-$workspace = new Workspace($fixtureModules[2], $campusAdmin, $pages, 'tools.php');
+$workspace = new Workspace($fixtureModules[2], $demoAdmin, $pages, 'tools.php');
 $siteWorkspace = new Workspace($fixtureModules[2], $systemAdmin, $pages, 'tools.php');
 $security = new XoopsSecurity();
 $test = $argv[2];
@@ -198,12 +198,17 @@ if ($test === 'tokens') {
 }
 
 if ($test === 'palette') {
-    echo $workspace->search('campus');
+    echo $workspace->search('demo');
+    return;
+}
+
+if ($test === 'cross-module-palette') {
+    echo $siteWorkspace->search('other');
     return;
 }
 
 if ($test === 'counts') {
-    $file = XOOPS_VAR_PATH . '/data/admin-page-counts-campus.json';
+    $file = XOOPS_VAR_PATH . '/data/admin-page-counts-demo.json';
     $workspace->open('unknown', 'Workspace');
     file_put_contents($file, '{"home":"invalid", "articles":1, "user":"discard"}');
     $workspace->open('articles', 'Articles');
@@ -233,12 +238,12 @@ if ($test === 'catalog-english' || $test === 'catalog-site') {
     $language = 'fixture';
     $GLOBALS['xoopsConfig']['language'] = $language;
     $traversal = PackageLanguage::load('../x', $language);
-    define('_AM_CAMPUS_MODULETOOLS_ADMIN_SEARCH', 'Campus search');
-    define('_MI_CAMPUS_MODULETOOLS_ADMIN_LOOK', 'Campus look');
-    define('_CO_CAMPUS_ALL', 'Campus all');
-    $module = ['dirname' => 'campus'];
+    define('_AM_DEMO_MODULETOOLS_ADMIN_SEARCH', 'Demo search');
+    define('_MI_DEMO_MODULETOOLS_ADMIN_LOOK', 'Demo look');
+    define('_CO_DEMO_ALL', 'Demo all');
+    $module = ['dirname' => 'demo'];
     Workspace::register($module, 'admin/tools.php');
-    $localized = new Workspace($fixtureModules[2], $campusAdmin, $pages, 'tools.php', true);
+    $localized = new Workspace($fixtureModules[2], $demoAdmin, $pages, 'tools.php', true);
     $html = $localized->open('home', 'Workspace') . $localized->home([], [], [], '') . $localized->close();
     echo json_encode([
         'catalog' => array_filter(get_defined_constants(), static fn (string $name): bool =>
@@ -246,14 +251,14 @@ if ($test === 'catalog-english' || $test === 'catalog-site') {
         'traversal' => $traversal,
         'common' => PackageLanguage::label('', 'ALL'),
         'commonFallback' => PackageLanguage::label('', 'OTHER'),
-        'moduleCommon' => PackageLanguage::label('CAMPUS', 'ALL'),
+        'moduleCommon' => PackageLanguage::label('DEMO', 'ALL'),
         'title' => constant($module['config'][0]['title']),
         'classic' => constant(array_search('classic', $module['config'][0]['options'], true)),
         'html' => $html,
         'list' => ResourceList::render([
             'url' => 'items.php', 'filters' => [], 'columns' => [], 'actions' => [],
             'rows' => [], 'size' => '', 'paging' => '', 'shortcuts' => false, 'summary' => '',
-        ], 'campus'),
+        ], 'demo'),
     ], JSON_THROW_ON_ERROR);
 }
 

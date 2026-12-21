@@ -10,10 +10,11 @@
     let pending;
     let debounce;
     const search = async () => {
-        pending?.abort();
-        pending = new AbortController();
-        results.textContent = messages.searching;
+        if (!query || !results) return;
         try {
+            pending?.abort();
+            pending = new AbortController();
+            results.textContent = messages.searching;
             const url = new URL(root.dataset.search, location.href);
             url.searchParams.set('q', query.value);
             const response = await fetch(url, { signal: pending.signal });
@@ -40,12 +41,12 @@
         if (!dialog || dialog.open || help?.open) return;
         dialog.showModal();
         query.focus();
-        search();
+        void search();
     };
     root.querySelector('[data-palette-open]')?.addEventListener('click', open);
     query?.addEventListener('input', () => {
         clearTimeout(debounce);
-        debounce = setTimeout(search, 180);
+        debounce = setTimeout(() => { void search(); }, 180);
     });
     dialog?.addEventListener('keydown', event => {
         if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key)) return;
@@ -109,29 +110,31 @@
     syncMenus();
     root.dataset.enhanced = '';
     fitTabs();
-    document.fonts.ready.then(fitTabs);
-    const selected = rows.map(row => row.querySelector('input[name="ids[]"]')).filter(Boolean);
-    const master = root.querySelector('[data-select-all]');
-    const bulk = root.querySelector('.mt-bulk');
+    document.fonts.ready.then(fitTabs).catch(error => console.error('Could not fit workspace tabs', error));
     const live = root.querySelector('[data-list-message]');
-    const syncSelection = () => {
-        if (!bulk) return;
-        const count = selected.filter(box => box.checked).length;
-        bulk.hidden = count === 0;
-        if (master) {
-            master.checked = count > 0 && count === selected.length;
-            master.indeterminate = count > 0 && count < selected.length;
-        }
+    for (const bulk of root.querySelectorAll('.mt-bulk')) {
+        const controls = [...bulk.closest('form').elements];
+        const selected = controls.filter(control => control.matches('input[name="ids[]"]'));
+        const master = controls.find(control => control.matches('[data-select-all]'));
         const counter = bulk.querySelector('[data-selection-count]');
-        if (counter) counter.textContent = messages.selected.replace('%s', String(count));
-    };
-    const selectVisible = value => {
-        for (const box of selected) box.checked = value;
+        const syncSelection = () => {
+            const count = selected.filter(box => box.checked).length;
+            bulk.hidden = count === 0;
+            if (master) {
+                master.checked = count > 0 && count === selected.length;
+                master.indeterminate = count > 0 && count < selected.length;
+            }
+            if (counter) counter.textContent = messages.selected.replace('%s', String(count));
+        };
+        const selectVisible = value => {
+            for (const box of selected) box.checked = value;
+            syncSelection();
+        };
+        master?.addEventListener('change', () => selectVisible(master.checked));
+        bulk.querySelector('[data-clear-selection]')?.addEventListener('click', () => selectVisible(false));
+        for (const box of selected) box.addEventListener('change', syncSelection);
         syncSelection();
-    };
-    master?.addEventListener('change', () => selectVisible(master.checked));
-    root.querySelector('[data-clear-selection]')?.addEventListener('click', () => selectVisible(false));
-    for (const box of selected) box.addEventListener('change', syncSelection);
+    }
 
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented) return;

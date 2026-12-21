@@ -75,7 +75,7 @@ final class ConfiguredUploadFolders
                 $relative = substr($path, strlen($root));
                 $label = 'uploads' . (DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $relative) : $relative);
             }
-            $html .= '<li dir="auto">' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php', $label) . '</li>';
+            $html .= '<li>' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php', $label) . '</li>';
         }
 
         return $html . '</ul></fieldset>';

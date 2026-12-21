@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Xmf\Module\Helper;
 use Xoops\ModuleTools\Admin\ResourceList;
 use Xoops\ModuleTools\Admin\Workspace;
+use Xoops\ModuleTools\Common\StandardConfig;
 
 final class WorkspaceTest extends TestCase
 {
@@ -69,6 +70,19 @@ final class WorkspaceTest extends TestCase
         self::assertMatchesRegularExpression('/data-key="v".*data-key="e"/s', $output);
     }
 
+    public function testDeveloperToolsRegistrationPreservesTheFirstDeclaration(): void
+    {
+        $module = [];
+        StandardConfig::append($module, 'demo', ['displayDeveloperTools'], ['displayDeveloperTools' => 1]);
+        Workspace::registerDeveloperTools($module, 'admin');
+        self::assertSame([1], array_column($module['config'], 'default'));
+
+        $module = [];
+        Workspace::registerDeveloperTools($module, 'admin');
+        StandardConfig::append($module, 'demo', ['displayDeveloperTools'], ['displayDeveloperTools' => 1]);
+        self::assertSame([0], array_column($module['config'], 'default'));
+    }
+
     public function testRowActionLabelOverridesTheSharedNameAndEscapesIt(): void
     {
         $output = ResourceList::render([
@@ -94,10 +108,35 @@ final class WorkspaceTest extends TestCase
             'rows' => [['id' => 37, 'title' => 'Example', 'url' => 'edit.php?id=37', 'actions' => []]],
             'bulk' => ['url' => 'review.php', 'token' => '<input type="hidden">', 'actions' => ['delete' => 'Delete']],
         ];
-        self::assertStringContainsString('name="ids[]" form="mt-bulk" type="checkbox" value="37"', ResourceList::render($view));
+        $first = ResourceList::render($view);
+        $view['bulk']['url'] = 'other.php';
+        $view['rows'][0]['id'] = 38;
+        $second = ResourceList::render($view);
+        self::assertSame(1, preg_match('/<form id="(mt-bulk-\d+)" method="post" action="review.php">/', $first, $firstForm));
+        self::assertSame(1, preg_match('/<form id="(mt-bulk-\d+)" method="post" action="other.php">/', $second, $secondForm));
+        self::assertNotSame($firstForm[1], $secondForm[1]);
+        self::assertStringContainsString('form="' . $firstForm[1] . '" data-select-all', $first);
+        self::assertStringContainsString('form="' . $secondForm[1] . '" data-select-all', $second);
+        self::assertStringContainsString('name="ids[]" form="' . $firstForm[1] . '" type="checkbox" value="37"', $first);
+        self::assertStringContainsString('name="ids[]" form="' . $secondForm[1] . '" type="checkbox" value="38"', $second);
 
         unset($view['rows'][0]['id']);
         $this->expectException(\InvalidArgumentException::class);
         ResourceList::render($view);
+    }
+
+    public function testFilterFormRetainsFixedQueryParameters(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'admin.php?op=list&q=old&state=old&tag%5B%5D=%3Cexample%3E#items',
+            'query' => 'new',
+            'filters' => ['state' => ['label' => 'State', 'options' => ['open' => 'Open'], 'value' => 'open']],
+            'size' => '', 'paging' => '', 'summary' => '', 'shortcuts' => false,
+            'columns' => [], 'actions' => [], 'rows' => [],
+        ]);
+        self::assertStringContainsString('type="hidden" name="op" value="list"', $html);
+        self::assertStringContainsString('type="hidden" name="tag[]" value="&lt;example&gt;"', $html);
+        self::assertStringNotContainsString('type="hidden" name="q"', $html);
+        self::assertStringNotContainsString('type="hidden" name="state"', $html);
     }
 }

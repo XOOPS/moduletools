@@ -81,6 +81,8 @@ final class Workspace
     }
 
     /**
+     * Register the admin endpoint that handles workspace requests. Command search loads admin/workspace.php declarations.
+     *
      * @param array{dirname: string, config?: list<array{name: string, title: string, description: string, formtype: string, valuetype: string, default: string|int|bool|array<array-key, scalar>, options?: array<array-key, scalar>, category?: string}>, admin_workspace?: string} $module
      * @throws \InvalidArgumentException If the directory or endpoint contains an invalid path.
      */
@@ -123,6 +125,10 @@ final class Workspace
      */
     public static function registerDeveloperTools(array &$module, ?string $category = null): void
     {
+        if (in_array('displayDeveloperTools', array_column($module['config'] ?? [], 'name'), true)) {
+            return;
+        }
+
         AdminPresentation::label('', 'DEVELOPER_TOOLS');
         $module['config'][] = [
             'name' => 'displayDeveloperTools',
@@ -347,7 +353,10 @@ final class Workspace
         return $html;
     }
 
-    /** @param list<ToolCard> $cards */
+    /**
+     * @param list<ToolCard> $cards Each card's optional html is trusted HTML rendered as given.
+     *                              The caller must escape all user-supplied content.
+     */
     public function tools(array $cards): string
     {
         $html = '';
@@ -438,6 +447,8 @@ final class Workspace
 
     /**
      * Search declarations belonging to modules this administrator can manage.
+     * A registered module supplies a declaration in admin/workspace.php, separate from its controller.
+     * Relative declaration and provider URLs are resolved from the supplying module's admin directory.
      * Providers must filter item-level permissions before returning matches.
      *
      * @throws \JsonException If a provider returns invalid response data.
@@ -458,14 +469,15 @@ final class Workspace
             /** @var array{pages: array<string, Page>, search?: callable(string, \XoopsUser): list<array{label: string, url: string, detail?: string}>} $declaration */
             $declaration = require $path;
             $name = (string) $module->getVar('name', 'n');
+            $base = rtrim(XOOPS_URL, '/') . '/modules/' . $dirname . '/admin/';
             foreach ($declaration['pages'] as $page) {
                 if ($query === '' || mb_stripos($name . ' ' . $page['label'], $query) !== false) {
-                    self::addResult($results, $page, $name);
+                    self::addResult($results, $page, $name, $base);
                 }
             }
             if (mb_strlen($query) >= 2 && isset($declaration['search'])) {
                 foreach (($declaration['search'])($query, $this->user) as $record) {
-                    self::addResult($results, $record, $name);
+                    self::addResult($results, $record, $name, $base);
                 }
             }
         }
@@ -478,10 +490,13 @@ final class Workspace
      * @param list<SearchResult> $results
      * @param array{label: string, url: string, detail?: string} $record
      */
-    private static function addResult(array &$results, array $record, string $module): void
+    private static function addResult(array &$results, array $record, string $module, string $base): void
     {
         $url = Url::onSiteTarget($record['url'], '#');
         if ($url !== '#') {
+            if (!str_starts_with($url, '/') && parse_url($url, PHP_URL_SCHEME) === null) {
+                $url = $base . $url;
+            }
             $results[] = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
         }
     }

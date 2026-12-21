@@ -14,16 +14,16 @@ final class WorkspaceRuntimeTest extends TestCase
     {
         $this->fixture = sys_get_temp_dir() . '/workspace-test-' . bin2hex(random_bytes(8));
         self::assertTrue(mkdir($this->fixture . '/data', 0700, true));
-        foreach (['campus', 'other', 'inactive'] as $module) {
+        foreach (['demo', 'other', 'inactive'] as $module) {
             self::assertTrue(mkdir($this->fixture . '/modules/' . $module . '/admin', 0700, true));
         }
         $this->declaration('other', '<?php throw new \LogicException("Searched unauthorized module");');
         $this->declaration('inactive', '<?php throw new \LogicException("Searched inactive module");');
-        $this->declaration('campus', <<<'PHP'
+        $this->declaration('demo', <<<'PHP'
             <?php
             return [
                 'pages' => [
-                    'home' => ['label' => 'Campus <home>', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+                    'home' => ['label' => 'Demo <home>', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
                 ],
                 'search' => static fn (string $query, \XoopsUser $user): array => [
                     ['label' => $user->isAdmin(2) ? $query . ' guide &' : 'Unauthorized', 'url' => 'item.php?id=2'],
@@ -35,11 +35,11 @@ final class WorkspaceRuntimeTest extends TestCase
 
     protected function tearDown(): void
     {
-        $countFile = $this->fixture . '/data/admin-page-counts-campus.json';
+        $countFile = $this->fixture . '/data/admin-page-counts-demo.json';
         if (is_file($countFile)) {
             unlink($countFile);
         }
-        foreach (['campus', 'other', 'inactive'] as $module) {
+        foreach (['demo', 'other', 'inactive'] as $module) {
             $directory = $this->fixture . '/modules/' . $module;
             unlink($directory . '/admin/workspace.php');
             rmdir($directory . '/admin');
@@ -87,7 +87,35 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertStringContainsString('\u003Chome\u003E', $output);
         self::assertStringContainsString('\u0026', $output);
         $rows = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame(['Campus <home>', 'campus guide &'], array_column($rows, 'label'));
+        self::assertSame(['Demo <home>', 'demo guide &'], array_column($rows, 'label'));
+        self::assertSame(
+            ['http://localhost/modules/demo/admin/index.php', 'http://localhost/modules/demo/admin/item.php?id=2'],
+            array_column($rows, 'url'),
+        );
+    }
+
+    public function testPaletteResolvesCrossModuleLinksFromTheDeclaringAdminDirectory(): void
+    {
+        $this->declaration('other', <<<'PHP'
+            <?php
+            return [
+                'pages' => [
+                    'home' => ['label' => 'Items', 'url' => 'items.php', 'kind' => 'home', 'icon' => 'house'],
+                ],
+                'search' => static fn (): array => [
+                    ['label' => 'Record', 'url' => 'view.php?id=3'],
+                    ['label' => 'Root link', 'url' => '/modules/other/'],
+                    ['label' => 'Absolute link', 'url' => 'http://localhost/admin.php'],
+                ],
+            ];
+            PHP);
+        $rows = array_filter($this->decode('cross-module-palette'), static fn (array $row): bool => $row['detail'] === 'other');
+        self::assertSame([
+            'http://localhost/modules/other/admin/items.php',
+            'http://localhost/modules/other/admin/view.php?id=3',
+            '/modules/other/',
+            'http://localhost/admin.php',
+        ], array_column($rows, 'url'));
     }
 
     public function testCountsStoreOnlyDeclaredPageIdentifiersAndIntegers(): void
@@ -136,11 +164,11 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertFalse($site['traversal']);
         self::assertSame('Pack all', $site['common']);
         self::assertSame('Other', $site['commonFallback']);
-        self::assertSame('Campus all', $site['moduleCommon']);
+        self::assertSame('Demo all', $site['moduleCommon']);
         self::assertSame('Pack Classic', $site['classic']);
-        self::assertSame('Campus look', $site['title']);
-        self::assertStringContainsString('Campus search', $site['html']);
-        self::assertStringContainsString('Campus search', $site['list']);
+        self::assertSame('Demo look', $site['title']);
+        self::assertStringContainsString('Demo search', $site['html']);
+        self::assertStringContainsString('Demo search', $site['list']);
         self::assertStringContainsString('Pack No matching records.', $site['list']);
         self::assertStringContainsString('data-shortcut-help', $site['html']);
         self::assertMatchesRegularExpression('/data-messages="([^"]+)"/', $site['html']);
