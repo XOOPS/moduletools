@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [1.11.0]
+## [1.11.0] — 2026-12-21
 
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
 - Share schema comparison controls, SQL previews and the Developer tools preference across admin pages.
