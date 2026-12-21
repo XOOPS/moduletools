@@ -107,7 +107,7 @@ final class ResourceList
                 }
                 $html .= '</td>';
             }
-            $html .= '<td class="mt-row-actions"><details><summary aria-label="' . $escape(sprintf($labelText('ROW_ACTIONS'), $row['title']))
+            $html .= '<td class="mt-row-actions"><details open><summary aria-label="' . $escape(sprintf($labelText('ROW_ACTIONS'), $row['title']))
                 . '">⋯</summary><div class="mt-action-groups">';
             foreach ($actions as $group => $definitions) {
                 $html .= '<div class="mt-action-group mt-group-' . $escape($group) . '">';

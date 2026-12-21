@@ -107,6 +107,7 @@
         }
     }).observe(root);
     syncMenus();
+    root.dataset.enhanced = '';
     fitTabs();
     document.fonts.ready.then(fitTabs);
     const selected = rows.map(row => row.querySelector('input[name="ids[]"]')).filter(Boolean);

@@ -4897,6 +4897,47 @@
                     "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
+                },
+                "sendResponse": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "body",
+                            "type": "string|callable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "''"
+                        },
+                        {
+                            "name": "headers",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "status",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "200"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
                 }
             }
         },

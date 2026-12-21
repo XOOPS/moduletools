@@ -135,7 +135,8 @@
     .mt-admin .mt-table td:has(.mt-row-title)::before { content: none; }
     .mt-admin .mt-row-actions { margin-inline-start: auto; }
     .mt-admin .mt-row-actions summary { display: grid; place-items: center; }
-    .mt-admin .mt-action-groups { position: absolute; z-index: 3; inset-inline-end: 0; inset-block-start: 100%; background: var(--mt-surface); padding: .35rem; border: 1px solid var(--mt-border); border-radius: .45rem; box-shadow: var(--mt-shadow); flex-wrap: wrap; inline-size: min(16rem, 70vw); }
+    .mt-admin .mt-action-groups { flex-wrap: wrap; }
+    .mt-admin[data-enhanced] .mt-action-groups { position: absolute; z-index: 3; inset-inline-end: 0; inset-block-start: 100%; background: var(--mt-surface); padding: .35rem; border: 1px solid var(--mt-border); border-radius: .45rem; box-shadow: var(--mt-shadow); inline-size: min(16rem, 70vw); }
     .mt-admin .mt-bulk { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 7; justify-content: center; }
 }
 

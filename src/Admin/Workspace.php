@@ -251,6 +251,7 @@ final class Workspace
         return $html;
     }
 
+    /** @legacy-global-accessor */
     private function coreLinks(): string
     {
         $module = $GLOBALS['xoopsModule'] ?? null;

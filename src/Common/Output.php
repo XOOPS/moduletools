@@ -34,6 +34,61 @@ use Xoops\ModuleTools\Internal\Presentation\SortControlBuilder;
 class Output
 {
     /**
+     * Send a non-HTML response. A callback can stream a download without buffering it.
+     *
+     * @param array<string, string> $headers Trusted response headers, such as ETag or Content-Disposition.
+     */
+    public static function sendResponse(string $type, string|callable $body = '', array $headers = [], int $status = 200): void
+    {
+        self::disableDebugOutput();
+        $method = Request::getMethod();
+        if ($status === 200 && isset($headers['ETag']) && in_array($method, ['GET', 'HEAD'], true)) {
+            $validators = explode(',', Request::getString('HTTP_IF_NONE_MATCH', '', 'SERVER'));
+            foreach ($validators as $validator) {
+                $validator = trim($validator);
+                if ($validator === '*' || $headers['ETag'] === (str_starts_with($validator, 'W/') ? substr($validator, 2) : $validator)) {
+                    $status = 304;
+                    break;
+                }
+            }
+        }
+
+        http_response_code($status);
+        foreach ($headers + ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'] as $name => $value) {
+            header($name . ': ' . $value);
+        }
+        if ($status === 304 || $status === 204) {
+            return;
+        }
+        header('Content-Type: ' . $type);
+        if ($method !== 'HEAD') {
+            if (is_string($body)) {
+                echo $body;
+            } else {
+                $body();
+            }
+        }
+    }
+
+    /** @legacy-global-accessor */
+    private static function disableDebugOutput(): void
+    {
+        $logger = $GLOBALS['xoopsLogger'] ?? null;
+        if ($logger instanceof \XoopsLogger) {
+            $logger->activated = false;
+            if (property_exists($logger, 'renderingEnabled')) {
+                $logger->renderingEnabled = false;
+            }
+        }
+        if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+            $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+            if ($debugbar->isEnabled()) {
+                $debugbar->disable();
+            }
+        }
+    }
+
+    /**
      * Render the ascending/descending sort switch for a list column.
      *
      * @param string             $text      label shown before the sort arrows

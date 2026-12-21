@@ -5,12 +5,42 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Tests\Common;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Xoops\ModuleTools\Common\Output;
 
 #[CoversClass(Output::class)]
 final class OutputTest extends TestCase
 {
+    #[RunInSeparateProcess]
+    public function testNonHtmlResponsesDoNotAppendDebugMarkup(): void
+    {
+        class_alias(ResponseLogger::class, 'XoopsLogger');
+        class_alias(ResponseDebugbar::class, 'XoopsModules\\Debugbar\\DebugbarLogger');
+        $logger = $GLOBALS['xoopsLogger'] = new ResponseLogger();
+        $debugbar = ResponseDebugbar::getInstance();
+
+        foreach ([
+            ['text/javascript', 'const ready = true;', 'GET', '', 200],
+            ['application/json', '[{"label":"Publisher"}]', 'GET', '', 200],
+            ['text/javascript', '', 'GET', 'W/"fixture"', 304],
+            ['text/javascript', '', 'HEAD', '', 200],
+        ] as [$type, $expected, $method, $validator, $status]) {
+            $_SERVER['REQUEST_METHOD'] = $method;
+            $_SERVER['HTTP_IF_NONE_MATCH'] = $validator;
+            $logger->activated = $logger->renderingEnabled = $debugbar->enabled = true;
+            ob_start();
+            ob_start(static fn (string $body): string => $body
+                . ($logger->activated ? '<div id="xo-logger-output"></div>' : '')
+                . ($debugbar->enabled ? '<div id="debugbar"></div>' : ''));
+            Output::sendResponse($type, $expected !== '' ? $expected : 'suppressed', ['ETag' => '"fixture"']);
+            ob_end_flush();
+            self::assertSame($expected, ob_get_clean());
+            self::assertSame($status, http_response_code());
+            self::assertFalse($logger->renderingEnabled);
+        }
+    }
+
     public function testNavigationTargetAllowsHttpAndLocalPathsOnly(): void
     {
         self::assertSame('https://example.org/a?b=1', Output::navigationTarget('https://example.org/a?b=1'));
@@ -21,5 +51,32 @@ final class OutputTest extends TestCase
             self::assertSame('index.php', Output::navigationTarget($url), $url);
         }
         self::assertSame('main.php', Output::navigationTarget('vbscript:x', 'main.php'));
+    }
+}
+
+final class ResponseLogger
+{
+    public bool $activated = true;
+    public bool $renderingEnabled = true;
+}
+
+final class ResponseDebugbar
+{
+    public bool $enabled = true;
+
+    public static function getInstance(): self
+    {
+        static $instance;
+        return $instance ??= new self();
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function disable(): void
+    {
+        $this->enabled = false;
     }
 }
