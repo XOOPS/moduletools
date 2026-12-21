@@ -37,6 +37,16 @@ final class WorkspaceTest extends TestCase
         self::assertFalse(Workspace::isModern($helper));
     }
 
+    public function testDeveloperBadgeUsesTheSharedLabelAndEscapesItsText(): void
+    {
+        self::assertSame('Developer', Workspace::developerLabel());
+        $link = ['label' => 'Compare schema', 'url' => 'migrate.php', 'badge' => '<Developer>'];
+        $html = \Xoops\ModuleTools\Internal\AdminPresentation::link($link);
+        self::assertStringContainsString('class="mt-nav-badge"', $html);
+        self::assertStringContainsString('&lt;Developer&gt;', $html);
+        self::assertStringContainsString('fa-code" aria-hidden="true"', $html);
+    }
+
     public function testDeveloperToolsPreferenceDefaultsOff(): void
     {
         $module = [];

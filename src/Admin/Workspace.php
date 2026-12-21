@@ -13,10 +13,10 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
 /**
  * Shared module admin navigation, dashboard, and preferences.
  *
- * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
- * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int}
+ * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string, badge?: string}
+ * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int, badge?: string}
  * @phpstan-type ToolCard array{label: string, icon: string, html?: string, links?: list<RecordLink>}
- * @phpstan-type SearchResult array{label: string, url: string, detail: string}
+ * @phpstan-type SearchResult array{label: string, url: string, detail: string, badge?: string}
  */
 final class Workspace
 {
@@ -110,6 +110,11 @@ final class Workspace
             'default' => 'fixed',
             'options' => [$language . 'TAB_ORDER_FIXED' => 'fixed', $language . 'TAB_ORDER_POPULAR' => 'popular'],
         ];
+    }
+
+    public static function developerLabel(): string
+    {
+        return AdminPresentation::label('', 'DEVELOPER');
     }
 
     /**
@@ -438,13 +443,17 @@ final class Workspace
 
     /**
      * @param list<SearchResult> $results
-     * @param array{label: string, url: string, detail?: string} $record
+     * @param array{label: string, url: string, detail?: string, badge?: string} $record
      */
     private static function addResult(array &$results, array $record, string $module): void
     {
         $url = Url::onSiteTarget($record['url'], '#');
         if ($url !== '#') {
-            $results[] = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
+            $result = ['label' => $record['label'], 'url' => $url, 'detail' => $record['detail'] ?? $module];
+            if (!empty($record['badge'])) {
+                $result['badge'] = $record['badge'];
+            }
+            $results[] = $result;
         }
     }
 

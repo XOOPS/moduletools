@@ -74,6 +74,7 @@
 | `Xoops\ModuleTools\Admin\Workspace::asset()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::canAdminister()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::close()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\Workspace::developerLabel()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::home()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::isModern()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::loadPreferenceLanguage()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |

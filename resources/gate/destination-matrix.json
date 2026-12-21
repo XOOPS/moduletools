@@ -2471,6 +2471,39 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::developerLabel()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::home()",
             "kind": "method",
             "disposition": "retain-compat",

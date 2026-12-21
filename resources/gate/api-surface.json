@@ -1371,6 +1371,14 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "developerLabel": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "home": {
                     "static": false,
                     "by_ref": false,
