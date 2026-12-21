@@ -28,13 +28,17 @@ final class AdminPresentation
         return (string) constant($package);
     }
 
-    /** @param array{label: string, url: string, icon?: string} $link */
+    /** @param array{label: string, url: string, icon?: string, count?: int} $link */
     public static function link(array $link, string $class = '', bool $current = false): string
     {
         $escape = HtmlBuilder::escape(...);
+        $label = $escape($link['label']);
+        if (isset($link['count'])) {
+            $label = str_replace('{count}', '<bdi>' . (int) $link['count'] . '</bdi>', $label);
+        }
         return '<a class="' . $escape($class) . '" href="' . $escape(Url::onSiteTarget($link['url'], '#')) . '"'
             . ($current ? ' aria-current="page"' : '') . '>'
-            . (!empty($link['icon']) ? self::icon($link['icon']) . ' ' : '') . $escape($link['label']) . '</a>';
+            . (!empty($link['icon']) ? self::icon($link['icon']) . ' ' : '') . '<span dir="auto">' . $label . '</span></a>';
     }
 
     public static function icon(string $icon): string

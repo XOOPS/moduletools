@@ -57,6 +57,7 @@
         "symbols/Xoops\\ModuleTools\\Common\\ResizeResult/properties/targetPath:added",
         "symbols/Xoops\\ModuleTools\\Common\\ResizeResult/properties/width:added",
         "symbols/Xoops\\ModuleTools\\Bootstrap/constants/VERSION/value:value-changed",
+        "symbols/Xoops\\ModuleTools\\Common\\DirectoryChecker/methods/getDirectoryStatus/parameters/3:added",
         "symbols/Xoops\\ModuleTools\\Common\\DirectoryChecker/methods/handleRequest:added",
         "symbols/Xoops\\ModuleTools\\Common\\Output/methods/localPath:added",
         "symbols/Xoops\\ModuleTools\\Form\\ObjectFormBuilder/methods/cancelHandler:added",

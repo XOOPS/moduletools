@@ -11,6 +11,17 @@ use Xoops\ModuleTools\Admin\Workspace;
 
 final class WorkspaceTest extends TestCase
 {
+    public function testLinkIsolatesTheCountAndEscapesTheLabel(): void
+    {
+        $html = \Xoops\ModuleTools\Internal\AdminPresentation::link([
+            'label' => '{count} articles <pending>',
+            'url' => 'item.php',
+            'count' => 2,
+        ]);
+
+        self::assertStringContainsString('<span dir="auto"><bdi>2</bdi> articles &lt;pending&gt;</span>', $html);
+    }
+
     public function testPreferencesDefaultToModernWithoutSingleKeyShortcuts(): void
     {
         $module = ['dirname' => 'example'];

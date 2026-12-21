@@ -81,7 +81,7 @@ final class ResourceList
         foreach ($labels as $label) {
             $html .= '<th scope="col">' . $escape($label) . '</th>';
         }
-        $html .= '<th scope="col">' . $translated('ACTIONS') . '</th></tr></thead><tbody>';
+        $html .= '<th scope="col" class="mt-row-actions">' . $translated('ACTIONS') . '</th></tr></thead><tbody>';
         foreach ($view['rows'] as $row) {
             $html .= '<tr tabindex="0" data-admin-row>';
             if ($selectable) {

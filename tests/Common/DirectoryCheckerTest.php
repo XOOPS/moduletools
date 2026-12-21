@@ -24,6 +24,10 @@ final class DirectoryCheckerTest extends TestCase
         self::assertStringContainsString("value='mtools_createdir'", $html);
         self::assertStringContainsString('Create it', $html);
         self::assertStringContainsString("value='755'", $html);
+
+        $relative = (string) DirectoryChecker::getDirectoryStatus($missing, 0755, '/admin/index.php', 'uploads/dc-<missing>');
+        self::assertStringContainsString('uploads/dc-&lt;missing&gt; (', $relative);
+        self::assertStringContainsString("name='path' value='" . htmlspecialchars($missing, ENT_QUOTES) . "'", $relative);
     }
 
     public function testExistingDirectoryReportsAvailableWithoutACreateButton(): void

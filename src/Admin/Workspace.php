@@ -14,7 +14,7 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
  * Shared module admin navigation, dashboard, and preferences.
  *
  * @phpstan-type Page array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}
- * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string}
+ * @phpstan-type RecordLink array{label: string, url: string, icon?: string, detail?: string, count?: int}
  * @phpstan-type ToolCard array{label: string, icon: string, html?: string, links?: list<RecordLink>}
  * @phpstan-type SearchResult array{label: string, url: string, detail: string}
  */
@@ -214,9 +214,9 @@ final class Workspace
             . '"><header class="mt-heading"><div><nav aria-label="' . $this->text('BREADCRUMB') . '">'
             . '<a href="' . $admin . '">' . $this->text('CONTROL_PANEL') . '</a> <span aria-hidden="true">›</span> '
             . '<a href="' . $escape(Url::onSiteTarget($this->pages['home']['url'], '#')) . '">' . $escape($this->title) . '</a></nav>'
-            . '<h1>' . $escape($heading) . '</h1>';
+            . '<h1 dir="auto">' . $escape($heading) . '</h1>';
         if ($description !== '') {
-            $html .= '<p>' . $escape($description) . '</p>';
+            $html .= '<p dir="auto">' . $escape($description) . '</p>';
         }
         $html .= '</div><div class="mt-actions"><button type="button" class="mt-button" data-palette-open>'
             . AdminPresentation::icon('magnifying-glass') . ' ' . $this->text('SEARCH') . ' <kbd>Ctrl+K</kbd></button>';
@@ -254,7 +254,7 @@ final class Workspace
 
     /**
      * Render provider-supplied links, counts, recent records, and health.
-     * @param list<RecordLink> $attention
+     * @param list<RecordLink> $attention A link with a count can place it in its label using {count}.
      * @param array<string, int> $numbers
      * @param list<RecordLink> $activity
      * @param string $healthHtml Trusted output from existing administrative renderers.
@@ -263,16 +263,16 @@ final class Workspace
     {
         $html = '';
         $escape = HtmlBuilder::escape(...);
-        $html .= '<div class="mt-home"><div class="mt-main"><section class="mt-panel"><h2>' . $this->text('NEEDS_ATTENTION') . '</h2>';
+        $html .= '<div class="mt-home"><div class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('NEEDS_ATTENTION') . '</h2>';
         $html .= $this->links($attention, $this->label('CAUGHT_UP'));
-        $html .= '</section><section><h2>' . $this->text('KEY_NUMBERS') . '</h2><div class="mt-numbers">';
+        $html .= '</section><section><h2 dir="auto">' . $this->text('KEY_NUMBERS') . '</h2><div class="mt-numbers">';
         foreach ($numbers as $label => $number) {
-            $html .= '<div class="mt-panel"><span>' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
+            $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
         }
-        $html .= '</div></section><section class="mt-panel"><h2>' . $this->text('RECENT_ACTIVITY') . '</h2>';
+        $html .= '</div></section><section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>';
         $html .= $this->links($activity, $this->label('NO_ACTIVITY'));
-        $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2>' . $this->text('HEALTH') . '</h2>'
-            . $healthHtml . '</section><section class="mt-panel"><h2>' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
+        $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
+            . $healthHtml . '</section><section class="mt-panel"><h2 dir="auto">' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
         foreach ($this->pages as $page) {
             $html .= AdminPresentation::link($page);
         }
@@ -287,7 +287,7 @@ final class Workspace
         $escape = HtmlBuilder::escape(...);
         $html .= '<div class="mt-tools">';
         foreach ($cards as $card) {
-            $html .= '<section class="mt-panel"><h2>' . AdminPresentation::icon($card['icon']) . ' ' . $escape($card['label']) . '</h2>';
+            $html .= '<section class="mt-panel"><h2 dir="auto">' . AdminPresentation::icon($card['icon']) . ' ' . $escape($card['label']) . '</h2>';
             $html .= $card['html'] ?? '';
             $html .= $this->links($card['links'] ?? [], '');
             $html .= '</section>';
@@ -302,7 +302,7 @@ final class Workspace
         $html = '';
         $escape = HtmlBuilder::escape(...);
         if ($links === [] && $empty !== '') {
-            $html .= '<p class="mt-muted">' . $escape($empty) . '</p>';
+            $html .= '<p class="mt-muted" dir="auto">' . $escape($empty) . '</p>';
         }
         foreach ($links as $link) {
             $html .= '<div class="mt-line">' . AdminPresentation::link($link);
