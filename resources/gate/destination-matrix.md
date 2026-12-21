@@ -79,6 +79,7 @@
 | `Xoops\ModuleTools\Admin\Workspace::loadPreferenceLanguage()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::open()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::register()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\Workspace::registerDeveloperTools()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::search()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::siteLookForm()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::tools()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
@@ -240,10 +241,15 @@
 | `Xoops\ModuleTools\Common\ObjectTree::makeSelBox()` | method | retain-compat | migrate-on-4.0 | `Xmf\Bridge\HandlerToRepositoryBridge` | stable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\ObjectTree::makeSelBoxOptionsArray()` | method | retain-compat | migrate-on-4.0 | `Xmf\Bridge\HandlerToRepositoryBridge` | stable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output` | type | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 1 | `missing` |
+| `Xoops\ModuleTools\Common\Output::confirmMigration()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\Output::disableDebugOutput()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output::getEditor()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output::localPath()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output::metaDescription()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 1 | `missing` |
 | `Xoops\ModuleTools\Common\Output::metaKeywords()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 1 | `missing` |
+| `Xoops\ModuleTools\Common\Output::migrationControls()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\Output::migrationDisabledNotice()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\Output::migrationSql()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output::navigationTarget()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\Output::selectSorting()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 1 | `missing` |
 | `Xoops\ModuleTools\Common\Output::sendResponse()` | method | retain-compat (until-output-modeled) | not-applicable | `—` | not-applicable | 0 | `missing` |

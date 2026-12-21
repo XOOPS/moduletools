@@ -113,6 +113,24 @@ final class Workspace
     }
 
     /**
+     * Register the existing setting under shared labels so upgrades retain the saved choice.
+     *
+     * @param array{config?: list<array<string, mixed>>} $module
+     */
+    public static function registerDeveloperTools(array &$module, ?string $category = null): void
+    {
+        AdminPresentation::label('', 'DEVELOPER_TOOLS');
+        $module['config'][] = [
+            'name' => 'displayDeveloperTools',
+            'title' => '_AM_MODULETOOLS_ADMIN_DEVELOPER_TOOLS',
+            'description' => '_AM_MODULETOOLS_ADMIN_DEVELOPER_TOOLS_DESC',
+            'formtype' => 'yesno',
+            'valuetype' => 'int',
+            'default' => 0,
+        ] + ($category === null ? [] : ['category' => $category]);
+    }
+
+    /**
      * Define missing preference labels after the module's modinfo translations.
      * @return non-empty-string Prefix of the module's preference language constants.
      * @throws \InvalidArgumentException If the directory or endpoint contains an invalid path.
@@ -373,6 +391,9 @@ final class Workspace
                 $css = preg_replace('~/\*# sourceMappingURL=.*?\*/~s', '', $css);
                 $content = '@scope (.mt-admin) {' . str_replace(':root', ':scope', (string) $css) . '}' . $content;
             }
+        }
+        if ($asset !== 'script') {
+            $content .= (string) file_get_contents(dirname(__DIR__, 2) . '/resources/admin-inline.css');
         }
         return ['type' => $type, 'body' => $content, 'etag' => '"' . hash('sha256', $content) . '"'];
     }

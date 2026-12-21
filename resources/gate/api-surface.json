@@ -1524,6 +1524,31 @@
                     ],
                     "documented_false_or_null": false
                 },
+                "registerDeveloperTools": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "array",
+                            "by_ref": true,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "category",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "search": {
                     "static": false,
                     "by_ref": false,
@@ -4756,6 +4781,22 @@
             "constants": [],
             "properties": [],
             "methods": {
+                "confirmMigration": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "disableDebugOutput": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "getEditor": {
                     "static": true,
                     "by_ref": false,
@@ -4837,6 +4878,73 @@
                         }
                     ],
                     "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "migrationControls": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "moduleName",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "version",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "migrationDisabledNotice": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "moduleId",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "migrationSql": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "statements",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
                 },

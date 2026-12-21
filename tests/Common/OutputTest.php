@@ -12,6 +12,33 @@ use Xoops\ModuleTools\Common\Output;
 #[CoversClass(Output::class)]
 final class OutputTest extends TestCase
 {
+    public function testMigrationControlsEscapeModuleMetadataAndDescribeEachOperation(): void
+    {
+        $form = Output::migrationControls('<input type="hidden" name="token">', '<Test>', '2.0.0');
+        self::assertStringContainsString('&lt;Test&gt;', $form);
+        self::assertStringContainsString('version 2.0.0', $form);
+        self::assertStringContainsString('name="op" value="show" class="btn btn-default"', $form);
+        self::assertStringContainsString('name="op" value="migrate" class="btn btn-primary"', $form);
+        self::assertStringContainsString('name="op" value="schema" class="btn btn-default"', $form);
+        self::assertStringContainsString('Lists the SQL. Changes nothing.', $form);
+        self::assertStringContainsString('class="mt-schema-danger"', $form);
+    }
+
+    public function testMigrationSqlCountsDistinctTablesAndOmitsAnEmptyCodeBlock(): void
+    {
+        $preview = Output::migrationSql([
+            'ALTER TABLE `xoops_fixture_topics` ADD COLUMN `example` INT',
+            'ALTER TABLE `xoops_fixture_topics` DROP COLUMN `legacy`',
+            'CREATE TABLE `xoops_fixture_items` (`note` VARCHAR(8) DEFAULT "<note>")',
+        ]);
+        self::assertStringContainsString('Pending changes: 3 statements in 2 tables', $preview);
+        self::assertStringContainsString('&lt;note&gt;', $preview);
+        self::assertStringContainsString('>Copy</button>', $preview);
+        $match = Output::migrationSql([]);
+        self::assertStringContainsString('The tables match the schema.', $match);
+        self::assertStringNotContainsString('<pre', $match);
+    }
+
     #[RunInSeparateProcess]
     public function testNonHtmlResponsesDoNotAppendDebugMarkup(): void
     {

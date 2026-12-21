@@ -37,6 +37,22 @@ final class WorkspaceTest extends TestCase
         self::assertFalse(Workspace::isModern($helper));
     }
 
+    public function testDeveloperToolsPreferenceDefaultsOff(): void
+    {
+        $module = [];
+        Workspace::registerDeveloperTools($module, 'admin');
+        self::assertSame([
+            'name' => 'displayDeveloperTools',
+            'title' => '_AM_MODULETOOLS_ADMIN_DEVELOPER_TOOLS',
+            'description' => '_AM_MODULETOOLS_ADMIN_DEVELOPER_TOOLS_DESC',
+            'formtype' => 'yesno',
+            'valuetype' => 'int',
+            'default' => 0,
+            'category' => 'admin',
+        ], $module['config'][0]);
+        self::assertSame('Developer tools', constant($module['config'][0]['title']));
+    }
+
     public function testUnavailableActionRetainsItsPositionAndEscapedAccessibleName(): void
     {
         $output = ResourceList::render([
