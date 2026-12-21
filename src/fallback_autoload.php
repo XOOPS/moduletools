@@ -15,7 +15,7 @@ spl_autoload_register(static function (string $class): void {
         return;
     }
 
-    $root = __DIR__ . DIRECTORY_SEPARATOR;
+    $root = (realpath(__DIR__) ?: __DIR__) . DIRECTORY_SEPARATOR;
     $file = realpath($root . str_replace('\\', DIRECTORY_SEPARATOR, $relative) . '.php');
     if (false !== $file && str_starts_with($file, $root) && is_file($file)) {
         require_once $file;

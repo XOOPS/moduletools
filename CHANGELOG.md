@@ -9,7 +9,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
 - Share schema comparison controls, SQL previews and the Developer tools preference across admin pages.
 - Public API 1.8.0 adds Admin Workspace, ResourceList, response helpers, and schema comparison helpers. Consumers using these additions should request API 1.8.0.
-- Load new ModuleTools classes after a folder replacement on XOOPS 2.7.5. Composer's class map retains precedence.
+- Load new ModuleTools classes after a folder replacement on XOOPS 2.7.5, including through linked vendor directories. Composer's class map retains precedence.
 
 - Add review-first dashboard activity rows and keep About and Help visible at the end of the workspace tabs.
 - Allow `ResourceList` rows to override shared action names with the optional `actionLabels` key.

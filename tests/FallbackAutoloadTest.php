@@ -76,6 +76,72 @@ final class FallbackAutoloadTest extends TestCase
         self::assertFalse(class_exists('Xoops\\ModuleTools\\LinkedFixture'));
     }
 
+    public function testLoadsThroughLinkedSourceAndRefusesLinkedDirectoryOutsideIt(): void
+    {
+        $source = $this->fixture . '/src';
+        $linkedSource = $this->fixture . '/linked-src';
+        $escape = $source . '/External';
+        $outside = $this->fixture . '/outside';
+        self::assertTrue(mkdir($outside));
+        $outsideFile = $outside . '/EscapedFixture.php';
+        $insideFile = $source . '/JunctionFixture.php';
+        file_put_contents($outsideFile, '<?php namespace Xoops\ModuleTools\External; class EscapedFixture {}');
+        file_put_contents($insideFile, '<?php namespace Xoops\ModuleTools; class JunctionFixture {}');
+
+        $sourceLinked = $escapeLinked = false;
+        $loader = null;
+        try {
+            $sourceLinked = self::linkDirectory($linkedSource, $source);
+            $escapeLinked = self::linkDirectory($escape, $outside);
+            if (!$sourceLinked || !$escapeLinked) {
+                self::markTestSkipped('Cannot create directory links on this filesystem.');
+            }
+            self::assertSame(realpath($insideFile), realpath($linkedSource . '/JunctionFixture.php'));
+            $resolvedOutside = realpath($outsideFile);
+            self::assertIsString($resolvedOutside);
+            self::assertSame($resolvedOutside, realpath($linkedSource . '/External/EscapedFixture.php'));
+
+            require $linkedSource . '/fallback_autoload.php';
+            $loaders = spl_autoload_functions();
+            $loader = end($loaders);
+            self::assertInstanceOf(\Closure::class, $loader);
+            self::assertNotSame($this->loader, $loader);
+
+            $insideClass = 'Xoops\\ModuleTools\\JunctionFixture';
+            $loader($insideClass);
+            self::assertTrue(class_exists($insideClass, false));
+            self::assertSame(realpath($insideFile), (new ReflectionClass($insideClass))->getFileName());
+
+            $outsideClass = 'Xoops\\ModuleTools\\External\\EscapedFixture';
+            $loader($outsideClass);
+            self::assertFalse(class_exists($outsideClass, false));
+        } finally {
+            if ($loader instanceof \Closure && $loader !== $this->loader) {
+                spl_autoload_unregister($loader);
+            }
+            foreach ([$linkedSource => $sourceLinked, $escape => $escapeLinked] as $path => $linked) {
+                if ($linked) {
+                    PHP_OS_FAMILY === 'Windows' ? rmdir($path) : unlink($path);
+                }
+            }
+            unlink($outsideFile);
+            rmdir($outside);
+        }
+    }
+
+    private static function linkDirectory(string $link, string $target): bool
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return function_exists('symlink') && @symlink($target, $link);
+        }
+
+        if (!function_exists('exec')) {
+            return false;
+        }
+        exec('mklink /J ' . escapeshellarg($link) . ' ' . escapeshellarg($target) . ' 2>&1', $output, $status);
+        return $status === 0;
+    }
+
     public function testAuthoritativeComposerEntryWins(): void
     {
         $class = 'Xoops\\ModuleTools\\KnownFixture';
