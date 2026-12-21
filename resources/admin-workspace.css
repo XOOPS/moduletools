@@ -8,7 +8,6 @@
     --mt-selected: #eaf2fb;
     --mt-danger: #9d292f;
     --mt-shadow: 0 .7rem 2rem #13233824;
-    --mt-form-columns: clamp(9rem, 20vw, 14rem) minmax(0, 1fr);
     box-sizing: border-box;
     background: var(--mt-bg);
     color: var(--mt-text);
@@ -42,6 +41,8 @@
 .mt-admin :is(input[type="search"],select) { padding: .4rem .65rem; color: var(--mt-text); background-color: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .35rem; }
 .mt-admin .mt-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem; }
 .mt-admin .mt-heading nav { color: var(--mt-muted); font-size: .8rem; margin-block-end: .7rem; }
+.mt-admin .mt-core-links { display: flex; flex-wrap: wrap; gap: .2rem .85rem; margin-block-end: .65rem; font-size: .8rem; }
+.mt-admin .mt-core-links a { padding-block: .2rem; }
 .mt-admin .mt-heading p,.mt-admin .mt-muted { color: var(--mt-muted); }
 .mt-admin .mt-actions,.mt-admin .mt-tabs,.mt-admin .mt-views,.mt-admin .mt-filters,.mt-admin .mt-page-controls,.mt-admin .mt-bulk,.mt-admin .mt-save-bar {
     display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
@@ -53,12 +54,15 @@
 }
 .mt-admin .mt-primary { background: #18569c; border-color: #18569c; color: white; font-weight: 650; }
 .mt-admin kbd { font: .75em system-ui, sans-serif; color: inherit; border: 1px solid var(--mt-border); border-radius: .25rem; padding: .03rem .25rem; }
-.mt-admin .mt-tabs { margin-block: 1.15rem; border-block-end: 1px solid var(--mt-border); gap: .8rem; }
-.mt-admin .mt-tabs > :is(a,details) { padding: .5rem .25rem; color: var(--mt-text); }
+.mt-admin .mt-tabs { --mt-tab-rows: 1; position: relative; align-items: stretch; margin-block: 1.15rem; border-block-end: 1px solid var(--mt-border); gap: .15rem 0; }
+.mt-admin .mt-tabs > :is(a,details) { display: flex; align-items: center; padding: .45rem .55rem; color: var(--mt-text); max-inline-size: 100%; }
+.mt-admin .mt-tabs > :not([hidden]) + :is(a,details) { border-inline-start: 1px solid var(--mt-border); }
+.mt-admin .mt-tabs > details { position: static; }
+.mt-admin .mt-tabs summary { display: flex; align-items: center; gap: .3rem; }
 .mt-admin .mt-tabs > a[aria-current="page"] { border-block-end: 2px solid var(--mt-accent); color: var(--mt-accent); font-weight: 700; }
 .mt-admin details { position: relative; }
 .mt-admin summary { cursor: pointer; }
-.mt-admin .mt-menu { position: absolute; inset-inline-end: 0; inline-size: max-content; min-inline-size: min(10rem, 100%); max-inline-size: calc(100vw - 2rem); z-index: 4; padding: .35rem; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .5rem; box-shadow: var(--mt-shadow); }
+.mt-admin .mt-menu { position: absolute; inset-inline-end: 0; inset-block-start: 100%; inline-size: max-content; min-inline-size: min(10rem, 100%); max-inline-size: min(100%, calc(100vw - 2rem)); z-index: 4; padding: .35rem; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .5rem; box-shadow: var(--mt-shadow); }
 .mt-admin .mt-menu a { display: block; padding: .4rem .6rem; }
 .mt-admin .mt-home { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: 1rem; }
 .mt-admin .mt-main { display: grid; gap: .85rem; align-content: start; min-inline-size: 0; }
@@ -103,50 +107,6 @@
 .mt-admin .mt-save-bar { position: sticky; inset-block-end: 0; z-index: 3; justify-content: space-between; margin-block-start: .5rem; }
 .mt-admin .mt-form-frame { background: var(--mt-surface); padding: .5rem; border: 1px solid var(--mt-border); border-radius: .6rem; min-inline-size: 0; }
 .mt-admin .mt-form-frame form { max-inline-size: 100%; }
-.mt-admin :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) {
-    display: block;
-    inline-size: 100%;
-}
-.mt-admin :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) > tbody {
-    display: block;
-}
-.mt-admin :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) > tbody > tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-}
-.mt-admin form :is(
-    :is(table, div > table) > tbody > tr:has(> .head:first-child + td:last-child),
-    :is(.form-group, .row):has(> :is(.col-md-2, .col-sm-2):first-child + :is(.col-md-10, .col-sm-10):last-child),
-    .grid:has(> [class~="md:col-span-3"]:first-child + [class~="md:col-span-9"]:last-child)
-) {
-    display: grid;
-    grid-template-columns: var(--mt-form-columns);
-    margin-inline: 0;
-}
-.mt-admin form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child:has(+ :last-child),
-.mt-admin form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child + :last-child {
-    inline-size: auto;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    grid-column: auto;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-.mt-admin form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child:has(+ :last-child) {
-    text-align: start !important;
-    justify-content: start;
-}
-.mt-admin form > table:has(.xoops-editor) > tbody > tr > td.head:first-child:has(+ td:last-child) {
-    /* The Core editor stylesheet sizes this cell as a percentage in table layout. */
-    inline-size: auto;
-}
-.mt-admin form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child + :last-child
-    :is(input:not([type], [hidden]), input[type="text"], input[type="url"], input[type="email"], select, textarea) {
-    inline-size: 100%;
-}
-.mt-admin form .xoops-editor > :is(.sceditor-container, .tox-tinymce, .mce-tinymce, .EasyMDEContainer) {
-    inline-size: 100% !important;
-}
 .mt-admin .mt-field-error { display: block; color: var(--mt-danger); }
 .mt-admin .mt-dialog { inline-size: min(94vw, 38rem); max-block-size: 75vh; border: 1px solid var(--mt-border); border-radius: .75rem; background: var(--mt-surface); color: var(--mt-text); padding: .85rem; box-shadow: var(--mt-shadow); }
 .mt-admin .mt-dialog::backdrop { background: #0c152e66; }
@@ -159,14 +119,10 @@
 @container (max-width: 43rem) {
     .mt-admin .mt-home,.mt-admin .mt-tools { grid-template-columns: minmax(0,1fr); }
     .mt-admin .mt-numbers { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .mt-admin .mt-tabs { gap: .25rem .65rem; position: relative; }
-    .mt-admin .mt-tabs > details { position: static; }
-    .mt-admin .mt-menu { inset-block-start: 100%; }
     .mt-admin :is(.mt-button,.mt-pill,.xo-admin-page-size button,.mt-tabs a,.mt-tabs summary,.mt-row-actions summary,.mt-icon-action,.mt-menu a,.mt-dialog a,select,input[type="search"]) { min-block-size: 44px; }
     .mt-admin .mt-row-select label,.mt-admin .mt-icon-action,.mt-admin .mt-row-actions summary { min-inline-size: 44px; }
     .mt-admin .mt-row-select label { display: inline-grid; place-items: center; min-block-size: 44px; }
     .mt-admin .mt-row-select input { inline-size: 22px; block-size: 22px; }
-    .mt-admin .mt-tabs summary,.mt-admin .mt-tabs a { display: flex; align-items: center; }
     .mt-admin .mt-filters label { flex: 1 1 8rem; }
     .mt-admin .mt-filters :is(input,select) { inline-size: 100%; }
     .mt-admin .mt-table-wrap { overflow: visible; }
@@ -187,6 +143,6 @@
     .mt-admin .mt-table .mt-row-actions { inline-size: 1%; }
 }
 
-@media (max-width: 768px) {
-    .mt-admin { --mt-form-columns: minmax(0, 1fr); }
+@container (min-width: 60rem) {
+    .mt-admin .mt-tabs { --mt-tab-rows: 2; }
 }

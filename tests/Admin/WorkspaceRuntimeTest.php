@@ -92,7 +92,10 @@ final class WorkspaceRuntimeTest extends TestCase
 
     public function testCountsStoreOnlyDeclaredPageIdentifiersAndIntegers(): void
     {
-        self::assertSame(['articles' => 2, 'home' => 1], $this->decode('counts'));
+        $result = $this->decode('counts');
+        self::assertSame(['articles' => 2, 'home' => 1], $result['counts']);
+        self::assertMatchesRegularExpression('/index\.php.*items\.php/s', $result['fixed']);
+        self::assertMatchesRegularExpression('/items\.php.*index\.php/s', $result['popular']);
     }
 
     public function testSiteCatalogsWinAndKeepParityWithEnglish(): void
@@ -145,6 +148,8 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertStringContainsString('@keyframes spin{to{transform:rotate(1turn)}}', $asset['body']);
         self::assertMatchesRegularExpression('/^"[0-9a-f]{64}"$/', $asset['etag']);
         self::assertNotSame($asset['etag'], $result['updatedEtag']);
+        self::assertStringContainsString('.mt-classic', $result['classic']['body']);
+        self::assertStringNotContainsString('bootstrap', $result['classic']['body']);
     }
 
     private function declaration(string $module, string $source): void

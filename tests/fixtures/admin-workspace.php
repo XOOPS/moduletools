@@ -130,6 +130,11 @@ function xoops_getHandler(string $type): object
     };
 }
 
+function xoops_getModuleOption(string $name, string $dirname): string|false
+{
+    return $name === 'admin_tab_order' && $dirname === 'campus' ? ($GLOBALS['tabOrder'] ?? false) : false;
+}
+
 $pages = [
     'home' => ['label' => 'Module home', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
     'articles' => ['label' => 'Articles', 'url' => 'items.php', 'kind' => 'list', 'icon' => 'list'],
@@ -202,8 +207,16 @@ if ($test === 'counts') {
     $workspace->open('unknown', 'Workspace');
     file_put_contents($file, '{"home":"invalid", "articles":1, "user":"discard"}');
     $workspace->open('articles', 'Articles');
-    $workspace->open('home', 'Home');
-    echo file_get_contents($file);
+    $fixed = $workspace->open('home', 'Home');
+    $tabOrder = 'popular';
+    $popular = $workspace->open('unknown', 'Workspace');
+    preg_match('/<nav class="mt-tabs".*?<\/nav>/s', $fixed, $fixedTabs);
+    preg_match('/<nav class="mt-tabs".*?<\/nav>/s', $popular, $popularTabs);
+    echo json_encode([
+        'counts' => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR),
+        'fixed' => $fixedTabs[0],
+        'popular' => $popularTabs[0],
+    ], JSON_THROW_ON_ERROR);
 }
 
 if ($test === 'catalog-english' || $test === 'catalog-site') {
@@ -246,5 +259,9 @@ if ($test === 'asset') {
     rmdir($path);
     rmdir(dirname($path));
     rmdir(dirname($path, 2));
-    echo json_encode(['asset' => $asset, 'updatedEtag' => $updated['etag']], JSON_THROW_ON_ERROR);
+    echo json_encode([
+        'asset' => $asset,
+        'classic' => $workspace->asset('classic'),
+        'updatedEtag' => $updated['etag'],
+    ], JSON_THROW_ON_ERROR);
 }

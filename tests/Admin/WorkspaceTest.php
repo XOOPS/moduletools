@@ -28,6 +28,8 @@ final class WorkspaceTest extends TestCase
         Workspace::register($module, 'admin/tools.php');
         self::assertSame('modern', $module['config'][0]['default']);
         self::assertSame(0, $module['config'][1]['default']);
+        self::assertSame('fixed', $module['config'][2]['default']);
+        self::assertSame(['fixed', 'popular'], array_values($module['config'][2]['options']));
         $helper = $this->createMock(Helper::class);
         $helper->expects(self::exactly(2))->method('getConfig')->with('admin_dashboard_style')
             ->willReturnOnConsecutiveCalls(null, 'classic');

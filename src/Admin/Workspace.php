@@ -22,6 +22,7 @@ final class Workspace
 {
     private const LOOK = 'admin_dashboard_style';
     private const SHORTCUTS = 'admin_shortcuts';
+    private const TAB_ORDER = 'admin_tab_order';
 
     private readonly \XoopsUser $user;
     private readonly string $dirname;
@@ -100,6 +101,15 @@ final class Workspace
             'valuetype' => 'int',
             'default' => 0,
         ];
+        $module['config'][] = [
+            'name' => self::TAB_ORDER,
+            'title' => $language . 'TAB_ORDER',
+            'description' => $language . 'TAB_ORDER_DESC',
+            'formtype' => 'select',
+            'valuetype' => 'text',
+            'default' => 'fixed',
+            'options' => [$language . 'TAB_ORDER_FIXED' => 'fixed', $language . 'TAB_ORDER_POPULAR' => 'popular'],
+        ];
     }
 
     /**
@@ -113,7 +123,10 @@ final class Workspace
             throw new \InvalidArgumentException('Register a local admin endpoint in the module.');
         }
         $prefix = '_MI_' . strtoupper($dirname) . '_MODULETOOLS_ADMIN_';
-        foreach (['LOOK', 'LOOK_DESC', 'MODERN', 'CLASSIC', 'SHORTCUTS', 'SHORTCUTS_DESC'] as $key) {
+        foreach ([
+            'LOOK', 'LOOK_DESC', 'MODERN', 'CLASSIC', 'SHORTCUTS', 'SHORTCUTS_DESC',
+            'TAB_ORDER', 'TAB_ORDER_DESC', 'TAB_ORDER_FIXED', 'TAB_ORDER_POPULAR',
+        ] as $key) {
             if (defined($prefix . $key)) {
                 continue;
             }
@@ -179,7 +192,9 @@ final class Workspace
             fclose($handle);
         }
 
-        return self::rank($this->pages, $counts);
+        return xoops_getModuleOption(self::TAB_ORDER, $this->dirname) === 'popular'
+            ? self::rank($this->pages, $counts)
+            : array_keys($this->pages);
     }
 
     /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
@@ -189,11 +204,6 @@ final class Workspace
         $escape = HtmlBuilder::escape(...);
         $endpoint = $escape($this->endpoint);
         $keys = $this->navigation($active);
-        $tabs = array_slice($keys, 0, 6);
-        if (isset($this->pages[$active]) && !in_array($active, $tabs, true)) {
-            array_pop($tabs);
-            $tabs[] = $active;
-        }
         $admin = $escape(XOOPS_URL . '/admin.php');
         $html .= '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/fontawesome.min.css') . '">'
             . '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/solid.min.css') . '">'
@@ -211,7 +221,7 @@ final class Workspace
         ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         $html .= '<section class="mt-admin" data-search="' . $endpoint . '?search=1" data-shortcuts="'
             . (int) $this->shortcuts . '" data-messages="' . $escape($messages)
-            . '"><header class="mt-heading"><div><nav aria-label="' . $this->text('BREADCRUMB') . '">'
+            . '">' . $this->coreLinks() . '<header class="mt-heading"><div><nav aria-label="' . $this->text('BREADCRUMB') . '">'
             . '<a href="' . $admin . '">' . $this->text('CONTROL_PANEL') . '</a> <span aria-hidden="true">›</span> '
             . '<a href="' . $escape(Url::onSiteTarget($this->pages['home']['url'], '#')) . '">' . $escape($this->title) . '</a></nav>'
             . '<h1 dir="auto">' . $escape($heading) . '</h1>';
@@ -224,17 +234,11 @@ final class Workspace
             $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
         }
         $html .= '</div></header><nav class="mt-tabs" aria-label="' . $this->text('MODULE_PAGES') . '">';
-        foreach ($tabs as $key) {
+        foreach ($keys as $key) {
             $html .= AdminPresentation::link($this->pages[$key], '', $key === $active);
         }
-        $overflow = array_diff($keys, $tabs);
-        if ($overflow !== []) {
-            $html .= '<details><summary>' . $this->text('MORE') . '</summary><div class="mt-menu">';
-            foreach ($overflow as $key) {
-                $html .= AdminPresentation::link($this->pages[$key]);
-            }
-            $html .= '</div></details>';
-        }
+        $html .= '<details hidden><summary>' . $this->text('MORE') . ' ' . AdminPresentation::icon('chevron-down')
+            . '</summary><div class="mt-menu"></div></details>';
         $close = '<button type="submit" class="mt-button">' . $this->text('CLOSE') . '</button>';
         $html .= '</nav><dialog class="mt-dialog" data-palette aria-label="' . $this->text('SEARCH_ADMIN')
             . '"><form method="dialog"><label for="mt-palette">' . $this->text('SEARCH_SCOPE') . '</label>' . $close
@@ -245,6 +249,38 @@ final class Workspace
                 . '</form><p>' . $this->text('SHORTCUT_HELP') . '</p></dialog>';
         }
         return $html;
+    }
+
+    private function coreLinks(): string
+    {
+        $module = $GLOBALS['xoopsModule'] ?? null;
+        $template = $GLOBALS['xoopsTpl'] ?? null;
+        if (!$module instanceof \XoopsModule || $module->getVar('dirname', 'n') !== $this->dirname
+            || !$template instanceof \XoopsTpl || $this->dirname === 'system'
+        ) {
+            return '';
+        }
+
+        // Core builds the links during xoops_cp_header(), including its module-specific visibility rules.
+        $hasCoreMenu = (bool) $template->getTemplateVars('xo_system_menu');
+        $template->assign('xo_system_menu', '');
+        $adminTemplate = $GLOBALS['adminTpl'] ?? null;
+        if ($adminTemplate instanceof \XoopsTpl) {
+            $adminTemplate->assign('mod_options', []);
+        }
+        if (!$hasCoreMenu) {
+            return '';
+        }
+
+        $handler = xoops_getModuleHandler('menu', 'system');
+        $html = '';
+        foreach ($handler->_menutop as $url => $label) {
+            $html .= AdminPresentation::link([
+                'label' => html_entity_decode($label, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'url' => html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            ]);
+        }
+        return '<nav class="mt-core-links" aria-label="' . $this->text('CORE_LINKS') . '">' . $html . '</nav>';
     }
 
     public function close(): string
@@ -317,13 +353,18 @@ final class Workspace
     /** @return array{type: string, body: string, etag: string}|null Packaged asset response. */
     public function asset(string $asset): ?array
     {
-        $files = ['style' => ['admin-workspace.css', 'text/css'], 'script' => ['admin-workspace.js', 'text/javascript']];
+        $files = [
+            'style' => ['admin-workspace.css', 'text/css'],
+            'classic' => ['admin-classic.css', 'text/css'],
+            'script' => ['admin-workspace.js', 'text/javascript'],
+        ];
         if (!isset($files[$asset])) {
             return null;
         }
         [$file, $type] = $files[$asset];
         $content = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/' . $file);
         if ($asset === 'style') {
+            $content .= (string) file_get_contents(dirname(__DIR__, 2) . '/resources/admin-classic.css');
             $bootstrap = XOOPS_ROOT_PATH . '/media/bootstrap6/css/bootstrap.min.css';
             if (is_file($bootstrap)) {
                 $css = (string) file_get_contents($bootstrap);

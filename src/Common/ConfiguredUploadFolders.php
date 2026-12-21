@@ -70,8 +70,11 @@ final class ConfiguredUploadFolders
             . '</legend><ul>';
         $root = rtrim(XOOPS_UPLOAD_PATH, '/\\');
         foreach (array_unique($this->paths) as $path) {
-            $relative = substr($path, strlen($root));
-            $label = 'uploads' . (DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $relative) : $relative);
+            $label = $path;
+            if (PathContainment::isInside($path, $root)) {
+                $relative = substr($path, strlen($root));
+                $label = 'uploads' . (DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $relative) : $relative);
+            }
             $html .= '<li dir="auto">' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php', $label) . '</li>';
         }
 

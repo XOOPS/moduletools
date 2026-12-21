@@ -74,18 +74,41 @@
     const fitTabs = () => {
         if (!more || !tabs.length) return;
         const menu = more.querySelector('.mt-menu');
+        const focused = nav.contains(document.activeElement) ? document.activeElement : null;
+        const maxRows = Number(getComputedStyle(nav).getPropertyValue('--mt-tab-rows')) || 1;
+        const fits = () => new Set([...nav.children].filter(tab => !tab.hidden)
+            .map(tab => tab.offsetTop)).size <= maxRows;
+
         for (const link of tabs) nav.insertBefore(link, more);
-        for (const link of [...tabs].reverse()) {
-            if (more.getBoundingClientRect().top < tabs[0].getBoundingClientRect().bottom - 2) break;
-            if (link.matches('[aria-current]') || link === tabs[0]) continue;
-            menu.prepend(link);
+        more.hidden = true;
+        if (!fits()) {
+            more.hidden = false;
+            for (const link of [...tabs].reverse()) {
+                if (fits()) break;
+                if (!link.matches('[aria-current="page"]')) menu.prepend(link);
+            }
+        }
+        if (more.hidden) more.open = false;
+        if (focused) {
+            if (more.hidden && more.contains(focused)) {
+                (nav.querySelector('[aria-current="page"]') ?? tabs[0]).focus({preventScroll: true});
+            } else {
+                if (menu.contains(focused)) more.open = true;
+                focused.focus({preventScroll: true});
+            }
         }
     };
+    let tabWidth;
     new ResizeObserver(() => {
         syncMenus();
-        fitTabs();
+        if (nav && nav.clientWidth !== tabWidth) {
+            tabWidth = nav.clientWidth;
+            fitTabs();
+        }
     }).observe(root);
     syncMenus();
+    fitTabs();
+    document.fonts.ready.then(fitTabs);
     const selected = rows.map(row => row.querySelector('input[name="ids[]"]')).filter(Boolean);
     const master = root.querySelector('[data-select-all]');
     const bulk = root.querySelector('.mt-bulk');
