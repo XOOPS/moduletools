@@ -260,7 +260,7 @@
     .mt-admin .mt-table-sortable thead { position: static; clip-path: none; display: block; }
     .mt-admin .mt-table-sortable thead th:not(.mt-sort-column, :has([data-select-all])) { display: none; }
     .mt-admin .mt-table-sortable thead th { padding: .1rem .3rem; }
-    .mt-admin .mt-table :is(th, td).mt-step { display: none; }
+    .mt-admin .mt-table :is(th, td).mt-step:not(.mt-sort-column) { display: none; }
     .mt-admin .mt-action-group.mt-mobile-steps { display: inline-flex; flex-wrap: wrap; }
     .mt-admin .mt-mobile-steps .mt-icon-action { display: inline-flex; gap: .3rem; padding-inline: .35rem; }
     .mt-admin .mt-step-label { font-size: .8rem; }
