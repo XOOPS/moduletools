@@ -81,6 +81,12 @@ final class Workspace
         return XOOPS_URL . '/modules/system/help.php?mid=' . (int) $module->getVar('mid') . '&page=help';
     }
 
+    /** Wrap the trusted result of XMF Admin::renderAbout() for either look. */
+    public static function about(string $html): string
+    {
+        return '<div class="mt-about">' . $html . '</div>';
+    }
+
     private static function validDirname(string $dirname): bool
     {
         return preg_match('/\A[a-zA-Z0-9_-]+\z/', $dirname) === 1;

@@ -280,3 +280,152 @@
 @container (min-width: 60rem) {
     .mt-admin .mt-tabs { --mt-tab-rows: 2; }
 }
+
+.mt-admin {
+    --mt-form-surface: var(--mt-surface, #fff);
+    --mt-form-text: var(--mt-text, #182334);
+    --mt-form-border: var(--mt-border, #dce3ec);
+    --mt-form-head: var(--mt-head, #eaf1f9);
+    --mt-form-label: var(--mt-bg, #f4f7fb);
+}
+.mt-admin :is(fieldset, table.outer) {
+    background: var(--mt-form-surface);
+    color: var(--mt-form-text);
+    border: 1px solid var(--mt-form-border);
+    border-radius: .6rem;
+    box-shadow: none;
+}
+.mt-admin fieldset {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+.mt-admin fieldset legend {
+    background: var(--mt-form-surface);
+    color: var(--mt-form-text);
+}
+.mt-admin table.outer {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.mt-admin table.outer :is(th, tr.head > td) {
+    background: var(--mt-form-head);
+    color: var(--mt-form-text);
+    border: 0;
+    font-weight: 700;
+    padding: .38rem .65rem;
+}
+.mt-admin table.outer :is(td.even, td.odd, tr.even > td, tr.odd > td) {
+    background: var(--mt-form-surface);
+    color: var(--mt-form-text);
+    border: 0;
+    border-block-start: 1px solid var(--mt-form-border);
+    padding: .32rem .65rem;
+}
+.mt-admin table.outer td.head {
+    background: var(--mt-form-label);
+    color: var(--mt-form-text);
+    border: 0;
+    border-block-start: 1px solid var(--mt-form-border);
+}
+.mt-admin :is(input[type="submit"], input[type="reset"], .formButton) {
+    background: var(--mt-form-surface);
+    color: var(--mt-form-text);
+    border: 1px solid var(--mt-form-border);
+    border-radius: .45rem;
+    padding: .3rem .75rem;
+    cursor: pointer;
+}
+.mt-admin input[type="submit"]:not(:disabled) {
+    background: #18569c;
+    color: #fff;
+    border-color: #18569c;
+}
+@media (max-width: 43rem) {
+    .mt-admin :is(input[type="submit"], input[type="reset"], .formButton) {
+        min-block-size: 44px;
+    }
+}
+
+.mt-admin .mt-about > table,
+.mt-admin .mt-about > table > tbody {
+    display: block;
+}
+.mt-admin .mt-about > table > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child,
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table,
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody {
+    display: contents;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > br {
+    display: none;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody > tr:first-child {
+    grid-area: 1 / 1 / 2 / -1;
+    display: flex;
+    align-items: center;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody > tr + tr {
+    grid-area: 2 / 1;
+    display: block;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody > tr + tr > td {
+    display: block;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > fieldset {
+    grid-column: 1;
+}
+.mt-admin .mt-about > table > tbody > tr > td:last-child {
+    grid-area: 2 / 2 / span 2;
+    position: relative;
+    inline-size: auto;
+    min-inline-size: 0;
+    min-block-size: 17rem;
+}
+.mt-admin .mt-about > table > tbody > tr > td:last-child > fieldset {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+.mt-admin .mt-about fieldset {
+    box-sizing: border-box;
+    margin: 0;
+}
+.mt-admin .mt-about fieldset > br:first-of-type {
+    display: none;
+}
+.mt-admin .mt-about .txtchangelog {
+    flex: 1 1 0;
+    block-size: auto;
+    min-block-size: 0;
+    max-block-size: none;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 50rem) {
+    .mt-admin .mt-about > table > tbody > tr {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mt-admin .mt-about > table > tbody > tr > td:last-child {
+        grid-area: auto;
+        min-block-size: 0;
+    }
+    .mt-admin .mt-about > table > tbody > tr > td:last-child > fieldset {
+        position: static;
+    }
+    .mt-admin .mt-about .txtchangelog {
+        flex: auto;
+        max-block-size: 18rem;
+    }
+}
+
+@container (max-width: 43rem) {
+    .mt-admin :is(form, section, div):has(> table.outer) {
+        max-inline-size: 100%;
+        overflow-x: auto;
+    }
+}
