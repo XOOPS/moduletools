@@ -280,3 +280,13 @@ if ($test === 'asset') {
         'updatedEtag' => $updated['etag'],
     ], JSON_THROW_ON_ERROR);
 }
+
+
+if ($test === 'compact-open') {
+    $pages['help'] = ['label' => 'Help', 'url' => XOOPS_URL . '/modules/system/help.php?mid=2',
+        'kind' => 'tools', 'icon' => 'circle-question'];
+    $compact = new Workspace($fixtureModules[2], $demoAdmin, $pages, 'tools.php');
+    echo $compact->open('articles', 'Articles <all>', '', [
+        ['label' => 'Add article', 'url' => 'items.php?op=add', 'primary' => true],
+    ]) . $compact->close();
+}

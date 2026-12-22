@@ -190,6 +190,16 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertStringNotContainsString('bootstrap', $result['classic']['body']);
     }
 
+    public function testCompactHeaderKeepsAccessibleHeadingActionsAndHelpOverview(): void
+    {
+        $html = $this->runFixture('compact-open');
+        self::assertStringContainsString('<h1 class="mt-visually-hidden" dir="auto">Articles &lt;all&gt;</h1>', $html);
+        self::assertStringNotContainsString('Breadcrumb', $html);
+        self::assertMatchesRegularExpression('/<header class="mt-topbar">.*data-palette-open.*Add article.*<\/header>.*mt-tabs/s', $html);
+        self::assertStringContainsString('aria-current="page"', $html);
+        self::assertStringContainsString('help.php?mid=2&amp;page=help', $html);
+    }
+
     private function declaration(string $module, string $source): void
     {
         self::assertNotFalse(file_put_contents($this->fixture . '/modules/' . $module . '/admin/workspace.php', $source));
