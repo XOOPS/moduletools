@@ -48,8 +48,8 @@ final class ModuleToolsConformanceTest extends TestCase
 
     public function testPublishedVersionsAndRuntimeCompatibility(): void
     {
-        self::assertSame('1.11.0', Bootstrap::VERSION);
-        self::assertSame('1.8.0', Bootstrap::API_VERSION);
+        self::assertSame('1.12.0', Bootstrap::VERSION);
+        self::assertSame('1.9.0', Bootstrap::API_VERSION);
         self::assertSame('1.8.0', Bootstrap::apiVersion());
         $ready = Bootstrap::checkRuntime('1.8.0', '1.11.0');
         self::assertSame(['ok' => true, 'errors' => [], 'module_version' => '1.11.0', 'api_version' => '1.8.0'], $ready);

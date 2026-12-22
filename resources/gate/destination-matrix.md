@@ -55,6 +55,7 @@
 | `Xoops\ModuleTools\Admin\ObjectTable::setTableId()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ResourceList` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\ResourceList::render()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\ResourceList::sort()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\SingleView` | type | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\SingleView::__construct()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\SingleView::addRow()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
@@ -69,11 +70,13 @@
 | `Xoops\ModuleTools\Admin\Utility::openCollapsible()` | method | retain-compat (legacy-collapsible-adapter) | not-applicable | `—` | missing | 0 | `tests/Admin/UtilityTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::__construct()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\Workspace::about()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::acceptsPost()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::applySiteLook()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::asset()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::canAdminister()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::close()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\Workspace::helpUrl()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::home()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::isModern()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\Workspace::loadPreferenceLanguage()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |

@@ -981,6 +981,57 @@
                         "\\InvalidArgumentException"
                     ],
                     "documented_false_or_null": true
+                },
+                "sort": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "criteria",
+                            "type": "CriteriaElement",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "columns",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "idField",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "defaultColumn",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "defaultOrder",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "'asc'"
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [
+                        "\\InvalidArgumentException"
+                    ],
+                    "documented_false_or_null": false
                 }
             }
         },
@@ -1287,6 +1338,23 @@
                     ],
                     "documented_false_or_null": false
                 },
+                "about": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "html",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "acceptsPost": {
                     "static": false,
                     "by_ref": false,
@@ -1367,6 +1435,23 @@
                     "static": false,
                     "by_ref": false,
                     "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "helpUrl": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
                     "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
@@ -1614,7 +1699,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.8.0'"
+                    "value": "'1.9.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,
@@ -1630,7 +1715,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.11.0'"
+                    "value": "'1.12.0'"
                 }
             },
             "properties": [],

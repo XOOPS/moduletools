@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [1.12.0]
+
+- Compact the shared workspace header, tabs, table toolbar and desktop rows while preserving touch targets.
+- Add opt-in server sorting and named action columns to resource lists.
+- Share styling for legacy admin forms, tables and About pages, and link the Help tab to the overview.
+- Public API 1.9.0 adds resource sorting and shared About and Help entry points.
+
 ## [1.11.0] — 2026-12-21
 
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
