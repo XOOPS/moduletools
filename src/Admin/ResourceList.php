@@ -184,7 +184,9 @@ final class ResourceList
             }
             foreach ($labels as $key => $label) {
                 $value = $row['cells'][$key] ?? '';
-                $html .= '<td data-label="' . $escape($label) . '">';
+                $fullText = $key === 'title' ? $row['title'] : (string) $value;
+                $html .= '<td data-label="' . $escape($label) . '"'
+                    . ($fullText === '' ? '' : ' title="' . $escape($fullText) . '"') . '>';
                 if ($key === 'title') {
                     $html .= AdminPresentation::link(['url' => $row['url'], 'label' => $row['title']], 'mt-row-title');
                     if (!empty($row['subtitle'])) {

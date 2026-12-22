@@ -277,7 +277,10 @@
 
 @container (min-width: 43.001rem) {
     .mt-admin .mt-table .mt-row-actions { inline-size: 1%; }
-    .mt-admin .mt-table td[data-label] {
+    .mt-admin .mt-table td[data-label]:has(.mt-row-title) {
+        inline-size: 100%;
+    }
+    .mt-admin .mt-table td[data-label]:not(:has(.mt-row-title)) {
         max-inline-size: clamp(9rem, 22vw, 24rem);
         white-space: nowrap;
         overflow: hidden;
