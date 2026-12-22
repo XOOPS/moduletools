@@ -54,6 +54,7 @@
 | `Xoops\ModuleTools\Admin\ObjectTable::setObjects()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectTable::setTableId()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ResourceList` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
+| `Xoops\ModuleTools\Admin\ResourceList::records()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\ResourceList::render()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\ResourceList::sort()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/WorkspaceTest.php` |
 | `Xoops\ModuleTools\Admin\SingleView` | type | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |

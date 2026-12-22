@@ -209,6 +209,20 @@ final class WorkspaceTest extends TestCase
         self::assertMatchesRegularExpression('/<div class="mt-toolbar">.*mt-filters.*class="size".*<\/div><\/div>/s', $html);
     }
 
+    public function testStepHeadingSortsWhenDeclared(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php', 'columns' => ['title' => 'Title'], 'filters' => [],
+            'steps' => ['approve' => ['label' => 'Approve', 'icon' => 'check'], 'reject' => ['label' => 'Reject', 'icon' => 'xmark']],
+            'sorting' => ['columns' => ['approve'], 'column' => 'approve', 'order' => 'asc'],
+            'rows' => [], 'actions' => [], 'size' => '', 'paging' => '', 'shortcuts' => false, 'summary' => '',
+        ]);
+
+        self::assertStringContainsString('<th scope="col" class="mt-sort-column mt-step" aria-sort="ascending">', $html);
+        self::assertStringContainsString('sort=approve&amp;order=desc', $html);
+        self::assertStringContainsString('<th scope="col" class="mt-step">Reject</th>', $html);
+    }
+
     public function testStepsStayInDesktopColumnsAndMobileMenuWithDisabledReason(): void
     {
         $html = ResourceList::render([

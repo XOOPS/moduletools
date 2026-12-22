@@ -55,6 +55,56 @@ final class ResourceList
     }
 
     /**
+     * Load one page of records, also when the selected column shows a value derived from a field,
+     * such as the name of a related record or whether an action is available. Declare such a column
+     * in sort() with its field, set the page limits on the criteria, and describe the shown values here.
+     * Every matching ID and field value is read to order a derived column; only the page is loaded as objects.
+     *
+     * @param array{columns: list<string>, column: string, order: 'asc'|'desc'} $sorting Result of sort().
+     * @param string $idField Integer ID field of the records.
+     * @param array<string, array{field: string, values: array<array-key, int|string>}> $derived
+     *     Header key to the field and the shown value or rank for each field value. Unknown values sort first.
+     * @return list<\XoopsObject>
+     */
+    public static function records(
+        \XoopsPersistableObjectHandler $handler,
+        \CriteriaElement $criteria,
+        array $sorting,
+        string $idField,
+        array $derived = [],
+    ): array {
+        $column = $derived[$sorting['column']] ?? null;
+        if ($column === null) {
+            return array_values($handler->getObjects($criteria));
+        }
+        $matching = clone $criteria;
+        $matching->setLimit(0);
+        $matching->setStart(0);
+        $matching->setSort($idField);
+        $matching->setOrder('ASC');
+        $keys = [];
+        foreach ($handler->getAll($matching, array_values(array_unique([$idField, $column['field']])), false, false) as $row) {
+            $keys[(int) $row[$idField]] = $column['values'][$row[$column['field']]] ?? '';
+        }
+        $ids = array_keys($keys);
+        $direction = $sorting['order'] === 'desc' ? -1 : 1;
+        usort($ids, static fn (int $a, int $b): int => $direction * (
+            (is_int($keys[$a]) && is_int($keys[$b]) ? $keys[$a] <=> $keys[$b] : strnatcasecmp((string) $keys[$a], (string) $keys[$b]))
+            ?: $a <=> $b
+        ));
+        $limit = (int) $criteria->getLimit();
+        $ids = array_slice($ids, (int) $criteria->getStart(), $limit > 0 ? $limit : null);
+        if ($ids === []) {
+            return [];
+        }
+        $records = array_fill_keys($ids, null);
+        foreach ($handler->getObjects(new \Criteria($idField, $ids, 'IN')) as $record) {
+            $records[(int) $record->getVar($idField, 'n')] = $record;
+        }
+        return array_values(array_filter($records));
+    }
+
+    /**
      * Rows supply plain text cells, an optional title link, a status badge,
      * and action URLs keyed by the shared action definitions. Action URLs open
      * pages or token-protected POST confirmation forms. GET must never change data.
@@ -72,6 +122,7 @@ final class ResourceList
      *     | array{rows: list<Row & array{id: int, ...}>, bulk: array{url: string, token: string, actions: array<string, string>}, ...}) $view
      *     Paging, page size and token fields are trusted XOOPS-rendered HTML; consumers authorize each action.
      *     Pass the effective page size as sorting.rows to include it explicitly in sort URLs.
+     *     A step whose key is in sorting.columns gets a sortable heading too.
      * @param string $dirname Module directory for language overrides.
      * @throws \InvalidArgumentException If a bulk-selectable row has no integer ID.
      */
@@ -155,10 +206,9 @@ final class ResourceList
         if (isset($sorting['rows'])) {
             $sortParameters['rows'] = $sorting['rows'];
         }
-        foreach ($labels as $key => $label) {
+        $heading = static function (string $key, string $label, string $class) use ($sorting, $filterUrl, $sortParameters, $escape): string {
             if ($sorting === null || !in_array($key, $sorting['columns'], true)) {
-                $html .= '<th scope="col">' . $escape($label) . '</th>';
-                continue;
+                return '<th scope="col"' . ($class === '' ? '' : ' class="' . $class . '"') . '>' . $escape($label) . '</th>';
             }
             $active = $sorting['column'] === $key;
             $ascending = $sorting['order'] === 'asc';
@@ -166,11 +216,14 @@ final class ResourceList
             $icon = $active ? ($ascending ? 'arrow-up' : 'arrow-down') : 'sort';
             $aria = $active ? ' aria-sort="' . ($ascending ? 'ascending' : 'descending') . '"' : '';
             $sortUrl = $filterUrl === '#' ? '#' : SortControlBuilder::url($filterUrl, $sortParameters, $key, $order);
-            $html .= '<th scope="col" class="mt-sort-column"' . $aria . '><a class="mt-sort" href="'
+            return '<th scope="col" class="' . trim('mt-sort-column ' . $class) . '"' . $aria . '><a class="mt-sort" href="'
                 . $escape($sortUrl) . '">' . $escape($label) . AdminPresentation::icon($icon) . '</a></th>';
+        };
+        foreach ($labels as $key => $label) {
+            $html .= $heading($key, $label, '');
         }
-        foreach ($steps as $step) {
-            $html .= '<th scope="col" class="mt-step">' . $escape($step['label']) . '</th>';
+        foreach ($steps as $key => $step) {
+            $html .= $heading($key, $step['label'], 'mt-step');
         }
         $html .= '<th scope="col" class="mt-row-actions">' . $translated('ACTIONS') . '</th></tr></thead><tbody>';
         foreach ($view['rows'] as $row) {

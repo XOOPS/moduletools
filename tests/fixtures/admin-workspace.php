@@ -68,6 +68,28 @@ class CriteriaElement
 {
     public string $sort = '';
     public string $order = '';
+    private int $limit = 0;
+    private int $start = 0;
+
+    public function setLimit(int $limit): void
+    {
+        $this->limit = $limit;
+    }
+
+    public function getLimit(): int
+    {
+        return $this->limit;
+    }
+
+    public function setStart(int $start): void
+    {
+        $this->start = $start;
+    }
+
+    public function getStart(): int
+    {
+        return $this->start;
+    }
 
     public function setSort(string $sort): void
     {
@@ -82,7 +104,8 @@ class CriteriaElement
 
 final class Criteria
 {
-    public function __construct(public string $name, public string $value)
+    /** @param string|list<int> $value */
+    public function __construct(public string $name, public string|array $value, public string $operator = '=')
     {
     }
 }
@@ -320,4 +343,48 @@ if ($test === 'sorting') {
     ResourceList::sort($id, ['id' => 'id'], 'id', 'id');
     echo json_encode(['active' => $active, 'criteria' => $criteria, 'default' => $default,
         'fallback' => $fallback, 'id' => $id], JSON_THROW_ON_ERROR);
+}
+
+if ($test === 'records') {
+    class XoopsObject
+    {
+        public function __construct(public readonly int $id)
+        {
+        }
+
+        public function getVar(string $key, string $format = 's'): int
+        {
+            return $this->id;
+        }
+    }
+    class XoopsPersistableObjectHandler
+    {
+        /** @var list<array{id: int, owner: int}> */
+        public array $rows = [['id' => 1, 'owner' => 9], ['id' => 2, 'owner' => 7], ['id' => 3, 'owner' => 8], ['id' => 4, 'owner' => 7]];
+
+        /** @return list<array{id: int, owner: int}> */
+        public function getAll(?CriteriaElement $criteria, ?array $fields, bool $objects, bool $keys): array
+        {
+            return $this->rows;
+        }
+
+        /** @return array<int, XoopsObject> */
+        public function getObjects(Criteria $criteria): array
+        {
+            $rows = array_filter($this->rows, static fn (array $row): bool => in_array($row['id'], $criteria->value, true));
+            return array_map(static fn (array $row): XoopsObject => new XoopsObject($row['id']), $rows);
+        }
+    }
+    $names = ['owner' => ['field' => 'owner', 'values' => [7 => 'item 10', 8 => 'Item 2', 9 => 'zebra']]];
+    $page = static function (string $order, int $start, int $limit) use ($names): array {
+        $handler = new XoopsPersistableObjectHandler();
+        $criteria = new CriteriaElement();
+        $criteria->setStart($start);
+        $criteria->setLimit($limit);
+        $sorting = ['columns' => ['owner'], 'column' => 'owner', 'order' => $order];
+        $records = ResourceList::records($handler, $criteria, $sorting, 'id', $names);
+        return array_map(static fn (XoopsObject $record): int => $record->id, $records);
+    };
+    echo json_encode(['first' => $page('asc', 0, 2), 'second' => $page('asc', 2, 2), 'desc' => $page('desc', 0, 0),
+        'past' => $page('asc', 8, 2)], JSON_THROW_ON_ERROR);
 }

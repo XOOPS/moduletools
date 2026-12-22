@@ -955,6 +955,55 @@
             "constants": [],
             "properties": [],
             "methods": {
+                "records": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "handler",
+                            "type": "XoopsPersistableObjectHandler",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "criteria",
+                            "type": "CriteriaElement",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "sorting",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "idField",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "derived",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "render": {
                     "static": true,
                     "by_ref": false,

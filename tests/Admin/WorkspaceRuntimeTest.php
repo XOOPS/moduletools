@@ -210,6 +210,14 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame(['sort' => 'id', 'order' => 'DESC'], $result['id']);
     }
 
+    public function testRecordsOrderPagesByTheShownName(): void
+    {
+        self::assertSame(
+            ['first' => [3, 2], 'second' => [4, 1], 'desc' => [1, 4, 2, 3], 'past' => []],
+            $this->decode('records'),
+        );
+    }
+
     private function declaration(string $module, string $source): void
     {
         self::assertNotFalse(file_put_contents($this->fixture . '/modules/' . $module . '/admin/workspace.php', $source));

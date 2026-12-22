@@ -7,7 +7,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 ## [1.12.0]
 
 - Compact the shared workspace header, tabs, table toolbar and desktop rows while preserving touch targets.
-- Add opt-in server sorting and named action columns to resource lists.
+- Add opt-in server sorting and named action columns to resource lists, also by related names and available actions.
+- Make the donation button stand out and the block administration fields compact.
 - Share styling for legacy admin forms, tables and About pages, and link the Help tab to the overview.
 - Render About from module metadata, with an optional donation form, source link and safe changelog.
 - Give resource titles the available column space and expose the full text of compact cells.
