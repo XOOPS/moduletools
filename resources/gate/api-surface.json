@@ -254,6 +254,14 @@
                             "variadic": false,
                             "has_default": true,
                             "default": "false"
+                        },
+                        {
+                            "name": "active",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
                         }
                     ],
                     "return_type": "void",
@@ -409,6 +417,14 @@
                             "variadic": false,
                             "has_default": true,
                             "default": "20"
+                        },
+                        {
+                            "name": "url",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
                         }
                     ],
                     "return_type": "void",

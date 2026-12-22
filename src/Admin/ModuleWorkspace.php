@@ -48,13 +48,13 @@ final class ModuleWorkspace
     }
 
     /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
-    public function header(array $actions = [], bool $form = false): void
+    public function header(array $actions = [], bool $form = false, ?string $active = null): void
     {
         \xoops_cp_header();
         if (!$this->modern || $this->opened) {
             return;
         }
-        $key = $this->route === 'index' ? 'home' : $this->route;
+        $key = $active !== null && isset($this->pages[$active]) ? $active : ($this->route === 'index' ? 'home' : $this->route);
         $page = $this->pages[$key] ?? $this->pages['home'];
         echo $this->workspace->open($key, $page['label'], '', $actions);
         if ($form) {
@@ -128,8 +128,9 @@ final class ModuleWorkspace
         array $filters = [],
         array $derived = [],
         int $default = 20,
+        ?string $url = null,
     ): void {
-        $url = $this->route . '.php';
+        $url ??= $this->route . '.php';
         $query = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 100);
         if ($query !== '' && isset($columns['title'])) {
             $criteria->add(new \Criteria($columns['title']['field'], '%' . $query . '%', 'LIKE'));
