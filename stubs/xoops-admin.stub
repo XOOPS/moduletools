@@ -1,0 +1,31 @@
+<?php
+
+// Additional Core admin symbols consumed by ModuleTools and scanned by PHPStan.
+
+/** @return mixed */
+function xoops_getModuleOption($option, $dirname = '')
+{
+}
+
+/**
+ * @param string|null $name
+ * @param string|null $module_dir
+ * @param bool $optional
+ * @return ($name is 'menu' ? ($module_dir is 'system' ? ($optional is false ? SystemMenuHandler : SystemMenuHandler|false) : object|false) : object|false)
+ */
+function xoops_getModuleHandler($name = null, $module_dir = null, $optional = false)
+{
+}
+
+class SystemMenuHandler
+{
+    /** @var array<string, string> */
+    public $_menutop = [];
+}
+
+class XoopsLogger
+{
+    /** @var bool */
+    public $activated = true;
+    // renderingEnabled is optional across supported Core versions.
+}

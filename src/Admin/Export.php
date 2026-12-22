@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Admin;
 
 use Xoops\Helpers\Utility\Str;
+use Xoops\ModuleTools\Common\Output;
 use Xoops\ModuleTools\Internal\Presentation\ObjectValuePresenter;
 
 /** Streams a standards-compliant UTF-8 CSV export without temporary files. */
@@ -73,9 +74,14 @@ final class Export
         if (!str_ends_with(strtolower($safeName), '.csv')) {
             $safeName .= '.csv';
         }
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . $safeName . '"');
-        header('Cache-Control: private, no-store');
+        Output::sendResponse('text/csv; charset=UTF-8', $this->write(...), [
+            'Content-Disposition' => 'attachment; filename="' . $safeName . '"',
+        ]);
+        exit;
+    }
+
+    private function write(): void
+    {
         $stream = fopen('php://output', 'wb');
         if (false === $stream) {
             throw new \RuntimeException('Unable to open the CSV output stream.');
@@ -98,7 +104,6 @@ final class Export
             fputcsv($stream, $row, escape: '');
         }
         fclose($stream);
-        exit;
     }
 
     /**

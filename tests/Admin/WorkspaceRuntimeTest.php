@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Tests\Admin;
+
+use PHPUnit\Framework\TestCase;
+
+final class WorkspaceRuntimeTest extends TestCase
+{
+    private string $fixture;
+
+    protected function setUp(): void
+    {
+        $this->fixture = sys_get_temp_dir() . '/workspace-test-' . bin2hex(random_bytes(8));
+        self::assertTrue(mkdir($this->fixture . '/data', 0700, true));
+        foreach (['demo', 'other', 'inactive'] as $module) {
+            self::assertTrue(mkdir($this->fixture . '/modules/' . $module . '/admin', 0700, true));
+        }
+        $this->declaration('other', '<?php throw new \LogicException("Searched unauthorized module");');
+        $this->declaration('inactive', '<?php throw new \LogicException("Searched inactive module");');
+        $this->declaration('demo', <<<'PHP'
+            <?php
+            return [
+                'pages' => [
+                    'home' => ['label' => 'Demo <home>', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+                ],
+                'search' => static fn (string $query, \XoopsUser $user): array => [
+                    ['label' => $user->isAdmin(2) ? $query . ' guide &' : 'Unauthorized', 'url' => 'item.php?id=2'],
+                    ['label' => 'Invalid target', 'url' => 'javascript:void(0)'],
+                ],
+            ];
+            PHP);
+    }
+
+    protected function tearDown(): void
+    {
+        $countFile = $this->fixture . '/data/admin-page-counts-demo.json';
+        if (is_file($countFile)) {
+            unlink($countFile);
+        }
+        foreach (['demo', 'other', 'inactive'] as $module) {
+            $directory = $this->fixture . '/modules/' . $module;
+            unlink($directory . '/admin/workspace.php');
+            rmdir($directory . '/admin');
+            rmdir($directory);
+        }
+        rmdir($this->fixture . '/modules');
+        rmdir($this->fixture . '/data');
+        $language = $this->fixture . '/language/fixture';
+        if (is_dir($language)) {
+            unlink($language . '/moduletools/admin-workspace.php');
+            unlink($language . '/moduletools/common.php');
+            unlink($language . '/x.php');
+            rmdir($language . '/moduletools');
+            rmdir($language);
+            rmdir(dirname($language));
+        }
+        rmdir($this->fixture);
+    }
+
+    public function testGuestMemberAndUnrelatedAdminCannotOpenWorkspace(): void
+    {
+        $result = $this->decode('permissions');
+        self::assertSame([true, true, true], $result['refusals']);
+        self::assertFalse($result['inactive']);
+        self::assertNull($result['siteForm']);
+        self::assertSame(['saved' => false, 'message' => 'Permission denied.'], $result['siteApply']);
+    }
+
+    public function testSiteAppearanceChangesOnlyOnValidPostAndOnlyWithThePreference(): void
+    {
+        $result = $this->decode('tokens');
+        self::assertTrue($result[0]['confirmation']);
+        foreach (array_slice($result, 0, 4) as $blocked) {
+            self::assertFalse($blocked['changed']);
+            self::assertSame(['modern', 'modern', 'modern'], $blocked['looks']);
+        }
+        self::assertTrue($result[4]['changed']);
+        self::assertSame(['classic', 'classic', 'modern'], $result[4]['looks']);
+    }
+
+    public function testPaletteSearchSkipsUnauthorizedDeclarationsAndEncodesMarkup(): void
+    {
+        $output = $this->runFixture('palette');
+        self::assertStringNotContainsString('<home>', $output);
+        self::assertStringContainsString('\u003Chome\u003E', $output);
+        self::assertStringContainsString('\u0026', $output);
+        $rows = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['Demo <home>', 'demo guide &'], array_column($rows, 'label'));
+        self::assertSame(
+            ['http://localhost/modules/demo/admin/index.php', 'http://localhost/modules/demo/admin/item.php?id=2'],
+            array_column($rows, 'url'),
+        );
+    }
+
+    public function testPaletteResolvesCrossModuleLinksFromTheDeclaringAdminDirectory(): void
+    {
+        $this->declaration('other', <<<'PHP'
+            <?php
+            return [
+                'pages' => [
+                    'home' => ['label' => 'Items', 'url' => 'items.php', 'kind' => 'home', 'icon' => 'house'],
+                ],
+                'search' => static fn (): array => [
+                    ['label' => 'Record', 'url' => 'view.php?id=3'],
+                    ['label' => 'Root link', 'url' => '/modules/other/'],
+                    ['label' => 'Absolute link', 'url' => 'http://localhost/admin.php'],
+                ],
+            ];
+            PHP);
+        $rows = array_filter($this->decode('cross-module-palette'), static fn (array $row): bool => $row['detail'] === 'other');
+        self::assertSame([
+            'http://localhost/modules/other/admin/items.php',
+            'http://localhost/modules/other/admin/view.php?id=3',
+            '/modules/other/',
+            'http://localhost/admin.php',
+        ], array_column($rows, 'url'));
+    }
+
+    public function testCountsStoreOnlyDeclaredPageIdentifiersAndIntegers(): void
+    {
+        $result = $this->decode('counts');
+        self::assertSame(['articles' => 2, 'home' => 1], $result['counts']);
+        self::assertMatchesRegularExpression('/index\.php.*items\.php/s', $result['fixed']);
+        self::assertMatchesRegularExpression('/items\.php.*index\.php/s', $result['popular']);
+    }
+
+    public function testActivityPrioritizesActionsThenSortsNewestFirst(): void
+    {
+        $output = $this->runFixture('activity');
+        self::assertMatchesRegularExpression('/Submitted oldest.*Newer published.*Older published/s', $output);
+        self::assertSame(1, substr_count($output, 'Needs review'));
+        self::assertStringContainsString('article=5&amp;operation=approve', $output);
+        self::assertStringContainsString('Fixture &lt;author&gt;', $output);
+        self::assertStringContainsString('Site short date</time>', $output);
+    }
+
+    public function testSiteCatalogsWinAndKeepParityWithEnglish(): void
+    {
+        $english = $this->decode('catalog-english');
+        self::assertNotEmpty($english['catalog']);
+        self::assertSame('Classic', $english['classic']);
+        self::assertSame('All', $english['common']);
+        self::assertStringContainsString('No matching records.', $english['list']);
+
+        $directory = $this->fixture . '/language/fixture/moduletools';
+        self::assertTrue(mkdir($directory, 0700, true));
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/language/english/admin-workspace.php');
+        $pack = preg_replace("/^(    '[A-Z_]+' => ')/m", '$1Pack ', $source);
+        self::assertNotFalse(file_put_contents($directory . '/admin-workspace.php', $pack));
+        self::assertNotFalse(file_put_contents($directory . '/common.php', <<<'PHP'
+            <?php
+            \defined('_CO_MTOOLS_ALL') || \define('_CO_MTOOLS_ALL', 'Pack all');
+            PHP));
+        self::assertNotFalse(file_put_contents(dirname($directory) . '/x.php', '<?php throw new LogicException("Traversal");'));
+
+        $site = $this->decode('catalog-site');
+        self::assertSame(array_keys($english['catalog']), array_keys($site['catalog']));
+        foreach ($english['catalog'] as $name => $label) {
+            self::assertNotSame('', $label);
+            self::assertSame('Pack ' . $label, $site['catalog'][$name]);
+        }
+        self::assertFalse($site['traversal']);
+        self::assertSame('Pack all', $site['common']);
+        self::assertSame('Other', $site['commonFallback']);
+        self::assertSame('Demo all', $site['moduleCommon']);
+        self::assertSame('Pack Classic', $site['classic']);
+        self::assertSame('Demo look', $site['title']);
+        self::assertStringContainsString('Demo search', $site['html']);
+        self::assertStringContainsString('Demo search', $site['list']);
+        self::assertStringContainsString('Pack No matching records.', $site['list']);
+        self::assertStringContainsString('data-shortcut-help', $site['html']);
+        self::assertMatchesRegularExpression('/data-messages="([^"]+)"/', $site['html']);
+        preg_match('/data-messages="([^"]+)"/', $site['html'], $matches);
+        $messages = json_decode(html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('Pack Searching…', $messages['searching']);
+    }
+
+    public function testStyleAssetScopesBootstrapAndVersionsItsResponse(): void
+    {
+        $result = $this->decode('asset');
+        $asset = $result['asset'];
+        self::assertSame('text/css', $asset['type']);
+        self::assertStringStartsWith('@scope (.mt-admin) {:scope,[data-bs-theme=light]', $asset['body']);
+        self::assertStringContainsString('@keyframes spin{to{transform:rotate(1turn)}}', $asset['body']);
+        self::assertMatchesRegularExpression('/^"[0-9a-f]{64}"$/', $asset['etag']);
+        self::assertNotSame($asset['etag'], $result['updatedEtag']);
+        self::assertStringContainsString('.mt-classic', $result['classic']['body']);
+        self::assertStringNotContainsString('bootstrap', $result['classic']['body']);
+    }
+
+    private function declaration(string $module, string $source): void
+    {
+        self::assertNotFalse(file_put_contents($this->fixture . '/modules/' . $module . '/admin/workspace.php', $source));
+    }
+
+    /** @return array<array-key, mixed> */
+    private function decode(string $name): array
+    {
+        return json_decode($this->runFixture($name), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    private function runFixture(string $name): string
+    {
+        $process = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/fixtures/admin-workspace.php', $this->fixture, $name],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($process);
+        $out = (string) stream_get_contents($pipes[1]);
+        $err = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        self::assertSame(0, proc_close($process), $err);
+        return $out;
+    }
+}

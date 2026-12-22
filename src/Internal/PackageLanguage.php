@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Internal;
 
 /**
- * Load language catalogs owned by the ModuleTools package.
+ * Load ModuleTools catalogs from the site language pack and the package.
  *
  * XMF's module language loader intentionally resolves files below
  * `modules/{dirname}`. ModuleTools is a Composer package, so its catalogs need
@@ -25,6 +25,15 @@ final class PackageLanguage
             $language = 'english';
         }
 
+        $siteLoaded = false;
+        if (defined('XOOPS_ROOT_PATH')) {
+            $site = XOOPS_ROOT_PATH . '/language/' . $language . '/moduletools/' . $catalog . '.php';
+            if (is_file($site)) {
+                include_once $site;
+                $siteLoaded = true;
+            }
+        }
+
         $base = dirname(__DIR__, 2) . '/resources/language';
         $paths = [
             $base . '/' . $language . '/' . $catalog . '.php',
@@ -39,7 +48,7 @@ final class PackageLanguage
             }
         }
 
-        return false;
+        return $siteLoaded;
     }
 
     /**
@@ -63,7 +72,7 @@ final class PackageLanguage
     }
 
     /** @legacy-global-accessor */
-    private static function siteLanguage(): string
+    public static function siteLanguage(): string
     {
         $config = $GLOBALS['xoopsConfig'] ?? [];
 

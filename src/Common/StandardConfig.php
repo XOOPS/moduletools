@@ -54,6 +54,9 @@ final class StandardConfig
             if (!isset(self::CATALOG[$name])) {
                 continue;
             }
+            if ($name === 'displayDeveloperTools' && in_array($name, array_column($modversion['config'] ?? [], 'name'), true)) {
+                continue;
+            }
             [$suffix, $formtype, $valuetype, $default] = self::CATALOG[$name];
             $modversion['config'][] = [
                 'name'        => $name,

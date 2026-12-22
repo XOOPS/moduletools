@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\ValueObject\PhpVersion;
 use Xoops\Rector\Set\XoopsSetList;
 
@@ -16,4 +17,8 @@ return RectorConfig::configure()
     ->withPhpSets(php82: true)
     // XOOPS-specific modernisation (DB query/exec split, Smarty PHP-API renames, …).
     ->withSets([XoopsSetList::XOOPS])
-    ->withSkip([__DIR__ . '/tests/fixtures']);
+    ->withSkip([
+        __DIR__ . '/tests/fixtures',
+        // Keep the existing public class declaration and its PHP 8.2 behavior.
+        ReadOnlyClassRector::class => [__DIR__ . '/src/Admin/Workspace.php'],
+    ]);

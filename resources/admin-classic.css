@@ -1,0 +1,68 @@
+:is(.mt-admin, .mt-classic) {
+    --mt-form-columns: clamp(9rem, 20vw, 14rem) minmax(0, 1fr);
+}
+
+.mt-classic {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.mt-classic :is(th, td).mt-row-actions {
+    inline-size: 1%;
+    text-align: end;
+    white-space: nowrap;
+}
+
+:is(.mt-admin, .mt-classic) :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) {
+    display: block;
+    inline-size: 100%;
+}
+:is(.mt-admin, .mt-classic) :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) > tbody {
+    display: block;
+}
+:is(.mt-admin, .mt-classic) :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+:is(.mt-admin, .mt-classic) form :is(
+    :is(table, div > table) > tbody > tr:has(> .head:first-child + td:last-child),
+    :is(.form-group, .row):has(> :is(.col-md-2, .col-sm-2):first-child + :is(.col-md-10, .col-sm-10):last-child),
+    .grid:has(> [class~="md:col-span-3"]:first-child + [class~="md:col-span-9"]:last-child)
+) {
+    display: grid;
+    grid-template-columns: var(--mt-form-columns);
+    margin-inline: 0;
+}
+:is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child:has(+ :last-child),
+:is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child + :last-child {
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    grid-column: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child:has(+ :last-child) {
+    text-align: start !important;
+    justify-content: start;
+}
+:is(.mt-admin, .mt-classic) form > table:has(.xoops-editor) > tbody > tr > td.head:first-child:has(+ td:last-child) {
+    /* The Core editor stylesheet sizes this cell as a percentage in table layout. */
+    inline-size: auto;
+}
+:is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child + :last-child
+    :is(input:not([type], [hidden]), input[type="text"], input[type="url"], input[type="email"], select, textarea) {
+    inline-size: 100%;
+}
+:is(.mt-admin, .mt-classic) form .xoops-editor > :is(.sceditor-container, .tox-tinymce, .mce-tinymce, .EasyMDEContainer) {
+    inline-size: 100% !important;
+}
+
+:is(.mt-admin, .mt-classic) form :is(input, select, textarea) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+}
+
+@media (max-width: 768px) {
+    :is(.mt-admin, .mt-classic) { --mt-form-columns: minmax(0, 1fr); }
+}

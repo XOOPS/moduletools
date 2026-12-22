@@ -68,8 +68,14 @@ final class ConfiguredUploadFolders
         $html = '<fieldset class="xo-admin-upload-folders"><legend>'
             . HtmlBuilder::escape(defined('_AM_SYSTEM_UPLOAD_PATH') ? (string) constant('_AM_SYSTEM_UPLOAD_PATH') : 'Upload folders')
             . '</legend><ul>';
+        $root = rtrim(XOOPS_UPLOAD_PATH, '/\\');
         foreach (array_unique($this->paths) as $path) {
-            $html .= '<li>' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php') . '</li>';
+            $label = $path;
+            if (PathContainment::isInside($path, $root)) {
+                $relative = substr($path, strlen($root));
+                $label = 'uploads' . (DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $relative) : $relative);
+            }
+            $html .= '<li>' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php', $label) . '</li>';
         }
 
         return $html . '</ul></fieldset>';

@@ -1,0 +1,79 @@
+:is(.mt-admin, .mt-classic) form.form-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+:is(.mt-admin, .mt-classic) form.form-inline > .form-group {
+    display: block;
+    margin: 0;
+}
+
+:is(.mt-admin, .mt-classic) .btn.btn-default {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .42rem .75rem;
+    border: 1px solid var(--mt-border, var(--bs-border-color, #dce3ec)) !important;
+    border-radius: .45rem;
+    background: var(--mt-surface, var(--bs-body-bg, #fff)) !important;
+    color: var(--mt-text, var(--bs-body-color, #182334)) !important;
+    cursor: pointer;
+}
+
+:is(.mt-admin, .mt-classic) .btn.btn-default:hover {
+    background: var(--mt-selected, var(--bs-tertiary-bg, #eef3f8)) !important;
+}
+
+:is(.mt-admin, .mt-classic) form.mt-schema-controls {
+    margin-block: .75rem;
+    align-items: flex-start;
+    gap: .65rem 1rem;
+}
+
+:is(.mt-admin, .mt-classic) .mt-schema-controls > .form-group > button {
+    display: inline-flex;
+    align-items: center;
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: .42rem .75rem;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+:is(.mt-admin, .mt-classic) .mt-schema-sql {
+    margin-block: 1rem;
+    padding: .8rem;
+    border: 1px solid var(--mt-border, var(--bs-border-color, #dce3ec));
+    border-radius: .45rem;
+    background: var(--mt-surface, var(--bs-body-bg, #fff));
+    color: var(--mt-text, var(--bs-body-color, #182334));
+    font-size: .9rem;
+    max-block-size: 28rem;
+    max-inline-size: 100%;
+    overflow: auto;
+    white-space: pre;
+}
+
+.mt-schema-controls > .form-group > small {
+    display: block;
+    max-inline-size: 17rem;
+    margin-block-start: .25rem;
+}
+
+.mt-schema-controls .mt-schema-danger {
+    color: var(--bs-danger-text-emphasis, #a12432);
+}
+
+.mt-schema-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.mt-schema-summary .btn[hidden] {
+    display: none;
+}

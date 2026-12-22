@@ -4,7 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [Unreleased]
+## [1.11.0] — 2026-12-21
+
+- Add the shared module admin workspace, localized resource lists, admin preferences, and command search.
+- Share schema comparison controls, SQL previews and the Developer tools preference across admin pages.
+- Public API 1.8.0 adds Admin Workspace, ResourceList, response helpers, and schema comparison helpers. Consumers using these additions should request API 1.8.0.
+- Load new ModuleTools classes after a folder replacement on XOOPS 2.7.5, including through linked vendor directories. Composer's class map retains precedence.
+
+- Add review-first dashboard activity rows and keep About and Help visible at the end of the workspace tabs.
+- Allow `ResourceList` rows to override shared action names with the optional `actionLabels` key.
+- Keep resource-list bulk selections and filter routes scoped to the right list, and resolve search links in the supplying module.
+- Honor weak and quoted ETags for conditional responses and omit bodies from HTTP 205 responses.
 
 ## [1.10.0] — 2026-12-20
 

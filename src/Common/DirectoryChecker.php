@@ -40,10 +40,11 @@ class DirectoryChecker
      * @param     $path
      * @param int $mode
      * @param     $redirectFile
+     * @param string $displayLabel Optional label for the visible status.
      *
      * @return bool|string
      */
-    public static function getDirectoryStatus($path, $mode = 0755, $redirectFile = null)
+    public static function getDirectoryStatus($path, $mode = 0755, $redirectFile = null, ?string $displayLabel = null)
     {
         $pathIcon16 = \Xmf\Module\Admin::iconUrl('', '16');
 
@@ -54,7 +55,7 @@ class DirectoryChecker
         if ($mode === null) {
             return false;
         }
-        $displayPath  = self::escape((string)$path);
+        $displayPath  = self::escape($displayLabel ?? (string)$path);
         $redirectFile = self::safeRedirect($redirectFile);
 
         if (!@\is_dir($path)) {

@@ -1754,6 +1754,72 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ResourceList",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ResourceList::render()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Admin\\SingleView",
             "kind": "type",
             "disposition": "retain-compat",
@@ -2168,6 +2234,534 @@
             "not_before_release": "",
             "next_review_release": "",
             "notes": "Escaped compatibility output for legacy Smart-module collapsible admin sections.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::acceptsPost()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::applySiteLook()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::asset()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::canAdminister()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::close()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::home()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::isModern()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::loadPreferenceLanguage()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::open()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::register()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::registerDeveloperTools()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::search()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::siteLookForm()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Workspace::tools()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/WorkspaceTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.11.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Shared module admin workspace with module-owned queries and transport.",
             "consumers": {
                 "usage_count": 0,
                 "modules": []
@@ -10226,6 +10820,72 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::confirmMigration()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::disableDebugOutput()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\Output::getEditor()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -10362,6 +11022,105 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::migrationControls()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::migrationDisabledNotice()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::migrationSql()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\Output::navigationTarget()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -10427,6 +11186,39 @@
                 "modules": [
                     "quotes"
                 ]
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Common\\Output::sendResponse()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "until-output-modeled",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
             }
         },
         {

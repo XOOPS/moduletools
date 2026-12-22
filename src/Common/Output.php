@@ -16,6 +16,7 @@ namespace Xoops\ModuleTools\Common;
 use Xmf\Request;
 use Xoops\Helpers\Service\Url;
 use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 use Xoops\ModuleTools\Internal\Presentation\SortControlBuilder;
 
 /**
@@ -33,6 +34,160 @@ use Xoops\ModuleTools\Internal\Presentation\SortControlBuilder;
  */
 class Output
 {
+    /**
+     * Send a non-HTML response. A callback can stream a download without buffering it.
+     *
+     * @param array<string, string> $headers Trusted response headers, such as ETag or Content-Disposition.
+     */
+    public static function sendResponse(string $type, string|callable $body = '', array $headers = [], int $status = 200): void
+    {
+        self::disableDebugOutput();
+        $method = Request::getMethod();
+        if ($status === 200 && isset($headers['ETag']) && in_array($method, ['GET', 'HEAD'], true)) {
+            $condition = Request::getText('HTTP_IF_NONE_MATCH', '', 'SERVER');
+            if (self::matchesEtag($condition, $headers['ETag'])) {
+                $status = 304;
+            }
+        }
+
+        http_response_code($status);
+        foreach ($headers + ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'] as $name => $value) {
+            header($name . ': ' . $value);
+        }
+        if (in_array($status, [204, 205, 304], true)) {
+            return;
+        }
+        header('Content-Type: ' . $type);
+        if ($method !== 'HEAD') {
+            if (is_string($body)) {
+                echo $body;
+            } else {
+                $body();
+            }
+        }
+    }
+
+    private static function matchesEtag(string $condition, string $etag): bool
+    {
+        if (trim($condition, " \t") === '*') {
+            return true;
+        }
+
+        $opaque = static fn (string $tag): string => str_starts_with($tag, 'W/') ? substr($tag, 2) : $tag;
+        $etag = $opaque($etag);
+        // Skip quoted opaque tags when finding list separators.
+        $validators = preg_split('~"[^"]*"(*SKIP)(*F)|,~', $condition) ?: [];
+        foreach ($validators as $validator) {
+            if ($etag === $opaque(trim($validator, " \t"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @legacy-global-accessor */
+    public static function disableDebugOutput(): void
+    {
+        $logger = $GLOBALS['xoopsLogger'] ?? null;
+        if ($logger instanceof \XoopsLogger) {
+            $logger->activated = false;
+            if (property_exists($logger, 'renderingEnabled')) {
+                $logger->renderingEnabled = false;
+            }
+        }
+        if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+            $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+            if ($debugbar->isEnabled()) {
+                $debugbar->disable();
+            }
+        }
+    }
+
+    /** Render the shared schema controls. The token is trusted XOOPS form HTML. */
+    public static function migrationControls(string $token, string $moduleName, string $version): string
+    {
+        $label = static fn (string $key): string => HtmlBuilder::escape(AdminPresentation::label('', $key));
+        $intro = sprintf(AdminPresentation::label('', 'MIGRATE_INTRO'), $moduleName, $version);
+        $style = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/admin-inline.css');
+        $html = '<style>' . $style . '</style><div class="mt-classic"><p>' . HtmlBuilder::escape($intro) . '</p>'
+            . '<form method="post" action="migrate.php" class="form-inline mt-schema-controls">' . $token;
+        foreach (['show' => 'SHOW', 'migrate' => 'RUN', 'schema' => 'WRITE'] as $operation => $key) {
+            $primary = $operation === 'migrate';
+            $class = $primary ? 'btn-primary' : 'btn-default';
+            $note = 'mt-schema-note-' . $key;
+            $html .= '<div class="form-group"><button type="submit" name="op" value="' . $operation
+                . '" class="btn ' . $class . '" aria-describedby="' . $note . '">' . $label('MIGRATE_' . $key)
+                . '</button><small id="' . $note . '"' . ($primary ? ' class="mt-schema-danger"' : '') . '>'
+                . $label('MIGRATE_' . $key . '_NOTE') . '</small></div>';
+        }
+        return $html . '</form></div>';
+    }
+
+    public static function migrationDisabledNotice(int $moduleId): string
+    {
+        $preferences = XOOPS_URL . '/modules/system/admin.php?fct=preferences&op=showmod&mod=' . $moduleId;
+        $link = '<a href="' . HtmlBuilder::escape($preferences) . '">'
+            . HtmlBuilder::escape(AdminPresentation::label('', 'MIGRATE_PREFERENCES')) . '</a>';
+        return '<p class="alert alert-info" role="status">'
+            . sprintf(HtmlBuilder::escape(AdminPresentation::label('', 'MIGRATE_DISABLED')), $link) . '</p>';
+    }
+
+    public static function confirmMigration(): void
+    {
+        xoops_confirm(
+            ['op' => 'confirmmigrate'],
+            'migrate.php',
+            HtmlBuilder::escape(AdminPresentation::label('', 'MIGRATE_CONFIRM')),
+            AdminPresentation::label('', 'MIGRATE_RUN')
+        );
+    }
+
+    /** @param list<string> $statements SQL from XMF's schema comparison queue. */
+    public static function migrationSql(array $statements): string
+    {
+        $label = static fn (string $key): string => HtmlBuilder::escape(AdminPresentation::label('', $key));
+        if ($statements === []) {
+            return '<p role="status">' . $label('MIGRATE_MATCH') . '</p>';
+        }
+
+        $tables = [];
+        foreach ($statements as $statement) {
+            if (preg_match('/^\s*(?:(?:ALTER|CREATE|DROP|TRUNCATE) TABLE|UPDATE|INSERT INTO|DELETE FROM) `((?:[^`]|``)+)`/i', $statement, $match)) {
+                $tables[$match[1]] = true;
+            }
+        }
+
+        $summary = sprintf($label('MIGRATE_PENDING'), count($statements), count($tables));
+        $sql = implode(";\n", array_map(static fn (string $statement): string => rtrim($statement, "; \r\n"), $statements)) . ';';
+        return '<div class="mt-classic"><div class="mt-schema-summary"><span>' . $summary . '</span>'
+            . '<button type="button" class="btn btn-default" hidden data-copied="' . $label('MIGRATE_COPIED')
+            . '" data-select="' . $label('MIGRATE_SELECT') . '">' . $label('MIGRATE_COPY') . '</button>'
+            . '<span role="status"></span></div>'
+            . '<pre class="mt-schema-sql" dir="ltr" tabindex="0"><code>' . HtmlBuilder::escape($sql) . '</code></pre></div>'
+            . <<<'HTML'
+<script>
+(() => {
+    const panel = document.currentScript.previousElementSibling;
+    const button = panel.querySelector('button');
+    const code = panel.querySelector('code');
+    const status = panel.querySelector('[role="status"]');
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(code.textContent);
+            status.textContent = button.dataset.copied;
+        } catch {
+            code.parentElement.focus();
+            const selection = window.getSelection();
+            selection.selectAllChildren(code);
+            status.textContent = button.dataset.select;
+        }
+    });
+})();
+</script>
+HTML;
+    }
+
     /**
      * Render the ascending/descending sort switch for a list column.
      *

@@ -57,6 +57,7 @@
         "symbols/Xoops\\ModuleTools\\Common\\ResizeResult/properties/targetPath:added",
         "symbols/Xoops\\ModuleTools\\Common\\ResizeResult/properties/width:added",
         "symbols/Xoops\\ModuleTools\\Bootstrap/constants/VERSION/value:value-changed",
+        "symbols/Xoops\\ModuleTools\\Common\\DirectoryChecker/methods/getDirectoryStatus/parameters/3:added",
         "symbols/Xoops\\ModuleTools\\Common\\DirectoryChecker/methods/handleRequest:added",
         "symbols/Xoops\\ModuleTools\\Common\\Output/methods/localPath:added",
         "symbols/Xoops\\ModuleTools\\Form\\ObjectFormBuilder/methods/cancelHandler:added",
@@ -78,6 +79,12 @@
         "symbols/Xoops\\ModuleTools\\Admin\\ObjectController/methods/storeSmartObject/parameters/3:added",
         "symbols/Xoops\\ModuleTools\\Admin\\ObjectController/methods/storeSmartObject/documented_false_or_null:value-changed",
         "symbols/Xoops\\ModuleTools\\Common\\Output/methods/navigationTarget:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/sendResponse:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/disableDebugOutput:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/migrationControls:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/migrationSql:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/confirmMigration:added",
+        "symbols/Xoops\\ModuleTools\\Common\\Output/methods/migrationDisabledNotice:added",
         "symbols/Xoops\\ModuleTools\\Common\\Blocksadmin/methods/cloneBlock/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\Blocksadmin/methods/deleteBlock/throws/0:added",
         "symbols/Xoops\\ModuleTools\\Common\\Blocksadmin/methods/editBlock/throws/0:added",
@@ -108,6 +115,8 @@
         "symbols/Xoops\\ModuleTools\\Common\\TestdataSample/methods/dataSets:added",
         "symbols/Xoops\\ModuleTools\\Common\\AdminPagination:added",
         "symbols/Xoops\\ModuleTools\\Common\\ConfiguredUploadFolders:added",
-        "symbols/Xoops\\ModuleTools\\Common\\SampleDataAdmin:added"
+        "symbols/Xoops\\ModuleTools\\Common\\SampleDataAdmin:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\ResourceList:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\Workspace:added"
     ]
 }
