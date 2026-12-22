@@ -12,6 +12,50 @@ use Xoops\ModuleTools\Common\StandardConfig;
 
 final class WorkspaceTest extends TestCase
 {
+    public function testModuleAboutEscapesMetadataAndOmitsUnavailableRows(): void
+    {
+        $module = $this->aboutModule([
+            'name' => 'Example <module>', 'description' => 'Sample & demo',
+            'module_website_url' => 'javascript:alert(1)', 'support_url' => 'example.org/support',
+            'module_github_repository' => '',
+        ]);
+        $html = Workspace::moduleAbout($module);
+        self::assertStringContainsString('Example &lt;module&gt;', $html);
+        self::assertStringContainsString('Sample &amp; demo', $html);
+        self::assertStringContainsString('href="https://example.org/support"', $html);
+        self::assertStringContainsString('No change log available.', $html);
+        self::assertStringNotContainsString('<dt>Website</dt>', $html);
+        self::assertStringNotContainsString('<dt>Status</dt>', $html);
+        self::assertStringNotContainsString('<dt>Source code</dt>', $html);
+        self::assertStringNotContainsString('<form', $html);
+
+        $published = $this->aboutModule(['module_github_repository' => 'example/project']);
+        $html = Workspace::moduleAbout($published, 'team@example.org');
+        self::assertStringContainsString('href="https://github.com/example/project"', $html);
+        self::assertStringContainsString('name="business" value="team@example.org"', $html);
+        self::assertStringContainsString('type="number" name="amount"', $html);
+    }
+
+    private function aboutModule(array $info): \XoopsModule
+    {
+        return new class ($info) extends \XoopsModule {
+            public function __construct(private readonly array $info)
+            {
+                parent::__construct('example');
+            }
+
+            public function getInfo($name = null): mixed
+            {
+                return $name === null ? $this->info : ($this->info[$name] ?? null);
+            }
+
+            public function getStatus(): string
+            {
+                return '';
+            }
+        };
+    }
+
     public function testLinkIsolatesTheCountAndEscapesTheLabel(): void
     {
         $html = \Xoops\ModuleTools\Internal\AdminPresentation::link([
@@ -180,5 +224,6 @@ final class WorkspaceTest extends TestCase
         self::assertSame(2, substr_count($html, 'Already approved.'));
         self::assertStringContainsString('<span class="mt-step-label" aria-hidden="true">Approve</span>', $html);
         self::assertStringNotContainsString('Example <item>', $html);
+        self::assertStringContainsString('title="Example &lt;item&gt;"', $html);
     }
 }

@@ -1,3 +1,47 @@
+.mt-module-about > header,
+.mt-module-about .mt-about-donate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+}
+.mt-module-about > header { margin-block-end: .75rem; }
+.mt-module-about > header img { inline-size: 4rem; block-size: auto; }
+.mt-module-about > header h2, .mt-module-about > header p { margin: 0; }
+.mt-module-about .mt-about-donate { margin-inline-start: auto; }
+.mt-module-about .mt-about-donate input[type="number"] { inline-size: 5rem; }
+.mt-module-about .mt-about-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+.mt-module-about .mt-about-panels > section {
+    position: relative;
+    min-block-size: 15rem;
+    padding: .8rem;
+    border: 1px solid var(--mt-border, #dce3ec);
+    border-radius: .6rem;
+    background: var(--mt-surface, transparent);
+    overflow-wrap: anywhere;
+}
+.mt-module-about h3 { font-size: 1rem; margin: 0 0 .55rem; color: inherit; }
+.mt-module-about dl { margin: 0; }
+.mt-module-about dl > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5rem; }
+.mt-module-about dd { margin-inline-start: 0; }
+.mt-module-about .mt-about-history > div {
+    position: absolute;
+    inset: 2.6rem .8rem .8rem;
+    overflow: auto;
+}
+.mt-module-about .mt-about-history pre { white-space: pre-wrap; }
+@media (max-width: 50rem) {
+    .mt-module-about .mt-about-panels { grid-template-columns: minmax(0, 1fr); }
+    .mt-module-about .mt-about-panels > section { min-block-size: 0; }
+    .mt-module-about .mt-about-history > div { position: static; max-block-size: 18rem; }
+    .mt-module-about .mt-about-donate { margin-inline-start: 0; }
+    .mt-module-about .mt-about-donate :is(input, button) { min-block-size: 44px; }
+}
+
 :is(.mt-admin, .mt-classic) form.form-inline {
     display: flex;
     flex-wrap: wrap;

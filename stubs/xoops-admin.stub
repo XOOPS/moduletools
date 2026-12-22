@@ -7,6 +7,10 @@ function xoops_getModuleOption($option, $dirname = '')
 {
 }
 
+function formatTimestamp($time, $format = 'l', $timeoffset = ''): string
+{
+}
+
 /**
  * @param string|null $name
  * @param string|null $module_dir
@@ -28,4 +32,20 @@ class XoopsLogger
     /** @var bool */
     public $activated = true;
     // renderingEnabled is optional across supported Core versions.
+}
+
+class XoopsMarkdown
+{
+    public static function render(string $source, bool $images = true): string {}
+}
+
+class ModuleAdmin
+{
+    public static function sanitizeChangelogLine(string $line): string {}
+}
+
+class XoopsCache
+{
+    public static function read($key, $config = null): mixed {}
+    public static function write($key, $value, $duration = null): bool {}
 }

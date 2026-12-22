@@ -87,6 +87,12 @@ final class Workspace
         return '<div class="mt-about">' . $html . '</div>';
     }
 
+    /** Render an About page from trusted module metadata. */
+    public static function moduleAbout(\XoopsModule $module, string $paypal = ''): string
+    {
+        return \Xoops\ModuleTools\Internal\Presentation\ModuleAbout::render($module, $paypal);
+    }
+
     private static function validDirname(string $dirname): bool
     {
         return preg_match('/\A[a-zA-Z0-9_-]+\z/', $dirname) === 1;
