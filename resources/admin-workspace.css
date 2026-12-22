@@ -218,6 +218,7 @@
 .mt-admin .mt-table td { border-block-start: 1px solid var(--mt-border); }
 .mt-admin .mt-table tr:has(input:checked) { background: var(--mt-selected); }
 .mt-admin .mt-row-title { font-weight: 700; }
+.mt-admin .mt-row-title.mt-long-title { font-size: .84em; line-height: 1.2; }
 .mt-admin .mt-row-title + small { display: block; }
 .mt-admin .mt-badge { display: inline-block; line-height: 1.25; padding: .12rem .45rem; border-radius: 2rem; background: var(--mt-selected); font-size: .8rem; }
 .mt-admin .mt-badge-success { background: #daf0e2; color: #18593b; }
