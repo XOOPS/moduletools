@@ -277,6 +277,7 @@
 
 @container (min-width: 43.001rem) {
     .mt-admin .mt-table .mt-row-actions { inline-size: 1%; }
+    .mt-admin .mt-table th .mt-sort { white-space: nowrap; }
     .mt-admin .mt-table td[data-label]:has(.mt-row-title) {
         inline-size: 100%;
     }
