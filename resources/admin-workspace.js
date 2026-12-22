@@ -156,7 +156,8 @@
             event.preventDefault();
             help.showModal();
         } else {
-            const action = [...row.querySelectorAll('[data-key]')].find(link => link.dataset.key === key);
+            const action = [...row.querySelectorAll('[data-key]')].find(link =>
+                link.dataset.key === key && (!link.closest('.mt-step') || link.closest('.mt-step').getClientRects().length));
             if (!action) return;
             event.preventDefault();
             if (action.matches('[aria-disabled]')) {

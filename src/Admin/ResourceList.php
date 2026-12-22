@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Xoops\ModuleTools\Admin;
 
+use Xmf\Request;
 use Xoops\Helpers\Service\Url;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Internal\AdminPresentation;
+use Xoops\ModuleTools\Internal\Presentation\SortControlBuilder;
 
 /**
  * Render a paged list of module-owned records and actions.
@@ -19,6 +21,40 @@ use Xoops\ModuleTools\Internal\AdminPresentation;
 final class ResourceList
 {
     /**
+     * Apply the selected server sort before fetching records. The keys are public header names,
+     * the values are trusted SQL column identifiers available in the module query.
+     * Only declare columns that can be ordered by the values shown in their cells.
+     *
+     * @param array<string, string> $columns Header key to field or qualified field.
+     * @return array{columns: list<string>, column: string, order: 'asc'|'desc'} Pass to render as sorting.
+     * @throws \InvalidArgumentException If an identifier, default column, or default direction is invalid.
+     */
+    public static function sort(
+        \CriteriaElement $criteria,
+        array $columns,
+        string $idField,
+        string $defaultColumn,
+        string $defaultOrder = 'asc',
+    ): array {
+        if (!isset($columns[$defaultColumn]) || !in_array($defaultOrder, ['asc', 'desc'], true)) {
+            throw new \InvalidArgumentException('The default sort must be a declared column and direction.');
+        }
+        foreach (array_merge(array_values($columns), [$idField]) as $field) {
+            if (preg_match('/\A[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?\z/', $field) !== 1) {
+                throw new \InvalidArgumentException('Sort fields must be column identifiers.');
+            }
+        }
+        $requested = Request::getCmd('sort', $defaultColumn, 'GET');
+        $column = isset($columns[$requested]) ? $requested : $defaultColumn;
+        $direction = strtolower(Request::getCmd('order', $defaultOrder, 'GET'));
+        $order = $requested === $column && in_array($direction, ['asc', 'desc'], true) ? $direction : $defaultOrder;
+        $field = $columns[$column];
+        $criteria->setSort($field === $idField ? $field : $field . ' ' . strtoupper($order) . ', ' . $idField);
+        $criteria->setOrder(strtoupper($order));
+        return ['columns' => array_keys($columns), 'column' => $column, 'order' => $order];
+    }
+
+    /**
      * Rows supply plain text cells, an optional title link, a status badge,
      * and action URLs keyed by the shared action definitions. Action URLs open
      * pages or token-protected POST confirmation forms. GET must never change data.
@@ -29,10 +65,13 @@ final class ResourceList
      *     url: string, query?: string, filters: array<string, array{label: string, options: array<array-key, string>, value: int|string}>,
      *     views?: list<array{label: string, url: string, current: bool}>, columns: array<string, string>,
      *     actions: array<string, array<string, array{label: string, icon: string, key?: string}>>,
+     *     sorting?: array{columns: list<string>, column: string, order: 'asc'|'desc', rows?: int},
+     *     steps?: array<string, array{label: string, icon: string, key?: string}>,
      *     size: string, paging: string, shortcuts: bool, summary: string, ...
      * } & (array{rows: list<Row & array{id?: int, ...}>, bulk?: null, ...}
      *     | array{rows: list<Row & array{id: int, ...}>, bulk: array{url: string, token: string, actions: array<string, string>}, ...}) $view
      *     Paging, page size and token fields are trusted XOOPS-rendered HTML; consumers authorize each action.
+     *     Pass the effective page size as sorting.rows to include it explicitly in sort URLs.
      * @param string $dirname Module directory for language overrides.
      * @throws \InvalidArgumentException If a bulk-selectable row has no integer ID.
      */
@@ -48,6 +87,12 @@ final class ResourceList
         $bulkId = $selectable ? 'mt-bulk-' . ++$bulkSequence : '';
         $actions = $view['actions'];
         $labels = $view['columns'];
+        $sorting = $view['sorting'] ?? null;
+        $steps = $view['steps'] ?? [];
+        $filters = $view['filters'];
+        if ($sorting !== null) {
+            unset($filters['sort'], $filters['order']);
+        }
         if (!empty($view['views'])) {
             $html .= '<nav class="mt-views" aria-label="' . $translated('SAVED_VIEWS') . '">';
             foreach ($view['views'] as $tab) {
@@ -56,17 +101,25 @@ final class ResourceList
             $html .= '</nav>';
         }
         $filterUrl = Url::onSiteTarget($view['url'], '#');
-        $html .= '<form method="get" class="mt-filters" action="' . $escape($filterUrl) . '">';
+        $html .= '<div class="mt-toolbar"><form method="get" class="mt-filters" action="' . $escape($filterUrl) . '">';
         $query = (string) parse_url($filterUrl, PHP_URL_QUERY);
         foreach (explode('&', $query) as $pair) {
             [$name, $value] = array_map(urldecode(...), array_pad(explode('=', $pair, 2), 2, ''));
             $key = explode('[', $name, 2)[0];
-            if ($key !== '' && $key !== 'q' && !isset($view['filters'][$key])) {
+            if (
+                $key !== '' && $key !== 'q' && !isset($filters[$key])
+                && ($sorting === null || !in_array($key, ['start', 'sort', 'order'], true))
+            ) {
                 $html .= '<input type="hidden" name="' . $escape($name) . '" value="' . $escape($value) . '">';
             }
         }
         $html .= '<label>' . $translated('SEARCH') . ' <input type="search" name="q" value="' . $escape($view['query'] ?? '') . '"></label>';
-        foreach ($view['filters'] as $name => $filter) {
+        if ($sorting !== null) {
+            foreach (['sort' => $sorting['column'], 'order' => $sorting['order']] as $name => $value) {
+                $html .= '<input type="hidden" name="' . $name . '" value="' . $escape($value) . '">';
+            }
+        }
+        foreach ($filters as $name => $filter) {
             $html .= '<label>' . $escape($filter['label']) . ' <select name="' . $escape($name) . '">';
             foreach ($filter['options'] as $value => $label) {
                 $html .= '<option value="' . $escape((string) $value) . '"'
@@ -75,7 +128,7 @@ final class ResourceList
             $html .= '</select></label>';
         }
         $html .= '<button class="mt-button" type="submit">' . $translated('APPLY') . '</button></form>';
-        $html .= '<div class="mt-page-controls">' . $view['size'] . $view['paging'] . '</div>';
+        $html .= '<div class="mt-page-controls">' . $view['size'] . $view['paging'] . '</div></div>';
 
         if ($selectable) {
             $html .= '<form id="' . $bulkId . '" method="post" action="' . $escape(Url::onSiteTarget($bulk['url'], '#')) . '">'
@@ -89,13 +142,35 @@ final class ResourceList
                 . '<button type="button" class="mt-button" data-clear-selection>' . $translated('CLEAR_SELECTION') . '</button></div></form>';
         }
 
-        $html .= '<div class="mt-table-wrap"><table class="mt-table"><thead><tr>';
+        $html .= '<div class="mt-table-wrap"><table class="mt-table' . ($sorting === null ? '' : ' mt-table-sortable')
+            . '"><thead><tr>';
         if ($selectable) {
             $html .= '<th scope="col"><input type="checkbox" form="' . $bulkId . '" data-select-all aria-label="'
                 . $translated('SELECT_VISIBLE') . '"></th>';
         }
-        foreach ($labels as $label) {
-            $html .= '<th scope="col">' . $escape($label) . '</th>';
+        $sortParameters = ['q' => $view['query'] ?? '', 'start' => 0];
+        foreach ($filters as $name => $filter) {
+            $sortParameters[$name] = $filter['value'];
+        }
+        if (isset($sorting['rows'])) {
+            $sortParameters['rows'] = $sorting['rows'];
+        }
+        foreach ($labels as $key => $label) {
+            if ($sorting === null || !in_array($key, $sorting['columns'], true)) {
+                $html .= '<th scope="col">' . $escape($label) . '</th>';
+                continue;
+            }
+            $active = $sorting['column'] === $key;
+            $ascending = $sorting['order'] === 'asc';
+            $order = $active && $ascending ? 'desc' : 'asc';
+            $icon = $active ? ($ascending ? 'arrow-up' : 'arrow-down') : 'sort';
+            $aria = $active ? ' aria-sort="' . ($ascending ? 'ascending' : 'descending') . '"' : '';
+            $sortUrl = $filterUrl === '#' ? '#' : SortControlBuilder::url($filterUrl, $sortParameters, $key, $order);
+            $html .= '<th scope="col" class="mt-sort-column"' . $aria . '><a class="mt-sort" href="'
+                . $escape($sortUrl) . '">' . $escape($label) . AdminPresentation::icon($icon) . '</a></th>';
+        }
+        foreach ($steps as $step) {
+            $html .= '<th scope="col" class="mt-step">' . $escape($step['label']) . '</th>';
         }
         $html .= '<th scope="col" class="mt-row-actions">' . $translated('ACTIONS') . '</th></tr></thead><tbody>';
         foreach ($view['rows'] as $row) {
@@ -123,35 +198,65 @@ final class ResourceList
                 }
                 $html .= '</td>';
             }
+            foreach ($steps as $key => $action) {
+                $html .= '<td class="mt-step">' . self::action($row, $key, $action, $view['shortcuts'], $labelText) . '</td>';
+            }
             $html .= '<td class="mt-row-actions"><details open><summary aria-label="' . $escape(sprintf($labelText('ROW_ACTIONS'), $row['title']))
                 . '">⋯</summary><div class="mt-action-groups">';
+            if ($steps !== []) {
+                $html .= '<div class="mt-action-group mt-mobile-steps">';
+                foreach ($steps as $key => $action) {
+                    $html .= self::action($row, $key, $action, $view['shortcuts'], $labelText, true);
+                }
+                $html .= '</div>';
+            }
             foreach ($actions as $group => $definitions) {
                 $html .= '<div class="mt-action-group mt-group-' . $escape($group) . '">';
                 foreach ($definitions as $key => $action) {
-                    $url = Url::onSiteTarget($row['actions'][$key] ?? '', '#');
-                    $name = $row['actionLabels'][$key] ?? $action['label'];
-                    $label = sprintf($labelText('ACTION_FOR_ROW'), $name, $row['title']);
-                    $shortcut = $view['shortcuts'] ? ($action['key'] ?? '') : '';
-                    $tooltip = $label . ($shortcut === '' ? '' : ' (' . strtoupper($shortcut) . ')');
-                    if ($url === '#') {
-                        $tooltip .= '. ' . ($row['unavailable'][$key] ?? $labelText('UNAVAILABLE'));
-                    }
-                    $attributes = ' class="mt-icon-action" aria-label="' . $escape($label) . '" title="'
-                        . $escape($tooltip)
-                        . '" data-key="' . $escape(strtolower($shortcut)) . '"';
-                    $html .= $url === '#'
-                        ? '<span' . $attributes . ' role="link" aria-disabled="true" tabindex="0">' . AdminPresentation::icon($action['icon']) . '</span>'
-                        : '<a' . $attributes . ' href="' . $escape($url) . '">' . AdminPresentation::icon($action['icon']) . '</a>';
+                    $html .= self::action($row, $key, $action, $view['shortcuts'], $labelText);
                 }
                 $html .= '</div>';
             }
             $html .= '</div></details></td></tr>';
         }
         if ($view['rows'] === []) {
-            $html .= '<tr><td colspan="' . (count($labels) + 1 + (int) $selectable) . '" class="mt-empty">' . $translated('NO_RECORDS') . '</td></tr>';
+            $html .= '<tr><td colspan="' . (count($labels) + count($steps) + 1 + (int) $selectable) . '" class="mt-empty">' . $translated('NO_RECORDS') . '</td></tr>';
         }
         $html .= '</tbody></table></div><div class="mt-page-controls"><span>' . $escape($view['summary'])
             . '</span>' . $view['paging'] . '</div><span class="mt-live" data-list-message aria-live="polite"></span>';
         return $html;
+    }
+
+    /**
+     * @param Row $row
+     * @param array{label: string, icon: string, key?: string} $action
+     * @param callable(string): string $labelText
+     */
+    private static function action(
+        array $row,
+        string $key,
+        array $action,
+        bool $shortcuts,
+        callable $labelText,
+        bool $showLabel = false,
+    ): string {
+        $escape = HtmlBuilder::escape(...);
+        $url = Url::onSiteTarget($row['actions'][$key] ?? '', '#');
+        $name = $row['actionLabels'][$key] ?? $action['label'];
+        $label = sprintf($labelText('ACTION_FOR_ROW'), $name, $row['title']);
+        $shortcut = $shortcuts ? ($action['key'] ?? '') : '';
+        $tooltip = $label . ($shortcut === '' ? '' : ' (' . strtoupper($shortcut) . ')');
+        if ($url === '#') {
+            $tooltip .= '. ' . ($row['unavailable'][$key] ?? $labelText('UNAVAILABLE'));
+        }
+        $attributes = ' class="mt-icon-action" aria-label="' . $escape($label) . '" title="' . $escape($tooltip)
+            . '" data-key="' . $escape(strtolower($shortcut)) . '"';
+        $content = AdminPresentation::icon($action['icon']);
+        if ($showLabel) {
+            $content .= '<span class="mt-step-label" aria-hidden="true">' . $escape($name) . '</span>';
+        }
+        return $url === '#'
+            ? '<span' . $attributes . ' role="link" aria-disabled="true" tabindex="0">' . $content . '</span>'
+            : '<a' . $attributes . ' href="' . $escape($url) . '">' . $content . '</a>';
     }
 }

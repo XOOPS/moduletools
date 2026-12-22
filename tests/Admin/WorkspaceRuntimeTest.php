@@ -200,6 +200,16 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertStringContainsString('help.php?mid=2&amp;page=help', $html);
     }
 
+    public function testSortUsesDeclaredFieldsAndStableIdOrder(): void
+    {
+        $result = $this->decode('sorting');
+        self::assertSame(['columns' => ['title', 'category'], 'column' => 'category', 'order' => 'desc'], $result['active']);
+        self::assertSame(['sort' => 'c.name DESC, id', 'order' => 'DESC'], $result['criteria']);
+        self::assertSame('title', $result['default']['column']);
+        self::assertSame(['sort' => 'title ASC, id', 'order' => 'ASC'], $result['fallback']);
+        self::assertSame(['sort' => 'id', 'order' => 'DESC'], $result['id']);
+    }
+
     private function declaration(string $module, string $source): void
     {
         self::assertNotFalse(file_put_contents($this->fixture . '/modules/' . $module . '/admin/workspace.php', $source));

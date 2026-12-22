@@ -64,6 +64,22 @@ final class XoopsSecurity
     }
 }
 
+class CriteriaElement
+{
+    public string $sort = '';
+    public string $order = '';
+
+    public function setSort(string $sort): void
+    {
+        $this->sort = $sort;
+    }
+
+    public function setOrder(string $order): void
+    {
+        $this->order = $order;
+    }
+}
+
 final class Criteria
 {
     public function __construct(public string $name, public string $value)
@@ -289,4 +305,19 @@ if ($test === 'compact-open') {
     echo $compact->open('articles', 'Articles <all>', '', [
         ['label' => 'Add article', 'url' => 'items.php?op=add', 'primary' => true],
     ]) . $compact->close();
+}
+
+if ($test === 'sorting') {
+    $_GET = ['sort' => 'category', 'order' => 'DESC'];
+    $criteria = new CriteriaElement();
+    $columns = ['title' => 'title', 'category' => 'c.name'];
+    $active = ResourceList::sort($criteria, $columns, 'id', 'title');
+    $_GET = ['sort' => 'undeclared', 'order' => 'desc'];
+    $fallback = new CriteriaElement();
+    $default = ResourceList::sort($fallback, $columns, 'id', 'title');
+    $_GET = ['sort' => 'id', 'order' => 'desc'];
+    $id = new CriteriaElement();
+    ResourceList::sort($id, ['id' => 'id'], 'id', 'id');
+    echo json_encode(['active' => $active, 'criteria' => $criteria, 'default' => $default,
+        'fallback' => $fallback, 'id' => $id], JSON_THROW_ON_ERROR);
 }

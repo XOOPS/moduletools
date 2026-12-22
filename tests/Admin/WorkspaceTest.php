@@ -139,4 +139,46 @@ final class WorkspaceTest extends TestCase
         self::assertStringNotContainsString('type="hidden" name="q"', $html);
         self::assertStringNotContainsString('type="hidden" name="state"', $html);
     }
+
+    public function testSortableHeadersKeepFiltersAndPageSizeAndResetOffset(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php?op=list&start=40#items', 'query' => 'A & B',
+            'columns' => ['title' => 'Title', 'status' => 'State'],
+            'filters' => [
+                'state' => ['label' => 'State', 'options' => ['review' => 'In review'], 'value' => 'review'],
+                'sort' => ['label' => 'Sort by', 'options' => ['title' => 'Title'], 'value' => 'title'],
+            ],
+            'sorting' => ['columns' => ['title'], 'column' => 'title', 'order' => 'asc', 'rows' => 20],
+            'rows' => [], 'actions' => [], 'size' => '<form class="size"></form>', 'paging' => '',
+            'shortcuts' => false, 'summary' => '',
+        ]);
+
+        self::assertStringContainsString('aria-sort="ascending"', $html);
+        self::assertStringContainsString('fa-arrow-up', $html);
+        self::assertStringContainsString(
+            'items.php?op=list&amp;start=0&amp;q=A%20%26%20B&amp;state=review&amp;rows=20&amp;sort=title&amp;order=desc#items',
+            $html,
+        );
+        self::assertStringNotContainsString('Sort by', $html);
+        self::assertStringContainsString('<th scope="col">State</th>', $html);
+        self::assertMatchesRegularExpression('/<div class="mt-toolbar">.*mt-filters.*class="size".*<\/div><\/div>/s', $html);
+    }
+
+    public function testStepsStayInDesktopColumnsAndMobileMenuWithDisabledReason(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php', 'columns' => ['title' => 'Title'], 'filters' => [],
+            'steps' => ['approve' => ['label' => 'Approve', 'icon' => 'check', 'key' => 'a']],
+            'rows' => [['title' => 'Example <item>', 'url' => 'items.php?id=1', 'actions' => [],
+                'unavailable' => ['approve' => 'Already approved.']]],
+            'actions' => [], 'size' => '', 'paging' => '', 'shortcuts' => true, 'summary' => '',
+        ]);
+
+        self::assertMatchesRegularExpression('/<th scope="col" class="mt-step">Approve<\/th>.*<th scope="col" class="mt-row-actions">/s', $html);
+        self::assertStringContainsString('class="mt-action-group mt-mobile-steps"', $html);
+        self::assertSame(2, substr_count($html, 'Already approved.'));
+        self::assertStringContainsString('<span class="mt-step-label" aria-hidden="true">Approve</span>', $html);
+        self::assertStringNotContainsString('Example <item>', $html);
+    }
 }
