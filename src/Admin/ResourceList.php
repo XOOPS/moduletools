@@ -97,8 +97,10 @@ final class ResourceList
         if ($ids === []) {
             return [];
         }
+        $pageCriteria = new \CriteriaCompo($matching);
+        $pageCriteria->add(new \Criteria($idField, $ids, 'IN'));
         $records = array_fill_keys($ids, null);
-        foreach ($handler->getObjects(new \Criteria($idField, $ids, 'IN')) as $record) {
+        foreach ($handler->getObjects($pageCriteria) as $record) {
             $records[(int) $record->getVar($idField, 'n')] = $record;
         }
         return array_values(array_filter($records));

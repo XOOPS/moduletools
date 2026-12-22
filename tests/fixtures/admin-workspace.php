@@ -346,6 +346,20 @@ if ($test === 'sorting') {
 }
 
 if ($test === 'records') {
+    class CriteriaCompo extends CriteriaElement
+    {
+        public function __construct(public CriteriaElement $original)
+        {
+        }
+
+        public Criteria $included;
+
+        public function add(Criteria $criteria): void
+        {
+            $this->included = $criteria;
+        }
+    }
+
     class XoopsObject
     {
         public function __construct(public readonly int $id)
@@ -369,9 +383,12 @@ if ($test === 'records') {
         }
 
         /** @return array<int, XoopsObject> */
-        public function getObjects(Criteria $criteria): array
+        public function getObjects(CriteriaCompo $criteria): array
         {
-            $rows = array_filter($this->rows, static fn (array $row): bool => in_array($row['id'], $criteria->value, true));
+            if ($criteria->original->sort !== 'id' || $criteria->included->operator !== 'IN') {
+                throw new LogicException('The second read lost the original criteria or selected IDs.');
+            }
+            $rows = array_filter($this->rows, static fn (array $row): bool => in_array($row['id'], $criteria->included->value, true));
             return array_map(static fn (array $row): XoopsObject => new XoopsObject($row['id']), $rows);
         }
     }
