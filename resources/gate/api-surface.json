@@ -135,6 +135,288 @@
                 }
             }
         },
+        "Xoops\\ModuleTools\\Admin\\ModuleWorkspace": {
+            "kind": "class",
+            "file": "src/Admin/ModuleWorkspace.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Xmf\\Module\\Helper",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "user",
+                            "type": "XoopsUser",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "pages",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "arrayTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "columns",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "rows",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "actions",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "default",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "20"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "endpoint": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "footer": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "header": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "actions",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "form",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "home": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "attention",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "numbers",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "activity",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "health",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "modern": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "navigation": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "admin",
+                            "type": "Xmf\\Module\\Admin",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "script",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "queryTable": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "handler",
+                            "type": "XoopsPersistableObjectHandler",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "criteria",
+                            "type": "CriteriaCompo",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "idField",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "columns",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "row",
+                            "type": "callable",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "actions",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "filters",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "derived",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "default",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "20"
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
         "Xoops\\ModuleTools\\Admin\\ObjectColumn": {
             "kind": "class",
             "file": "src/Admin/ObjectColumn.php",

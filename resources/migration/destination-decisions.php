@@ -37,6 +37,13 @@ foreach (['Admin\\ResourceList', 'Admin\\Workspace'] as $symbol) {
     ]);
 }
 
+$decisions['Admin\\ModuleWorkspace'] = $compat([
+    'coupling'           => ['xoops-runtime', 'presentation-html'],
+    'qualifier'          => 'shared-admin-workspace',
+    'introduced_version' => '1.12.0',
+    'notes'              => 'Control-panel integration for module controllers and their existing templates.',
+]);
+
 $decisions['Admin\\Utility'] = $compat([
     'qualifier'          => 'legacy-collapsible-adapter',
     'coupling'           => ['xoops-runtime', 'presentation-html'],

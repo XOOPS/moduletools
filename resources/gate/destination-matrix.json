@@ -206,6 +206,336 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::arrayTable()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::endpoint()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::footer()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::header()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::home()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::modern()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::navigation()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::queryTable()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Admin\\ObjectColumn",
             "kind": "type",
             "disposition": "retain-compat",

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xoops\ModuleTools\Admin;
+
+use Xmf\Module\Admin;
+use Xmf\Module\Helper;
+use Xmf\Request;
+use Xoops\ModuleTools\Common\AdminPagination;
+use Xoops\ModuleTools\Common\Output;
+
+/**
+ * Connect a module's existing control-panel pages to the shared workspace.
+ *
+ * @phpstan-import-type Row from ResourceList
+ */
+final class ModuleWorkspace
+{
+    private bool $opened = false;
+    private bool $form = false;
+    private readonly bool $modern;
+    private readonly Workspace $workspace;
+    private readonly string $route;
+    private readonly string $workspaceId;
+    private readonly bool $shortcuts;
+
+    /** @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages */
+    public function __construct(Helper $helper, \XoopsUser $user, private readonly array $pages)
+    {
+        $this->modern = Workspace::isModern($helper);
+        $this->route = basename(Request::getString('SCRIPT_NAME', 'index.php', 'SERVER'), '.php');
+        $module = $helper->getModule();
+        $this->workspaceId = (string) $module->getVar('dirname', 'n');
+        $this->shortcuts = (bool) $helper->getConfig('admin_shortcuts');
+        $this->workspace = new Workspace(
+            $module,
+            $user,
+            $pages,
+            $helper->url('admin/workspace-tools.php'),
+            $this->shortcuts,
+        );
+    }
+
+    public function modern(): bool
+    {
+        return $this->modern;
+    }
+
+    /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
+    public function header(array $actions = [], bool $form = false): void
+    {
+        \xoops_cp_header();
+        if (!$this->modern || $this->opened) {
+            return;
+        }
+        $key = $this->route === 'index' ? 'home' : $this->route;
+        $page = $this->pages[$key] ?? $this->pages['home'];
+        echo $this->workspace->open($key, $page['label'], '', $actions);
+        if ($form) {
+            echo '<div class="mt-form-frame">';
+        }
+        $this->opened = true;
+        $this->form = $form;
+    }
+
+    public function navigation(Admin $admin, string $script): void
+    {
+        if (!$this->modern) {
+            $admin->displayNavigation($script);
+        }
+    }
+
+    /**
+     * Render the existing view inside the workspace. Core normally prepends its
+     * content template before any markup echoed by the module.
+     */
+    public function footer(): void
+    {
+        if ($this->opened) {
+            self::displayTemplate();
+            if ($this->form) {
+                echo '</div>';
+            }
+            echo $this->workspace->close();
+            $this->opened = false;
+        }
+        \xoops_cp_footer();
+    }
+
+    /** @legacy-global-accessor */
+    private static function displayTemplate(): void
+    {
+        $template = $GLOBALS['xoopsOption']['template_main'] ?? '';
+        if (is_string($template) && $template !== '') {
+            $GLOBALS['xoopsTpl']->display(str_contains($template, ':') ? $template : 'db:' . $template);
+            unset($GLOBALS['xoopsOption']['template_main']);
+            $GLOBALS['xoTheme']->contentTemplate = '';
+        }
+    }
+
+    /**
+     * @param list<array{label: string, url: string, count?: int, icon?: string, detail?: string}> $attention
+     * @param array<string, int> $numbers
+     * @param list<array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: array{label: string, url: string, icon?: string, count?: int, detail?: string}}> $activity
+     */
+    public function home(array $attention, array $numbers, array $activity, string $health): void
+    {
+        echo $this->workspace->home($attention, $numbers, $activity, $health);
+    }
+
+    /**
+     * Read and render one filtered page using the module's handler.
+     *
+     * @param array<string, array{label: string, field: string}> $columns
+     * @param callable(\XoopsObject): Row $row
+     * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
+     * @param array<string, array{label: string, options: array<array-key, string>, value: int|string}> $filters
+     * @param array<string, array{field: string, values: array<array-key, int|string>}> $derived
+     */
+    public function queryTable(
+        \XoopsPersistableObjectHandler $handler,
+        \CriteriaCompo $criteria,
+        string $idField,
+        array $columns,
+        callable $row,
+        array $actions,
+        array $filters = [],
+        array $derived = [],
+        int $default = 20,
+    ): void {
+        $url = $this->route . '.php';
+        $query = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 100);
+        if ($query !== '' && isset($columns['title'])) {
+            $criteria->add(new \Criteria($columns['title']['field'], '%' . $query . '%', 'LIKE'));
+        }
+        $fields = array_map(static fn (array $column): string => $column['field'], $columns);
+        $sort = ResourceList::sort($criteria, ['newest' => $idField] + $fields, $idField, 'newest', 'desc');
+        $sort['columns'] = array_keys($columns);
+        $limit = AdminPagination::limit('workspace:' . $this->workspaceId . ':' . $url, $default);
+        $page = AdminPagination::state((int) $handler->getCount($criteria), $limit, Request::getInt('start', 0, 'GET'));
+        $criteria->setStart($page->offset());
+        $criteria->setLimit($limit);
+        $params = ['q' => $query, 'sort' => $sort['column'], 'order' => $sort['order']];
+        foreach ($filters as $key => $filter) {
+            $params[$key] = $filter['value'];
+        }
+        echo ResourceList::render([
+            'url' => $url, 'query' => $query, 'filters' => $filters, 'columns' => array_map(static fn (array $col): string => $col['label'], $columns),
+            'sorting' => $sort + ['rows' => $limit], 'rows' => array_map($row, ResourceList::records($handler, $criteria, $sort, $idField, $derived)),
+            'actions' => $actions, 'size' => AdminPagination::control($url, $params, $limit, $default),
+            'paging' => AdminPagination::links($page, $url, $params), 'shortcuts' => $this->shortcuts, 'summary' => '',
+        ]);
+    }
+
+    /**
+     * Render a controller's already-loaded records. Use query-level pagination for large lists.
+     *
+     * @param array<string, string> $columns Header labels in display order.
+     * @param list<Row & array{id: int, sortValues?: array<string, int|string>}> $rows
+     * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
+     */
+    public function arrayTable(array $columns, array $rows, array $actions, int $default = 20): void
+    {
+        $url = $this->route . '.php';
+        $query = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 100);
+        if ($query !== '') {
+            $rows = array_values(array_filter($rows, static fn (array $row): bool =>
+                mb_stripos(implode(' ', [$row['title'], ...array_values($row['cells'] ?? [])]), $query) !== false));
+        }
+        $sort = Request::getCmd('sort', '', 'GET');
+        $sort = isset($columns[$sort]) ? $sort : '';
+        $order = Request::getCmd('order', $sort === '' ? 'desc' : 'asc', 'GET') === 'desc' ? 'desc' : 'asc';
+        $direction = $order === 'desc' ? -1 : 1;
+        $key = static fn (array $row): int|string => $row['sortValues'][$sort]
+            ?? match ($sort) {
+                'title' => $row['title'],
+                '' => $row['id'],
+                default => $row['cells'][$sort] ?? '',
+            };
+        usort($rows, static function (array $a, array $b) use ($key, $direction): int {
+            $left = $key($a);
+            $right = $key($b);
+            $comparison = is_int($left) && is_int($right)
+                ? $left <=> $right
+                : strnatcasecmp((string) $left, (string) $right);
+            return $direction * ($comparison ?: $a['id'] <=> $b['id']);
+        });
+        $limit = AdminPagination::limit('workspace:' . $this->workspaceId . ':' . $url, $default);
+        $page = AdminPagination::state(count($rows), $limit, Request::getInt('start', 0, 'GET'));
+        $params = ['q' => $query, 'sort' => $sort, 'order' => $order];
+        echo ResourceList::render([
+            'url' => $url, 'query' => $query, 'filters' => [], 'columns' => $columns,
+            'sorting' => ['columns' => array_keys($columns), 'column' => $sort, 'order' => $order, 'rows' => $limit],
+            'rows' => array_slice($rows, $page->offset(), $limit), 'actions' => $actions,
+            'size' => AdminPagination::control($url, $params, $limit, $default),
+            'paging' => AdminPagination::links($page, $url, $params), 'shortcuts' => $this->shortcuts, 'summary' => '',
+        ]);
+    }
+
+    public function endpoint(): void
+    {
+        $asset = Request::getCmd('asset', '', 'GET');
+        if ($asset !== '') {
+            $resource = $this->workspace->asset($asset);
+            if ($resource === null) {
+                Output::sendResponse('text/plain', status: 404);
+            } else {
+                Output::sendResponse($resource['type'] . '; charset=UTF-8', $resource['body'], ['ETag' => $resource['etag']]);
+            }
+            return;
+        }
+        if (Request::getInt('search', 0, 'GET') === 1) {
+            Output::sendResponse('application/json; charset=UTF-8', $this->workspace->search(Request::getString('q', '', 'GET')));
+            return;
+        }
+        if (Request::getInt('appearance', 0, 'GET') === 1) {
+            if (Request::getMethod() === 'POST') {
+                $result = $this->workspace->applySiteLook(self::security());
+                \redirect_header('index.php', 2, $result['message']);
+                return;
+            }
+            $form = $this->workspace->siteLookForm(self::security());
+            if ($form !== null) {
+                $this->header();
+                echo $form;
+                $this->footer();
+                return;
+            }
+        }
+        Output::sendResponse('text/plain', status: 404);
+    }
+
+    /** @legacy-global-accessor */
+    private static function security(): \XoopsSecurity
+    {
+        return $GLOBALS['xoopsSecurity'];
+    }
+}

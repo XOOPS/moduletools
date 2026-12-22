@@ -12,6 +12,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Share styling for legacy admin forms, tables and About pages, and link the Help tab to the overview.
 - Render About from module metadata, with an optional donation form, source link and safe changelog.
 - Give resource titles the available column space and expose the full text of compact cells.
+- Add `Admin\ModuleWorkspace` to connect existing admin controllers, lists and Smarty views to the shared workspace.
 - Public API 1.9.0 adds resource sorting and shared About and Help entry points.
 
 ## [1.11.0] — 2026-12-21

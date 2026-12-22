@@ -6,6 +6,7 @@ namespace Xoops\ModuleTools\Tests\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Xmf\Module\Helper;
+use Xoops\ModuleTools\Admin\ModuleWorkspace;
 use Xoops\ModuleTools\Admin\ResourceList;
 use Xoops\ModuleTools\Admin\Workspace;
 use Xoops\ModuleTools\Common\StandardConfig;
@@ -80,6 +81,36 @@ final class WorkspaceTest extends TestCase
             ->willReturnOnConsecutiveCalls(null, 'classic');
         self::assertTrue(Workspace::isModern($helper));
         self::assertFalse(Workspace::isModern($helper));
+    }
+
+    public function testModuleWorkspaceUsesModuleMetadataAndSavedLook(): void
+    {
+        $helper = $this->createMock(Helper::class);
+        $helper->method('getModule')->willReturn(new class extends \XoopsModule {
+            public function getVar(string $key, ?string $format = null): ?string
+            {
+                return match ($key) {
+                    'mid' => '2',
+                    'dirname' => 'example',
+                    default => null,
+                };
+            }
+
+            public function isactive($format = ''): bool
+            {
+                return true;
+            }
+        });
+        $helper->method('getConfig')->willReturnMap([
+            ['admin_dashboard_style', 'classic'],
+            ['admin_shortcuts', false],
+        ]);
+        $helper->method('url')->with('admin/workspace-tools.php')->willReturn('/modules/example/admin/workspace-tools.php');
+
+        $workspace = new ModuleWorkspace($helper, new \XoopsUser(true), [
+            'home' => ['label' => 'Home', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+        ]);
+        self::assertFalse($workspace->modern());
     }
 
     public function testDeveloperToolsPreferenceDefaultsOff(): void

@@ -116,6 +116,7 @@
         "symbols/Xoops\\ModuleTools\\Common\\AdminPagination:added",
         "symbols/Xoops\\ModuleTools\\Common\\ConfiguredUploadFolders:added",
         "symbols/Xoops\\ModuleTools\\Common\\SampleDataAdmin:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\ModuleWorkspace:added",
         "symbols/Xoops\\ModuleTools\\Admin\\ResourceList:added",
         "symbols/Xoops\\ModuleTools\\Admin\\Workspace:added"
     ]
