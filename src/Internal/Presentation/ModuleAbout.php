@@ -55,7 +55,7 @@ final class ModuleAbout
                 . '<input type="hidden" name="cmd" value="_donations"><input type="hidden" name="business" value="' . $escape($paypal) . '">'
                 . '<input type="hidden" name="currency_code" value="USD"><label>' . $label('DONATE_SUPPORT')
                 . ' <span dir="ltr">$<input type="number" name="amount" min="0.01" step="0.01" value="25.00" required aria-label="'
-                . $label('AMOUNT') . '"></span></label><button type="submit" class="mt-button mt-primary">' . $label('DONATE') . '</button></form>';
+                . $label('AMOUNT') . '"></span></label><button type="submit" class="mt-button">' . $label('DONATE') . '</button></form>';
         }
         return '<section class="mt-module-about"><header>' . $logo . '<div><h2 dir="auto">' . $escape($name) . '</h2>'
             . ($metadata === [] ? '' : '<p dir="auto">' . implode(' · ', $metadata) . '</p>')

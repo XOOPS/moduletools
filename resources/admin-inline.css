@@ -15,6 +15,16 @@
     border: 1px solid var(--mt-border, #dce3ec);
     border-radius: .35rem;
 }
+.mt-module-about .mt-about-donate button {
+    background: #ff9f1c !important;
+    border: 1px solid #d97a00 !important;
+    border-radius: .45rem;
+    color: #1c1300 !important;
+    font-weight: 700;
+    padding: .35rem 1rem;
+    cursor: pointer;
+}
+.mt-module-about .mt-about-donate button:hover { background: #ffb347 !important; }
 .mt-module-about .mt-about-panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -125,4 +135,19 @@
 
 .mt-schema-summary .btn[hidden] {
     display: none;
+}
+
+/* Block administration: compact lists, and a cache field as high as the title field. */
+@media (min-width: 43.001rem) {
+    :is(.mt-admin, .mt-classic) form[name="blockadmin"] select[multiple] {
+        padding: .15rem .3rem;
+        font-size: .8em;
+        line-height: 1.3;
+    }
+    :is(.mt-admin, .mt-classic) form[name="blockadmin"] select[name^="bcachetime"] {
+        block-size: calc(1.5em + 6px);
+        min-block-size: 0;
+        padding: 0 .25rem;
+        line-height: 1.2;
+    }
 }
