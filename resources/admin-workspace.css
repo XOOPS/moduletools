@@ -104,7 +104,8 @@
 .mt-admin .mt-tabs summary { display: flex; align-items: center; gap: .3rem; }
 .mt-admin .mt-tabs a[aria-current="page"] {
     background: var(--mt-accent);
-    color: var(--mt-on-accent);
+    /* Control panel themes can force link colors globally. */
+    color: var(--mt-on-accent) !important;
     font-weight: 700;
     border-radius: .4rem .4rem 0 0;
 }
@@ -375,6 +376,10 @@
     grid-area: 1 / 1 / 2 / -1;
     display: flex;
     align-items: center;
+}
+.mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody > tr:first-child > td + td > div:first-child {
+    /* The About renderer supplies an inline color intended for light backgrounds. */
+    color: var(--mt-text) !important;
 }
 .mt-admin .mt-about > table > tbody > tr > td:first-child > table > tbody > tr + tr {
     grid-area: 2 / 1;
