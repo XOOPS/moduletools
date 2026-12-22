@@ -9,7 +9,12 @@
 .mt-module-about > header img { inline-size: 4rem; block-size: auto; }
 .mt-module-about > header h2, .mt-module-about > header p { margin: 0; }
 .mt-module-about .mt-about-donate { margin-inline-start: auto; }
-.mt-module-about .mt-about-donate input[type="number"] { inline-size: 5rem; }
+.mt-module-about .mt-about-donate input[type="number"] {
+    inline-size: 5rem;
+    padding: .2rem .4rem;
+    border: 1px solid var(--mt-border, #dce3ec);
+    border-radius: .35rem;
+}
 .mt-module-about .mt-about-panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
