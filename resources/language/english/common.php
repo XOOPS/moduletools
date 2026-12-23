@@ -21,7 +21,7 @@ $define = static function (string $name, mixed $value): void {
 $define('_CO_MTOOLS_GDLIBSTATUS', 'GD library support: ');
 $define('_CO_MTOOLS_GDLIBVERSION', 'GD Library version: ');
 $define('_CO_MTOOLS_GDOFF', "<span style='font-weight: bold;'>Disabled</span> (No thumbnails available)");
-$define('_CO_MTOOLS_GDON', "<span style='font-weight: bold;'>Enabled</span> (Thumbsnails available)");
+$define('_CO_MTOOLS_GDON', "<span style='font-weight: bold;'>Enabled</span> (Thumbnails available)");
 $define('_CO_MTOOLS_IMAGEINFO', 'Server status');
 $define('_CO_MTOOLS_MAXPOSTSIZE', 'Max post size permitted (post_max_size directive in php.ini): ');
 $define('_CO_MTOOLS_MAXUPLOADSIZE', 'Max upload size permitted (upload_max_filesize directive in php.ini): ');
@@ -99,7 +99,7 @@ $define('_CO_MTOOLS_' . 'DATASET_DELETED', 'Data set removed.');
 $define('_CO_MTOOLS_' . 'DATASET_RETRY', 'Retry deletion of');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA', 'Import Sample Data (will delete ALL current data)');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_CONFIRM', 'Are you sure to Import Sample Data? (It will delete ALL current data)');
-$define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_SUCCESS', 'Sample Date imported  successfully');
+$define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_SUCCESS', 'Sample Data imported successfully');
 $define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_COPYFAIL', 'Sample data rows were imported, but these folders could not be copied (copying files requires a webmaster): %s');
 $define('_CO_MTOOLS_' . 'SAVE_SAMPLEDATA', 'Export Tables to YAML');
 $define('_CO_MTOOLS_' . 'SAVE_SAMPLEDATA_SUCCESS', 'Export Tables to YAML successfully');
@@ -114,7 +114,7 @@ $define('_CO_MTOOLS_' . 'SHOW_SAMPLE_BUTTON_DESC', 'If yes, the "Add Sample Data
 $define('_CO_MTOOLS_' . 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons');
 $define('_CO_MTOOLS_' . 'SHOW_SAMPLEDATA_BUTTONS', 'Show the Import buttons');
 
-$define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_FAILURE', 'Sample Date import failed');
+$define('_CO_MTOOLS_' . 'LOAD_SAMPLEDATA_FAILURE', 'Sample Data import failed');
 
 $define('_CO_MTOOLS_' . 'CONFIRM', 'Confirm');
 
@@ -162,7 +162,7 @@ $define('_CO_MTOOLS_' . 'FILENAME', 'File Name');
 
 //Menu
 $define('_CO_MTOOLS_' . 'ADMENU_MIGRATE', 'Migrate');
-$define('_CO_MTOOLS_' . 'FOLDER_YES', 'Folder "%s" exist');
+$define('_CO_MTOOLS_' . 'FOLDER_YES', 'Folder "%s" exists');
 $define('_CO_MTOOLS_' . 'FOLDER_NO', 'Folder "%s" does not exist. Create the specified folder with CHMOD 777.');
 $define('_CO_MTOOLS_' . 'SHOW_DEV_TOOLS', 'Show Development Tools Button?');
 $define('_CO_MTOOLS_' . 'SHOW_DEV_TOOLS_DESC', 'If yes, the "Migrate" Tab and other Development tools will be visible to the Admin.');
@@ -245,9 +245,9 @@ $define('_CO_MTOOLS_CLONE_NAME', 'Choose a name for the new module');
 $define('_CO_MTOOLS_CLONE_NAME_DSC', 'Do not use special characters! <br>Do not choose an existing module dirname or database table name!');
 $define('_CO_MTOOLS_CLONE_INVALIDNAME', 'ERROR: Invalid module name, please try another one!');
 $define('_CO_MTOOLS_CLONE_EXISTS', 'ERROR: Module name already taken, please try another one!');
-$define('_CO_MTOOLS_CLONE_CONGRAT', 'Congratulations! %s was sucessfully created!<br>You may want to make changes in language files.');
+$define('_CO_MTOOLS_CLONE_CONGRAT', 'Congratulations! %s was successfully created!<br>You may want to make changes in language files.');
 $define('_CO_MTOOLS_CLONE_IMAGEFAIL', 'Attention, we failed creating the new module logo. Please consider modifying assets/images/logo_module.png manually!');
-$define('_CO_MTOOLS_CLONE_FAIL', "Sorry, we failed in creating the new clone. Maybe you need to temporally set write permissions (CHMOD 777) to 'modules' folder and try again.");
+$define('_CO_MTOOLS_CLONE_FAIL', "Sorry, we failed in creating the new clone. Maybe you need to temporarily set write permissions (CHMOD 777) to 'modules' folder and try again.");
 
 //JSON-LD generation of www.schema.org
 $define('_CO_MTOOLS_GENERATE_JSONLD', 'Generate Schema Markup through JSON LD');
