@@ -266,7 +266,7 @@
     .mt-admin .mt-mobile-steps .mt-icon-action { display: inline-flex; gap: .3rem; padding-inline: .35rem; }
     .mt-admin .mt-step-label { font-size: .8rem; }
     .mt-admin .mt-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .35rem; border-block-end: 1px solid var(--mt-border); padding: .5rem; }
-    .mt-admin .mt-table td { padding: .1rem .2rem; border: 0; }
+    .mt-admin .mt-table td { padding: .1rem .2rem; border: 0; overflow-wrap: anywhere; }
     .mt-admin .mt-table td[data-label]::before { content: attr(data-label) " "; color: var(--mt-muted); font-size: .75em; }
     .mt-admin .mt-table td:has(.mt-row-title) { flex: 1 1 72%; }
     .mt-admin .mt-table td:has(.mt-row-title)::before { content: none; }
