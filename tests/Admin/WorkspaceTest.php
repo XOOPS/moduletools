@@ -175,6 +175,37 @@ final class WorkspaceTest extends TestCase
         self::assertStringContainsString('aria-label="View: Published"', $output);
     }
 
+    public function testPostRowActionsPostTheirValuesWithTheListToken(): void
+    {
+        $view = [
+            'url' => 'list.php', 'filters' => [], 'size' => '', 'paging' => '', 'summary' => '2',
+            'shortcuts' => true, 'columns' => ['title' => 'Item'],
+            'actions' => ['item' => [
+                'edit' => ['label' => 'Edit', 'icon' => 'pen'],
+                'copy' => ['label' => 'Copy', 'icon' => 'copy', 'key' => 'c', 'post' => true],
+            ]],
+            'postToken' => '<input type="hidden" name="token" id="token" value="t">',
+            'rows' => [
+                ['title' => 'First', 'url' => 'edit.php?id=1', 'actions' => ['edit' => 'edit.php?id=1', 'copy' => 'item.php?op=copy&id=1&title=a%26b']],
+                ['title' => 'Second', 'url' => 'edit.php?id=2', 'actions' => ['edit' => 'edit.php?id=2']],
+            ],
+        ];
+        $first = ResourceList::render($view);
+        self::assertStringContainsString(
+            '<form class="mt-post-action" method="post" action="item.php?op=copy&amp;id=1&amp;title=a%26b">'
+            . '<input type="hidden" name="token" value="t"><input type="hidden" name="op" value="copy">'
+            . '<input type="hidden" name="id" value="1"><input type="hidden" name="title" value="a&amp;b">'
+            . '<button type="submit" class="mt-icon-action" aria-label="Copy: First"',
+            $first,
+        );
+        self::assertStringNotContainsString('href="item.php', $first);
+        self::assertStringContainsString('aria-label="Copy: Second" title="Copy: Second (C). Unavailable for this record."', $first);
+
+        unset($view['postToken']);
+        $this->expectException(\InvalidArgumentException::class);
+        ResourceList::render($view);
+    }
+
     public function testBulkSelectionRequiresIntegerRowIds(): void
     {
         $view = [

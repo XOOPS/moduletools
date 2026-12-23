@@ -110,13 +110,16 @@ final class ResourceList
      * Rows supply plain text cells, an optional title link, a status badge,
      * and action URLs keyed by the shared action definitions. Action URLs open
      * pages or token-protected POST confirmation forms. GET must never change data.
+     * Set post on an action that changes data right away, such as copying a record or switching a state:
+     * it becomes a button that posts postToken and the values of the action URL. The controller checks the token.
+     * All actions of a list share one token, because the session keeps every token that a page creates.
      * Use actionLabels to override shared action names and unavailable to explain disabled actions.
      * Each rows[].id is required when bulk is set.
      *
      * @param array{
      *     url: string, query?: string, filters: array<string, array{label: string, options: array<array-key, string>, value: int|string}>,
      *     views?: list<array{label: string, url: string, current: bool}>, columns: array<string, string>,
-     *     actions: array<string, array<string, array{label: string, icon: string, key?: string}>>,
+     *     actions: array<string, array<string, array{label: string, icon: string, key?: string, post?: bool}>>, postToken?: string,
      *     sorting?: array{columns: list<string>, column: string, order: 'asc'|'desc', rows?: int},
      *     steps?: array<string, array{label: string, icon: string, key?: string}>,
      *     size: string, paging: string, shortcuts: bool, summary: string, ...
@@ -126,7 +129,7 @@ final class ResourceList
      *     Pass the effective page size as sorting.rows to include it explicitly in sort URLs.
      *     A step whose key is in sorting.columns gets a sortable heading too.
      * @param string $dirname Module directory for language overrides.
-     * @throws \InvalidArgumentException If a bulk-selectable row has no integer ID.
+     * @throws \InvalidArgumentException If a bulk-selectable row has no integer ID or a post action has no token.
      */
     public static function render(array $view, string $dirname = ''): string
     {
@@ -139,6 +142,14 @@ final class ResourceList
         $selectable = $bulk !== null;
         $bulkId = $selectable ? 'mt-bulk-' . ++$bulkSequence : '';
         $actions = $view['actions'];
+        $postToken = '';
+        if (in_array(true, array_column(array_merge(...array_values(array_map(array_values(...), $actions))), 'post'), true)) {
+            if (($view['postToken'] ?? '') === '') {
+                throw new \InvalidArgumentException('Row actions that post require a security token.');
+            }
+            // The token repeats in each row, so it must not carry an element ID.
+            $postToken = (string) preg_replace('/\sid="[^"]*"/', '', $view['postToken']);
+        }
         $labels = $view['columns'];
         $sorting = $view['sorting'] ?? null;
         $steps = $view['steps'] ?? [];
@@ -275,7 +286,7 @@ final class ResourceList
             foreach ($actions as $group => $definitions) {
                 $html .= '<div class="mt-action-group mt-group-' . $escape($group) . '">';
                 foreach ($definitions as $key => $action) {
-                    $html .= self::action($row, $key, $action, $view['shortcuts'], $labelText);
+                    $html .= self::action($row, $key, $action, $view['shortcuts'], $labelText, postToken: $postToken);
                 }
                 $html .= '</div>';
             }
@@ -291,7 +302,7 @@ final class ResourceList
 
     /**
      * @param Row $row
-     * @param array{label: string, icon: string, key?: string} $action
+     * @param array{label: string, icon: string, key?: string, post?: bool} $action
      * @param callable(string): string $labelText
      */
     private static function action(
@@ -301,6 +312,7 @@ final class ResourceList
         bool $shortcuts,
         callable $labelText,
         bool $showLabel = false,
+        string $postToken = '',
     ): string {
         $escape = HtmlBuilder::escape(...);
         $url = Url::onSiteTarget($row['actions'][$key] ?? '', '#');
@@ -316,6 +328,15 @@ final class ResourceList
         $content = AdminPresentation::icon($action['icon']);
         if ($showLabel) {
             $content .= '<span class="mt-step-label" aria-hidden="true">' . $escape($name) . '</span>';
+        }
+        if ($url !== '#' && $postToken !== '' && ($action['post'] ?? false)) {
+            $fields = '';
+            foreach (array_filter(explode('&', (string) parse_url($url, PHP_URL_QUERY))) as $pair) {
+                [$field, $value] = array_map(urldecode(...), array_pad(explode('=', $pair, 2), 2, ''));
+                $fields .= '<input type="hidden" name="' . $escape($field) . '" value="' . $escape($value) . '">';
+            }
+            return '<form class="mt-post-action" method="post" action="' . $escape($url) . '">' . $postToken . $fields
+                . '<button type="submit"' . $attributes . '>' . $content . '</button></form>';
         }
         return $url === '#'
             ? '<span' . $attributes . ' role="link" aria-disabled="true" tabindex="0">' . $content . '</span>'

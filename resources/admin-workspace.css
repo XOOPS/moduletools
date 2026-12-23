@@ -230,6 +230,8 @@
 .mt-admin .mt-action-groups,.mt-admin .mt-action-group { display: inline-flex; align-items: center; gap: .1rem; }
 .mt-admin .mt-action-group + .mt-action-group { border-inline-start: 1px solid var(--mt-border); padding-inline-start: .25rem; margin-inline-start: .2rem; }
 .mt-admin .mt-icon-action { color: inherit; display: inline-grid; place-items: center; min-inline-size: 1.6rem; min-block-size: 1.6rem; border-radius: .25rem; }
+.mt-admin .mt-post-action { display: contents; }
+.mt-admin button.mt-icon-action { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .mt-admin .mt-icon-action:hover { background: var(--mt-selected); text-decoration: none; }
 .mt-admin .mt-icon-action[aria-disabled="true"] { opacity: .45; cursor: default; }
 .mt-admin .mt-group-delete { color: var(--mt-danger); }

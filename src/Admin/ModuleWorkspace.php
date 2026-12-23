@@ -129,7 +129,7 @@ final class ModuleWorkspace
      *
      * @param array<string, array{label: string, field: string}> $columns
      * @param callable(\XoopsObject): Row $row
-     * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
+     * @param array<string, array<string, array{label: string, icon: string, key?: string, post?: bool}>> $actions
      * @param array<string, array{label: string, options: array<array-key, string>, value: int|string}> $filters
      * @param array<string, array{field: string, values: array<array-key, int|string>}> $derived
      * @param array{url: string, token: string, actions: array<string, string>}|null $bulk
@@ -166,9 +166,25 @@ final class ModuleWorkspace
         echo ResourceList::render([
             'url' => $url, 'query' => $query, 'filters' => $filters, 'columns' => array_map(static fn (array $col): string => $col['label'], $columns),
             'sorting' => $sort + ['rows' => $limit], 'rows' => array_map($row, ResourceList::records($handler, $criteria, $sort, $idField, $derived)),
-            'actions' => $actions, 'bulk' => $bulk, 'size' => AdminPagination::control($url, $params, $limit, $default),
+            'actions' => $actions, 'postToken' => $this->postToken($actions), 'bulk' => $bulk, 'size' => AdminPagination::control($url, $params, $limit, $default),
             'paging' => AdminPagination::links($page, $url, $params), 'shortcuts' => $this->shortcuts, 'summary' => '',
         ]);
+    }
+
+    /**
+     * Create a security token only for lists with actions that change data.
+     *
+     * @param array<string, array<string, array{label: string, icon: string, key?: string, post?: bool}>> $actions
+     * @legacy-global-accessor
+     */
+    private function postToken(array $actions): string
+    {
+        foreach ($actions as $group) {
+            if (in_array(true, array_column($group, 'post'), true)) {
+                return $GLOBALS['xoopsSecurity']->getTokenHTML();
+            }
+        }
+        return '';
     }
 
     /**
@@ -176,7 +192,7 @@ final class ModuleWorkspace
      *
      * @param array<string, string> $columns Header labels in display order.
      * @param list<Row & array{id: int, sortValues?: array<string, int|string>}> $rows
-     * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
+     * @param array<string, array<string, array{label: string, icon: string, key?: string, post?: bool}>> $actions
      */
     public function arrayTable(array $columns, array $rows, array $actions, int $default = 20, ?string $url = null): void
     {
@@ -210,7 +226,7 @@ final class ModuleWorkspace
         echo ResourceList::render([
             'url' => $url, 'query' => $query, 'filters' => [], 'columns' => $columns,
             'sorting' => ['columns' => array_keys($columns), 'column' => $sort, 'order' => $order, 'rows' => $limit],
-            'rows' => array_slice($rows, $page->offset(), $limit), 'actions' => $actions,
+            'rows' => array_slice($rows, $page->offset(), $limit), 'actions' => $actions, 'postToken' => $this->postToken($actions),
             'size' => AdminPagination::control($url, $params, $limit, $default),
             'paging' => AdminPagination::links($page, $url, $params), 'shortcuts' => $this->shortcuts, 'summary' => '',
         ]);
