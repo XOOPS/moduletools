@@ -14,7 +14,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Give resource titles the available column space and expose the full text of compact cells.
 - Add `Admin\ModuleWorkspace` to connect existing admin controllers, lists and Smarty views to the shared workspace.
 - Allow multiplexed admin controllers to select their declared workspace tab.
-- Require XMF 1.6.0 and show its permissions page in the workspace colors.
+- Show the permissions page of XMF 1.6.0 in the workspace colors. Modules that use this page require XMF 1.6.0 themselves.
 - Add a shared workspace Tools page and allow dashboards to omit recent activity.
 - Keep Classic administration forms and legacy tables within the viewport.
 - Allow resource-list actions with the optional `post` key to change data through a token-protected button.
