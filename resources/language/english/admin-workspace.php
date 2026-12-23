@@ -68,6 +68,7 @@ foreach ([
     'ACTION_FOR_ROW' => '%1$s: %2$s',
     'UNAVAILABLE' => 'Unavailable for this record.',
     'NO_RECORDS' => 'No matching records.',
+    'ROWS_PER_PAGE' => 'Rows per page',
     'SEARCHING' => 'Searching…',
     'NO_MATCHES' => 'No matches.',
     'SEARCH_UNAVAILABLE' => 'Search is unavailable.',

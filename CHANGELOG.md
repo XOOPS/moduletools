@@ -17,6 +17,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Show the permissions page of XMF 1.6.0 in the workspace colors. Modules that use this page require XMF 1.6.0 themselves.
 - Add a shared workspace Tools page and allow dashboards to omit recent activity.
 - Keep Classic administration forms and legacy tables within the viewport.
+- Take the page-size and upload-folder labels from the language files, so that they can be translated.
 - Allow resource-list actions with the optional `post` key to change data through a token-protected button.
 - Public API 1.9.0 adds resource sorting and shared About and Help entry points.
 
