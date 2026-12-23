@@ -10,7 +10,7 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 define('XOOPS_ROOT_PATH', $argv[1]);
 define('XOOPS_VAR_PATH', $argv[1]);
-define('XOOPS_URL', 'http://localhost');
+define('XOOPS_URL', $argv[2] === 'thumbnails' ? 'http://localhost:8181/site' : 'http://localhost');
 define('_NOPERM', 'Permission denied.');
 
 final class XoopsModule
@@ -192,6 +192,45 @@ $workspace = new Workspace($fixtureModules[2], $demoAdmin, $pages, 'tools.php');
 $siteWorkspace = new Workspace($fixtureModules[2], $systemAdmin, $pages, 'tools.php');
 $security = new XoopsSecurity();
 $test = $argv[2];
+
+if ($test === 'thumbnails') {
+    $images = [
+        'same-site upload' => XOOPS_URL . '/uploads/demo/thumb.jpg',
+        'relative upload' => 'uploads/demo/thumb.jpg',
+        'root-relative upload' => '/site/uploads/demo/thumb.jpg',
+        'escaped filename and query' => '/site/uploads/demo/cover%20photo.jpg?v=1&size=48',
+        'empty' => '',
+        'offsite' => 'https://example.invalid/track.png',
+        'script scheme' => 'javascript:void(0)',
+        'data scheme' => 'data:image/svg+xml,<svg/>',
+        'encoded slash' => 'uploads/demo/%2f..%2foutside.png',
+        'relative traversal' => '../../../outside/file.png',
+        'root-relative outside' => '/other-app/x.png',
+        'same origin outside' => 'http://localhost:8181/other-app/x.png',
+        'sibling site' => '/site-other/x.png',
+        'different port' => 'http://localhost:8182/site/uploads/demo/thumb.jpg',
+        'protocol-relative' => '//example.invalid/x.png',
+        'encoded dot segment' => XOOPS_URL . '/uploads/%2e%2e/thumb.jpg',
+        'encoded backslash' => 'uploads/demo/%5c../x.png',
+        'nested encoding' => '/site/uploads/%252e%252e/thumb.jpg',
+        'control' => "uploads/demo/a\nb.png",
+        'encoded control' => 'uploads/demo/a%0ab.png',
+        'missing' => null,
+    ];
+    $rendered = [];
+    foreach ($images as $name => $thumbnail) {
+        $row = ['title' => 'Fixture row', 'url' => 'edit.php?id=1', 'actions' => []];
+        if ($thumbnail !== null) {
+            $row['thumbnail'] = $thumbnail;
+        }
+        $rendered[$name] = ResourceList::render([
+            'url' => 'list.php', 'filters' => [], 'size' => '', 'paging' => '', 'summary' => '',
+            'shortcuts' => false, 'columns' => ['title' => 'Title'], 'actions' => [], 'rows' => [$row],
+        ]);
+    }
+    echo json_encode($rendered, JSON_THROW_ON_ERROR);
+    exit;
+}
 
 if ($test === 'permissions') {
     $refusals = [];

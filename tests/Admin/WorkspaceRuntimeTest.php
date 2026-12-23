@@ -68,6 +68,26 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame(['saved' => false, 'message' => 'Permission denied.'], $result['siteApply']);
     }
 
+    public function testRowThumbnailsStayInsideTheSiteOnASubdirectoryInstall(): void
+    {
+        $accepted = [
+            'same-site upload' => 'http://localhost:8181/site/uploads/demo/thumb.jpg',
+            'relative upload' => 'uploads/demo/thumb.jpg',
+            'root-relative upload' => '/site/uploads/demo/thumb.jpg',
+            'escaped filename and query' => '/site/uploads/demo/cover%20photo.jpg?v=1&amp;size=48',
+        ];
+        $rendered = $this->decode('thumbnails');
+        self::assertCount(21, $rendered);
+        foreach ($rendered as $name => $html) {
+            self::assertStringContainsString('class="mt-row-title" href="edit.php?id=1"', $html, $name);
+            if (isset($accepted[$name])) {
+                self::assertStringContainsString('<img class="mt-row-thumbnail" src="' . $accepted[$name] . '"', $html, $name);
+            } else {
+                self::assertStringNotContainsString('<img', $html, $name);
+            }
+        }
+    }
+
     public function testSiteAppearanceChangesOnlyOnValidPostAndOnlyWithThePreference(): void
     {
         $result = $this->decode('tokens');

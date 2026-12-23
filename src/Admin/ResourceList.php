@@ -254,7 +254,7 @@ final class ResourceList
                 $html .= '<td data-label="' . $escape($label) . '"'
                     . ($fullText === '' ? '' : ' title="' . $escape($fullText) . '"') . '>';
                 if ($key === 'title') {
-                    $thumbnail = empty($row['thumbnail']) ? '' : Url::onSiteTarget($row['thumbnail'], '');
+                    $thumbnail = self::thumbnailSource($row['thumbnail'] ?? '');
                     if ($thumbnail !== '') {
                         $html .= '<img class="mt-row-thumbnail" src="' . $escape($thumbnail)
                             . '" width="48" height="36" alt="" loading="lazy">';
@@ -298,6 +298,40 @@ final class ResourceList
         $html .= '</tbody></table></div><div class="mt-page-controls"><span>' . $escape($view['summary'])
             . '</span>' . $view['paging'] . '</div><span class="mt-live" data-list-message aria-live="polite"></span>';
         return $html;
+    }
+
+    private static function thumbnailSource(string $target): string
+    {
+        if (Url::onSiteTarget($target, '#') === '#') {
+            return '';
+        }
+
+        $path = parse_url($target, PHP_URL_PATH);
+        if (!is_string($path) || trim($path, '/') === '') {
+            return '';
+        }
+
+        // Validate each decoding pass before encoded separators can change the path structure.
+        $decoded = $path;
+        while (true) {
+            if (!Url::isLocalPath($decoded) || preg_match('~(?:^|/)\.\.(?:/|\z)|%(?:2f|5c)~i', $decoded)) {
+                return '';
+            }
+            $next = rawurldecode($decoded);
+            if ($next === $decoded) {
+                break;
+            }
+            $decoded = $next;
+        }
+
+        if (str_starts_with($path, '/')) {
+            $base = defined('XOOPS_URL') ? rtrim((string) parse_url(XOOPS_URL, PHP_URL_PATH), '/') : '';
+            if (!str_starts_with($path, $base . '/')) {
+                return '';
+            }
+        }
+
+        return $target;
     }
 
     /**
