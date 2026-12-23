@@ -20,6 +20,9 @@
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::modern()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::navigation()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::queryTable()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\ModuleWorkspace::recent()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\ModuleWorkspace::renderTools()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\ModuleWorkspace::toolsPage()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn` | type | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn::$align` | property | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ObjectColumn::$caption` | property | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |

@@ -151,3 +151,14 @@
         line-height: 1.2;
     }
 }
+
+/* A block matrix keeps its columns and scrolls independently of the page. */
+form[name="blockadmin"] > table {
+    max-inline-size: 100%;
+}
+@media (max-width: 768px) {
+    form[name="blockadmin"] > table {
+        display: block;
+        overflow-x: auto;
+    }
+}

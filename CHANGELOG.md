@@ -15,6 +15,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Add `Admin\ModuleWorkspace` to connect existing admin controllers, lists and Smarty views to the shared workspace.
 - Allow multiplexed admin controllers to select their declared workspace tab.
 - Require XMF 1.6.0 and show its permissions page in the workspace colors.
+- Add a shared workspace Tools page and allow dashboards to omit recent activity.
+- Keep Classic administration forms and legacy tables within the viewport.
 - Public API 1.9.0 adds resource sorting and shared About and Help entry points.
 
 ## [1.11.0] — 2026-12-21

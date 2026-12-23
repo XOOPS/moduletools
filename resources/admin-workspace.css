@@ -474,3 +474,13 @@
     .mt-admin .xmfwb-copy select { max-inline-size: 100%; }
     .mt-admin .xmfwb-grid tbody th { white-space: normal; min-inline-size: 8rem; }
 }
+
+.mt-admin .mt-row-thumbnail {
+    display: inline-block;
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    margin-inline-end: .45rem;
+    border-radius: .2rem;
+    vertical-align: middle;
+}

@@ -263,6 +263,11 @@ if ($test === 'counts') {
     ], JSON_THROW_ON_ERROR);
 }
 
+if ($test === 'no-activity-section') {
+    echo $workspace->home([], [], null, '');
+    return;
+}
+
 if ($test === 'activity') {
     $row = ['label' => 'Older published', 'url' => 'items.php', 'status' => 'Published', 'tone' => 'success',
         'author' => 'Fixture <author>', 'timestamp' => 10, 'date' => 'Site short date'];

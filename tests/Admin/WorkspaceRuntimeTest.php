@@ -177,6 +177,13 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame('Pack Searching…', $messages['searching']);
     }
 
+    public function testDashboardCanOmitActivity(): void
+    {
+        $html = $this->runFixture('no-activity-section');
+        self::assertStringNotContainsString('mt-activity', $html);
+        self::assertStringContainsString('mt-home', $html);
+    }
+
     public function testStyleAssetScopesBootstrapAndVersionsItsResponse(): void
     {
         $result = $this->decode('asset');

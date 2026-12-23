@@ -43,11 +43,11 @@ div.xo-sampledata{margin:8px 0;clear:both}
 .xo-sampledata .xo-sd-export label{flex-wrap:wrap}
 [dir="rtl"] .floatleft:has(>.xo-buttons a[href*="/testdata/index.php?op="]){float:right!important}
 .xo-sampledata :is(select,input[name="label"]){
-    box-sizing:border-box;height:32px;padding-inline:6px;border:1px solid #8a99ad;border-radius:4px
+    box-sizing:border-box;min-height:32px;height:auto;padding:5px 6px;line-height:normal;border:1px solid #8a99ad;border-radius:4px
 }
 .xo-sampledata input[name="label"]{color:#172739;background:#fff}
 .xo-sampledata label,.xo-sampledata select,.xo-sampledata input{min-width:0;max-width:100%}
-.xo-sampledata select{width:min(300px,55vw)}
+.xo-sampledata select{width:min(300px,100%)}
 .xo-sampledata input[name="label"]{width:120px}
 .xo-sampledata p{flex-basis:100%}
 body :is(.xo-sampledata .xo-sd-btn,.xo-sampledata button,.xo-sd-generate button,

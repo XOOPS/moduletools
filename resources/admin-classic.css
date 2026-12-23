@@ -66,3 +66,29 @@
 @media (max-width: 768px) {
     :is(.mt-admin, .mt-classic) { --mt-form-columns: minmax(0, 1fr); }
 }
+
+/* Legacy grids retain their columns inside a horizontal scroll area. */
+:is(.mt-admin, .mt-classic) :is(table.outer, table.tablesorter, table.installer-module-table):not(.mt-table) {
+    max-inline-size: 100%;
+}
+@media (max-width: 768px) {
+    :is(.mt-admin, .mt-classic) :is(table.outer, table.tablesorter, table.installer-module-table):not(.mt-table) {
+        display: block;
+        overflow-x: auto;
+    }
+    :is(.mt-admin, .mt-classic) :is(iframe, img, input, select, textarea) {
+        max-inline-size: 100%;
+    }
+    :is(.mt-admin, .mt-classic) .xo-sampledata :is(form, label) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+}
+
+/* Transition sets a fixed 500px content width on its control-panel footer. */
+body:has(.mt-admin, .mt-classic) #xo-footer-body {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    block-size: auto;
+    padding-inline: .5rem;
+}

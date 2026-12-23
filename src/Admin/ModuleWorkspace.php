@@ -9,6 +9,9 @@ use Xmf\Module\Helper;
 use Xmf\Request;
 use Xoops\ModuleTools\Common\AdminPagination;
 use Xoops\ModuleTools\Common\Output;
+use Xoops\ModuleTools\Common\ConfiguredUploadFolders;
+use Xoops\ModuleTools\Common\TestdataButtons;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 
 /**
  * Connect a module's existing control-panel pages to the shared workspace.
@@ -18,6 +21,7 @@ use Xoops\ModuleTools\Common\Output;
 final class ModuleWorkspace
 {
     private bool $opened = false;
+    private bool $classicOpened = false;
     private bool $form = false;
     private readonly bool $modern;
     private readonly Workspace $workspace;
@@ -26,7 +30,7 @@ final class ModuleWorkspace
     private readonly bool $shortcuts;
 
     /** @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages */
-    public function __construct(Helper $helper, \XoopsUser $user, private readonly array $pages)
+    public function __construct(private readonly Helper $helper, \XoopsUser $user, private readonly array $pages)
     {
         $this->modern = Workspace::isModern($helper);
         $this->route = basename(Request::getString('SCRIPT_NAME', 'index.php', 'SERVER'), '.php');
@@ -50,8 +54,15 @@ final class ModuleWorkspace
     /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
     public function header(array $actions = [], bool $form = false, ?string $active = null): void
     {
+        if ($this->opened || $this->classicOpened) {
+            return;
+        }
         \xoops_cp_header();
-        if (!$this->modern || $this->opened) {
+        if (!$this->modern) {
+            echo '<link rel="stylesheet" href="'
+                . \Xoops\Helpers\Utility\HtmlBuilder::escape($this->helper->url('admin/workspace-tools.php?asset=classic'))
+                . '"><div class="mt-classic">';
+            $this->classicOpened = true;
             return;
         }
         $key = $active !== null && isset($this->pages[$active]) ? $active : ($this->route === 'index' ? 'home' : $this->route);
@@ -84,6 +95,10 @@ final class ModuleWorkspace
             }
             echo $this->workspace->close();
             $this->opened = false;
+        } elseif ($this->classicOpened) {
+            self::displayTemplate();
+            echo '</div>';
+            $this->classicOpened = false;
         }
         \xoops_cp_footer();
     }
@@ -102,9 +117,9 @@ final class ModuleWorkspace
     /**
      * @param list<array{label: string, url: string, count?: int, icon?: string, detail?: string}> $attention
      * @param array<string, int> $numbers
-     * @param list<array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: array{label: string, url: string, icon?: string, count?: int, detail?: string}}> $activity
+     * @param list<array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: array{label: string, url: string, icon?: string, count?: int, detail?: string}}>|null $activity
      */
-    public function home(array $attention, array $numbers, array $activity, string $health): void
+    public function home(array $attention, array $numbers, ?array $activity, string $health): void
     {
         echo $this->workspace->home($attention, $numbers, $activity, $health);
     }
@@ -117,6 +132,7 @@ final class ModuleWorkspace
      * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
      * @param array<string, array{label: string, options: array<array-key, string>, value: int|string}> $filters
      * @param array<string, array{field: string, values: array<array-key, int|string>}> $derived
+     * @param array{url: string, token: string, actions: array<string, string>}|null $bulk
      */
     public function queryTable(
         \XoopsPersistableObjectHandler $handler,
@@ -129,6 +145,7 @@ final class ModuleWorkspace
         array $derived = [],
         int $default = 20,
         ?string $url = null,
+        ?array $bulk = null,
     ): void {
         $url ??= $this->route . '.php';
         $query = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 100);
@@ -149,7 +166,7 @@ final class ModuleWorkspace
         echo ResourceList::render([
             'url' => $url, 'query' => $query, 'filters' => $filters, 'columns' => array_map(static fn (array $col): string => $col['label'], $columns),
             'sorting' => $sort + ['rows' => $limit], 'rows' => array_map($row, ResourceList::records($handler, $criteria, $sort, $idField, $derived)),
-            'actions' => $actions, 'size' => AdminPagination::control($url, $params, $limit, $default),
+            'actions' => $actions, 'bulk' => $bulk, 'size' => AdminPagination::control($url, $params, $limit, $default),
             'paging' => AdminPagination::links($page, $url, $params), 'shortcuts' => $this->shortcuts, 'summary' => '',
         ]);
     }
@@ -161,9 +178,9 @@ final class ModuleWorkspace
      * @param list<Row & array{id: int, sortValues?: array<string, int|string>}> $rows
      * @param array<string, array<string, array{label: string, icon: string, key?: string}>> $actions
      */
-    public function arrayTable(array $columns, array $rows, array $actions, int $default = 20): void
+    public function arrayTable(array $columns, array $rows, array $actions, int $default = 20, ?string $url = null): void
     {
-        $url = $this->route . '.php';
+        $url ??= $this->route . '.php';
         $query = mb_substr(trim(Request::getString('q', '', 'GET')), 0, 100);
         if ($query !== '') {
             $rows = array_values(array_filter($rows, static fn (array $row): bool =>
@@ -199,6 +216,25 @@ final class ModuleWorkspace
         ]);
     }
 
+    /**
+     * @param callable(\XoopsObject): array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string} $describe
+     * @return list<array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string}>
+     */
+    public static function recent(\XoopsPersistableObjectHandler $handler, string $dateField, callable $describe): array
+    {
+        $criteria = new \CriteriaCompo(new \Criteria($dateField, 0, '>'));
+        $criteria->setSort($dateField);
+        $criteria->setOrder('DESC');
+        $criteria->setLimit(5);
+
+        $rows = [];
+        foreach ($handler->getObjects($criteria) as $record) {
+            $timestamp = (int) $record->getVar($dateField, 'n');
+            $rows[] = $describe($record) + ['timestamp' => $timestamp, 'date' => \formatTimestamp($timestamp, 's')];
+        }
+        return $rows;
+    }
+
     public function endpoint(): void
     {
         $asset = Request::getCmd('asset', '', 'GET');
@@ -229,7 +265,49 @@ final class ModuleWorkspace
                 return;
             }
         }
+        if (($this->pages['tools']['url'] ?? null) === 'workspace-tools.php' && Request::getMethod() === 'GET') {
+            if (!$this->modern) {
+                \redirect_header('index.php', 0);
+                return;
+            }
+            $this->header(active: 'tools');
+            $this->renderTools();
+            $this->footer();
+            return;
+        }
         Output::sendResponse('text/plain', status: 404);
+    }
+
+    /** @return array{label: string, url: string, kind: 'tools', icon: string} */
+    public static function toolsPage(): array
+    {
+        return [
+            'label' => AdminPresentation::label('', 'TOOLS'),
+            'url' => 'workspace-tools.php',
+            'kind' => 'tools',
+            'icon' => 'screwdriver-wrench',
+        ];
+    }
+
+    public function renderTools(): void
+    {
+        $cards = [];
+        if ($this->helper->getConfig('displaySampleButton') && is_file($this->helper->path('testdata/index.php'))) {
+            $cards[] = [
+                'label' => AdminPresentation::label('', 'SAMPLE_DATA'),
+                'icon' => 'database',
+                'html' => TestdataButtons::renderHtml($this->helper, 1, false),
+            ];
+        }
+        $folders = (new ConfiguredUploadFolders($this->helper->path('')))->render();
+        if ($folders !== '') {
+            $cards[] = [
+                'label' => AdminPresentation::label('', 'UPLOAD_FOLDERS'),
+                'icon' => 'folder',
+                'html' => $folders,
+            ];
+        }
+        echo $this->workspace->tools($cards);
     }
 
     /** @legacy-global-accessor */

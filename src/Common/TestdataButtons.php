@@ -151,7 +151,7 @@ class TestdataButtons
      *                                         only the "Show" toggle; null = read
      *                                         the consumer's config/admin.yml.
      */
-    public static function renderHtml(\Xmf\Module\Helper $helper, ?int $displayFlag = null): string
+    public static function renderHtml(\Xmf\Module\Helper $helper, ?int $displayFlag = null, bool $visibilityToggle = true): string
     {
         PackageLanguage::load('common', self::runtimeLanguage());
 
@@ -161,6 +161,10 @@ class TestdataButtons
             /** @var array $config */
             $config = Yaml::readWrapped($helper->path('/config/admin.yml'));
             $show   = self::SHOW_BUTTONS === ($config['displaySampleButton'] ?? self::HIDE_BUTTONS);
+        }
+
+        if (!$show && !$visibilityToggle) {
+            return '';
         }
 
         $token = self::runtimeSecurity()->createToken();
@@ -176,7 +180,9 @@ class TestdataButtons
             if (self::canGenerate($helper)) {
                 $actions .= $btn(PackageLanguage::label('', 'GENERATE_DATA', 'Generate test data'), $helper->url('testdata/index.php?op=generate'), 'accent');
             }
-            $actions .= $btn(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token, 'muted');
+            if ($visibilityToggle) {
+                $actions .= $btn(PackageLanguage::label('', 'HIDE_SAMPLEDATA_BUTTONS', 'Hide the Import buttons'), '?op=hide_buttons&amp;XOOPS_TOKEN_REQUEST=' . $token, 'muted');
+            }
             $clear = $btn(PackageLanguage::label('', 'CLEAR_SAMPLEDATA', 'Clear Sample Data'), $helper->url('testdata/index.php?op=clear&amp;XOOPS_TOKEN_REQUEST=' . $token), 'danger');
             if (self::hasSelector($helper)) {
                 $form = new SampleSetForm($helper->dirname(), self::runtimeSecurity());

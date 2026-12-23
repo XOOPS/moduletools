@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 foreach ([
+    'TOOLS' => 'Tools',
+    'SAMPLE_DATA' => 'Sample data',
+    'UPLOAD_FOLDERS' => 'Upload folders',
     'BREADCRUMB' => 'Breadcrumb',
     'CONTROL_PANEL' => 'Control panel',
     'SEARCH' => 'Search',

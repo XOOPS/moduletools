@@ -16,7 +16,7 @@ use Xoops\ModuleTools\Internal\Presentation\SortControlBuilder;
  * @api Stable Common-tier API
  *      In 1.x, array shapes may gain optional keys and enum values. Existing keys and their meaning do not change.
  *
- * @phpstan-type Row array{title: string, url: string, subtitle?: string, tone?: string, cells?: array<string, int|string>, actions: array<string, string>, actionLabels?: array<string, string>, unavailable?: array<string, string>, ...}
+ * @phpstan-type Row array{title: string, url: string, subtitle?: string, thumbnail?: string, tone?: string, cells?: array<string, int|string>, actions: array<string, string>, actionLabels?: array<string, string>, unavailable?: array<string, string>, ...}
  */
 final class ResourceList
 {
@@ -243,6 +243,11 @@ final class ResourceList
                 $html .= '<td data-label="' . $escape($label) . '"'
                     . ($fullText === '' ? '' : ' title="' . $escape($fullText) . '"') . '>';
                 if ($key === 'title') {
+                    $thumbnail = empty($row['thumbnail']) ? '' : Url::onSiteTarget($row['thumbnail'], '');
+                    if ($thumbnail !== '') {
+                        $html .= '<img class="mt-row-thumbnail" src="' . $escape($thumbnail)
+                            . '" width="48" height="36" alt="" loading="lazy">';
+                    }
                     $html .= AdminPresentation::link(['url' => $row['url'], 'label' => $row['title']], 'mt-row-title');
                     if (!empty($row['subtitle'])) {
                         $html .= '<small class="mt-muted">' . $escape($row['subtitle']) . '</small>';

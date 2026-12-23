@@ -353,10 +353,10 @@ final class Workspace
      * Render provider-supplied links, counts, recent records, and health.
      * @param list<RecordLink> $attention A link with a count can place it in its label using {count}.
      * @param array<string, int> $numbers
-     * @param list<Activity> $activity
+     * @param list<Activity>|null $activity
      * @param string $healthHtml Trusted HTML written as given. The caller must escape all user-supplied content.
      */
-    public function home(array $attention, array $numbers, array $activity, string $healthHtml): string
+    public function home(array $attention, array $numbers, ?array $activity, string $healthHtml): string
     {
         $html = '';
         $escape = HtmlBuilder::escape(...);
@@ -366,9 +366,12 @@ final class Workspace
         foreach ($numbers as $label => $number) {
             $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
         }
-        $html .= '</div></section><section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>';
-        $html .= $this->activity($activity);
-        $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
+        $html .= '</div></section>';
+        if ($activity !== null) {
+            $html .= '<section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>'
+                . $this->activity($activity) . '</section>';
+        }
+        $html .= '</div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
             . $healthHtml . '</section><section class="mt-panel"><h2 dir="auto">' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
         foreach ($this->pages as $page) {
             $html .= AdminPresentation::link($page);
