@@ -68,12 +68,17 @@
 }
 
 /* Legacy grids retain their columns inside a horizontal scroll area. */
-:is(.mt-admin, .mt-classic) :is(table.outer, table.tablesorter, table.installer-module-table):not(.mt-table) {
+:is(.mt-admin, .mt-classic) table:not(.mt-table, .xmfwb-grid) {
     max-inline-size: 100%;
 }
 @media (max-width: 768px) {
-    :is(.mt-admin, .mt-classic) :is(table.outer, table.tablesorter, table.installer-module-table):not(.mt-table) {
+    :is(.mt-admin, .mt-classic) table:not(.mt-table, .xmfwb-grid) {
         display: block;
+        overflow-x: auto;
+    }
+    :is(.mt-admin, .mt-classic) fieldset {
+        min-inline-size: 0;
+        max-inline-size: 100%;
         overflow-x: auto;
     }
     :is(.mt-admin, .mt-classic) :is(iframe, img, input, select, textarea) {
