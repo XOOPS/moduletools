@@ -10,7 +10,7 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 define('XOOPS_ROOT_PATH', $argv[1]);
 define('XOOPS_VAR_PATH', $argv[1]);
-define('XOOPS_URL', 'http://localhost');
+define('XOOPS_URL', $argv[2] === 'thumbnails' ? 'http://localhost:8181/site' : 'http://localhost');
 define('_NOPERM', 'Permission denied.');
 
 final class XoopsModule
@@ -64,9 +64,48 @@ final class XoopsSecurity
     }
 }
 
+class CriteriaElement
+{
+    public string $sort = '';
+    public string $order = '';
+    private int $limit = 0;
+    private int $start = 0;
+
+    public function setLimit(int $limit): void
+    {
+        $this->limit = $limit;
+    }
+
+    public function getLimit(): int
+    {
+        return $this->limit;
+    }
+
+    public function setStart(int $start): void
+    {
+        $this->start = $start;
+    }
+
+    public function getStart(): int
+    {
+        return $this->start;
+    }
+
+    public function setSort(string $sort): void
+    {
+        $this->sort = $sort;
+    }
+
+    public function setOrder(string $order): void
+    {
+        $this->order = $order;
+    }
+}
+
 final class Criteria
 {
-    public function __construct(public string $name, public string $value)
+    /** @param string|list<int> $value */
+    public function __construct(public string $name, public string|array $value, public string $operator = '=')
     {
     }
 }
@@ -154,6 +193,45 @@ $siteWorkspace = new Workspace($fixtureModules[2], $systemAdmin, $pages, 'tools.
 $security = new XoopsSecurity();
 $test = $argv[2];
 
+if ($test === 'thumbnails') {
+    $images = [
+        'same-site upload' => XOOPS_URL . '/uploads/demo/thumb.jpg',
+        'relative upload' => 'uploads/demo/thumb.jpg',
+        'root-relative upload' => '/site/uploads/demo/thumb.jpg',
+        'escaped filename and query' => '/site/uploads/demo/cover%20photo.jpg?v=1&size=48',
+        'empty' => '',
+        'offsite' => 'https://example.invalid/track.png',
+        'script scheme' => 'javascript:void(0)',
+        'data scheme' => 'data:image/svg+xml,<svg/>',
+        'encoded slash' => 'uploads/demo/%2f..%2foutside.png',
+        'relative traversal' => '../../../outside/file.png',
+        'root-relative outside' => '/other-app/x.png',
+        'same origin outside' => 'http://localhost:8181/other-app/x.png',
+        'sibling site' => '/site-other/x.png',
+        'different port' => 'http://localhost:8182/site/uploads/demo/thumb.jpg',
+        'protocol-relative' => '//example.invalid/x.png',
+        'encoded dot segment' => XOOPS_URL . '/uploads/%2e%2e/thumb.jpg',
+        'encoded backslash' => 'uploads/demo/%5c../x.png',
+        'nested encoding' => '/site/uploads/%252e%252e/thumb.jpg',
+        'control' => "uploads/demo/a\nb.png",
+        'encoded control' => 'uploads/demo/a%0ab.png',
+        'missing' => null,
+    ];
+    $rendered = [];
+    foreach ($images as $name => $thumbnail) {
+        $row = ['title' => 'Fixture row', 'url' => 'edit.php?id=1', 'actions' => []];
+        if ($thumbnail !== null) {
+            $row['thumbnail'] = $thumbnail;
+        }
+        $rendered[$name] = ResourceList::render([
+            'url' => 'list.php', 'filters' => [], 'size' => '', 'paging' => '', 'summary' => '',
+            'shortcuts' => false, 'columns' => ['title' => 'Title'], 'actions' => [], 'rows' => [$row],
+        ]);
+    }
+    echo json_encode($rendered, JSON_THROW_ON_ERROR);
+    exit;
+}
+
 if ($test === 'permissions') {
     $refusals = [];
     foreach ([null, new XoopsUser([]), new XoopsUser([3])] as $user) {
@@ -224,6 +302,11 @@ if ($test === 'counts') {
     ], JSON_THROW_ON_ERROR);
 }
 
+if ($test === 'no-activity-section') {
+    echo $workspace->home([], [], null, '');
+    return;
+}
+
 if ($test === 'activity') {
     $row = ['label' => 'Older published', 'url' => 'items.php', 'status' => 'Published', 'tone' => 'success',
         'author' => 'Fixture <author>', 'timestamp' => 10, 'date' => 'Site short date'];
@@ -279,4 +362,90 @@ if ($test === 'asset') {
         'classic' => $workspace->asset('classic'),
         'updatedEtag' => $updated['etag'],
     ], JSON_THROW_ON_ERROR);
+}
+
+
+if ($test === 'compact-open') {
+    $pages['help'] = ['label' => 'Help', 'url' => XOOPS_URL . '/modules/system/help.php?mid=2',
+        'kind' => 'tools', 'icon' => 'circle-question'];
+    $compact = new Workspace($fixtureModules[2], $demoAdmin, $pages, 'tools.php');
+    echo $compact->open('articles', 'Articles <all>', '', [
+        ['label' => 'Add article', 'url' => 'items.php?op=add', 'primary' => true],
+    ]) . $compact->close();
+}
+
+if ($test === 'sorting') {
+    $_GET = ['sort' => 'category', 'order' => 'DESC'];
+    $criteria = new CriteriaElement();
+    $columns = ['title' => 'title', 'category' => 'c.name'];
+    $active = ResourceList::sort($criteria, $columns, 'id', 'title');
+    $_GET = ['sort' => 'undeclared', 'order' => 'desc'];
+    $fallback = new CriteriaElement();
+    $default = ResourceList::sort($fallback, $columns, 'id', 'title');
+    $_GET = ['sort' => 'id', 'order' => 'desc'];
+    $id = new CriteriaElement();
+    ResourceList::sort($id, ['id' => 'id'], 'id', 'id');
+    echo json_encode(['active' => $active, 'criteria' => $criteria, 'default' => $default,
+        'fallback' => $fallback, 'id' => $id], JSON_THROW_ON_ERROR);
+}
+
+if ($test === 'records') {
+    class CriteriaCompo extends CriteriaElement
+    {
+        public function __construct(public CriteriaElement $original)
+        {
+        }
+
+        public Criteria $included;
+
+        public function add(Criteria $criteria): void
+        {
+            $this->included = $criteria;
+        }
+    }
+
+    class XoopsObject
+    {
+        public function __construct(public readonly int $id)
+        {
+        }
+
+        public function getVar(string $key, string $format = 's'): int
+        {
+            return $this->id;
+        }
+    }
+    class XoopsPersistableObjectHandler
+    {
+        /** @var list<array{id: int, owner: int}> */
+        public array $rows = [['id' => 1, 'owner' => 9], ['id' => 2, 'owner' => 7], ['id' => 3, 'owner' => 8], ['id' => 4, 'owner' => 7]];
+
+        /** @return list<array{id: int, owner: int}> */
+        public function getAll(?CriteriaElement $criteria, ?array $fields, bool $objects, bool $keys): array
+        {
+            return $this->rows;
+        }
+
+        /** @return array<int, XoopsObject> */
+        public function getObjects(CriteriaCompo $criteria): array
+        {
+            if ($criteria->original->sort !== 'id' || $criteria->included->operator !== 'IN') {
+                throw new LogicException('The second read lost the original criteria or selected IDs.');
+            }
+            $rows = array_filter($this->rows, static fn (array $row): bool => in_array($row['id'], $criteria->included->value, true));
+            return array_map(static fn (array $row): XoopsObject => new XoopsObject($row['id']), $rows);
+        }
+    }
+    $names = ['owner' => ['field' => 'owner', 'values' => [7 => 'item 10', 8 => 'Item 2', 9 => 'zebra']]];
+    $page = static function (string $order, int $start, int $limit) use ($names): array {
+        $handler = new XoopsPersistableObjectHandler();
+        $criteria = new CriteriaElement();
+        $criteria->setStart($start);
+        $criteria->setLimit($limit);
+        $sorting = ['columns' => ['owner'], 'column' => 'owner', 'order' => $order];
+        $records = ResourceList::records($handler, $criteria, $sorting, 'id', $names);
+        return array_map(static fn (XoopsObject $record): int => $record->id, $records);
+    };
+    echo json_encode(['first' => $page('asc', 0, 2), 'second' => $page('asc', 2, 2), 'desc' => $page('desc', 0, 0),
+        'past' => $page('asc', 8, 2)], JSON_THROW_ON_ERROR);
 }

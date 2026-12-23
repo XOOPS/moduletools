@@ -8,6 +8,12 @@
 - Blocker: Frozen XOOPS 2.x compatibility surface.
 - Required evidence: behavioral parity corpus plus an explicit stable owner.
 
+## Xoops\ModuleTools\Admin\ModuleWorkspace
+
+- Target: `none` / `none` (not-applicable).
+- Blocker: Control-panel integration for module controllers and their existing templates.
+- Required evidence: behavioral parity corpus plus an explicit stable owner.
+
 ## Xoops\ModuleTools\Admin\ObjectColumn
 
 - Target: `xoops/xmf` / `Xmf\Presentation\DataTable` (experimental).

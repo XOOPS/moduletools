@@ -30,7 +30,8 @@ final class Workspace
 
     private readonly \XoopsUser $user;
     private readonly string $dirname;
-    private readonly string $title;
+    /** @var array<string, Page> */
+    private readonly array $pages;
     private readonly string $endpoint;
 
     /**
@@ -41,7 +42,7 @@ final class Workspace
     public function __construct(
         \XoopsModule $module,
         ?\XoopsUser $user,
-        private readonly array $pages,
+        array $pages,
         string $endpoint,
         private readonly bool $shortcuts = false,
     ) {
@@ -50,7 +51,6 @@ final class Workspace
         }
         $this->user = $user;
         $this->dirname = (string) $module->getVar('dirname', 'n');
-        $this->title = (string) $module->getVar('name', 'n');
         $this->endpoint = Url::onSiteTarget($endpoint, '#');
         if (
             !self::validDirname($this->dirname) || !isset($pages['home']) || $this->endpoint === '#'
@@ -58,12 +58,39 @@ final class Workspace
         ) {
             throw new \InvalidArgumentException('A workspace requires a module directory, home page and local endpoint.');
         }
+        if (isset($pages['help'])) {
+            $current = Url::onSiteTarget($pages['help']['url'], '#');
+            $path = (string) parse_url($current, PHP_URL_PATH);
+            $coreHelp = (string) parse_url(self::helpUrl($module), PHP_URL_PATH);
+            if ($path === $coreHelp) {
+                $pages['help']['url'] = self::helpUrl($module);
+            }
+        }
+        $this->pages = $pages;
     }
 
     public static function canAdminister(\XoopsModule $module, ?\XoopsUser $user): bool
     {
         $id = (int) $module->getVar('mid');
         return $user !== null && $id > 0 && $module->isactive() && $user->isAdmin($id);
+    }
+
+    /** Return the System help overview for the module. */
+    public static function helpUrl(\XoopsModule $module): string
+    {
+        return XOOPS_URL . '/modules/system/help.php?mid=' . (int) $module->getVar('mid') . '&page=help';
+    }
+
+    /** Wrap the trusted result of XMF Admin::renderAbout() for either look. */
+    public static function about(string $html): string
+    {
+        return '<div class="mt-about">' . $html . '</div>';
+    }
+
+    /** Render an About page from trusted module metadata. */
+    public static function moduleAbout(\XoopsModule $module, string $paypal = ''): string
+    {
+        return \Xoops\ModuleTools\Internal\Presentation\ModuleAbout::render($module, $paypal);
     }
 
     private static function validDirname(string $dirname): bool
@@ -236,7 +263,6 @@ final class Workspace
         $keys = $this->navigation($active);
         $pinned = array_values(array_intersect(['about', 'help'], $keys));
         $tabs = array_diff($keys, $pinned);
-        $admin = $escape(XOOPS_URL . '/admin.php');
         $html .= '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/fontawesome.min.css') . '">'
             . '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/solid.min.css') . '">'
             . '<link rel="stylesheet" href="' . $endpoint . '?asset=style">';
@@ -253,14 +279,12 @@ final class Workspace
         ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         $html .= '<section class="mt-admin" data-search="' . $endpoint . '?search=1" data-shortcuts="'
             . (int) $this->shortcuts . '" data-messages="' . $escape($messages)
-            . '">' . $this->coreLinks() . '<header class="mt-heading"><div><nav aria-label="' . $this->text('BREADCRUMB') . '">'
-            . '<a href="' . $admin . '">' . $this->text('CONTROL_PANEL') . '</a> <span aria-hidden="true">›</span> '
-            . '<a href="' . $escape(Url::onSiteTarget($this->pages['home']['url'], '#')) . '">' . $escape($this->title) . '</a></nav>'
-            . '<h1 dir="auto">' . $escape($heading) . '</h1>';
+            . '"><h1 class="mt-visually-hidden" dir="auto">' . $escape($heading) . '</h1>';
         if ($description !== '') {
-            $html .= '<p dir="auto">' . $escape($description) . '</p>';
+            $html .= '<p class="mt-visually-hidden" dir="auto">' . $escape($description) . '</p>';
         }
-        $html .= '</div><div class="mt-actions"><button type="button" class="mt-button" data-palette-open>'
+        $html .= '<header class="mt-topbar">' . $this->coreLinks()
+            . '<div class="mt-top-actions"><button type="button" class="mt-button" data-palette-open>'
             . AdminPresentation::icon('magnifying-glass') . ' ' . $this->text('SEARCH') . ' <kbd>Ctrl+K</kbd></button>';
         foreach ($actions as $action) {
             $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
@@ -329,10 +353,10 @@ final class Workspace
      * Render provider-supplied links, counts, recent records, and health.
      * @param list<RecordLink> $attention A link with a count can place it in its label using {count}.
      * @param array<string, int> $numbers
-     * @param list<Activity> $activity
+     * @param list<Activity>|null $activity
      * @param string $healthHtml Trusted HTML written as given. The caller must escape all user-supplied content.
      */
-    public function home(array $attention, array $numbers, array $activity, string $healthHtml): string
+    public function home(array $attention, array $numbers, ?array $activity, string $healthHtml): string
     {
         $html = '';
         $escape = HtmlBuilder::escape(...);
@@ -342,9 +366,12 @@ final class Workspace
         foreach ($numbers as $label => $number) {
             $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
         }
-        $html .= '</div></section><section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>';
-        $html .= $this->activity($activity);
-        $html .= '</section></div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
+        $html .= '</div></section>';
+        if ($activity !== null) {
+            $html .= '<section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>'
+                . $this->activity($activity) . '</section>';
+        }
+        $html .= '</div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
             . $healthHtml . '</section><section class="mt-panel"><h2 dir="auto">' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
         foreach ($this->pages as $page) {
             $html .= AdminPresentation::link($page);

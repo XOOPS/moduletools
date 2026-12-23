@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [1.12.0] — 2026-12-23
+
+- Compact the shared workspace header, tabs, table toolbar and desktop rows while preserving touch targets.
+- Add opt-in server sorting and named action columns to resource lists, also by related names and available actions.
+- Make the donation button stand out and the block administration fields compact.
+- Share styling for legacy admin forms, tables and About pages, and link the Help tab to the overview.
+- Render About from module metadata, with an optional donation form, source link and safe changelog.
+- Give resource titles the available column space and expose the full text of compact cells.
+- Add `Admin\ModuleWorkspace` to connect existing admin controllers, lists and Smarty views to the shared workspace.
+- Allow multiplexed admin controllers to select their declared workspace tab.
+- Show the permissions page of XMF 1.6.0 in the workspace colors. Modules that use this page require XMF 1.6.0 themselves.
+- Add a shared workspace Tools page and allow dashboards to omit recent activity.
+- Keep Classic administration forms and legacy tables within the viewport.
+- Take the page-size and upload-folder labels from the language files, so that they can be translated.
+- Allow resource-list actions with the optional `post` key to change data through a token-protected button.
+- Public API 1.9.0 adds resource sorting and shared About and Help entry points.
+
 ## [1.11.0] — 2026-12-21
 
 - Add the shared module admin workspace, localized resource lists, admin preferences, and command search.

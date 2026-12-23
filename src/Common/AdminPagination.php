@@ -8,6 +8,7 @@ use Composer\InstalledVersions;
 use Xmf\Request;
 use Xoops\Helpers\Utility\Data;
 use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 use Xoops\SmartyExtensions\Extension\NavigationExtension;
 
 /** List settings and offset pagination for administrative tables. */
@@ -55,7 +56,7 @@ final class AdminPagination
     public static function control(string $action, array $filters, int $limit, int $default): string
     {
         [$path, $fragment, $filters] = self::splitAction($action, $filters);
-        $label = defined('_ROWS') ? (string) constant('_ROWS') : 'Rows per page';
+        $label = defined('_ROWS') ? (string) constant('_ROWS') : AdminPresentation::label('', 'ROWS_PER_PAGE');
         $submit = defined('_SUBMIT') ? (string) constant('_SUBMIT') : 'Submit';
         $html = '<form class="xo-admin-page-size" method="get" action="' . HtmlBuilder::escape($path . $fragment) . '">';
         foreach (explode('&', Data::toQueryString($filters)) as $pair) {

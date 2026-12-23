@@ -12,7 +12,7 @@ index aff6f98..7aab580 100644
    },
    "suggest": {
 diff --git a/composer.lock b/composer.lock
-index 0a8ae80..dcc53ee 100644
+index ba49112..ce878f9 100644
 --- a/composer.lock
 +++ b/composer.lock
 @@ -4,7 +4,7 @@
@@ -218,7 +218,7 @@ index 0a8ae80..dcc53ee 100644
          },
          {
              "name": "xoops/xmf",
-@@ -3096,6 +3213,7 @@
+@@ -3106,6 +3223,7 @@
      "aliases": [],
      "minimum-stability": "alpha",
      "stability-flags": {

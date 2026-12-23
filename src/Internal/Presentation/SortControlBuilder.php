@@ -19,14 +19,24 @@ final class SortControlBuilder
     ): SortControlResult {
         $ascendingIcon  = $requestedSort === $currentSort && 'asc' === $currentOrder ? 'selasc.png' : 'asc.png';
         $descendingIcon = $requestedSort === $currentSort && 'desc' === $currentOrder ? 'seldesc.png' : 'desc.png';
-        $baseUrl = $scriptName . '?' . Data::toQueryString(['start' => $start, 'sort' => $requestedSort]) . '&order=';
 
         return new SortControlResult(
             formAction: $requestUri,
-            ascendingUrl: $baseUrl . 'asc',
-            descendingUrl: $baseUrl . 'desc',
+            ascendingUrl: self::url($scriptName, ['start' => $start], $requestedSort, 'asc'),
+            descendingUrl: self::url($scriptName, ['start' => $start], $requestedSort, 'desc'),
             ascendingIcon: $ascendingIcon,
             descendingIcon: $descendingIcon,
         );
+    }
+
+    /** @param array<string, mixed> $parameters */
+    public static function url(string $target, array $parameters, string $column, string $order): string
+    {
+        [$route, $fragment] = array_pad(explode('#', $target, 2), 2, null);
+        [$path, $query] = array_pad(explode('?', $route, 2), 2, '');
+        parse_str($query, $fixed);
+        $parameters = array_replace($fixed, $parameters, ['sort' => $column, 'order' => $order]);
+        return $path . '?' . Data::toQueryString($parameters)
+            . ($fragment === null ? '' : '#' . $fragment);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Common;
 
 use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 use Xoops\ModuleTools\Internal\PathContainment;
 
 /** The upload directories declared by a module, with the shared admin actions. */
@@ -66,7 +67,7 @@ final class ConfiguredUploadFolders
         }
 
         $html = '<fieldset class="xo-admin-upload-folders"><legend>'
-            . HtmlBuilder::escape(defined('_AM_SYSTEM_UPLOAD_PATH') ? (string) constant('_AM_SYSTEM_UPLOAD_PATH') : 'Upload folders')
+            . HtmlBuilder::escape(defined('_AM_SYSTEM_UPLOAD_PATH') ? (string) constant('_AM_SYSTEM_UPLOAD_PATH') : AdminPresentation::label('', 'UPLOAD_FOLDERS'))
             . '</legend><ul>';
         $root = rtrim(XOOPS_UPLOAD_PATH, '/\\');
         foreach (array_unique($this->paths) as $path) {

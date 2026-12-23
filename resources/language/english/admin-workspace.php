@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 foreach ([
+    'TOOLS' => 'Tools',
+    'SAMPLE_DATA' => 'Sample data',
+    'UPLOAD_FOLDERS' => 'Upload folders',
     'BREADCRUMB' => 'Breadcrumb',
     'CONTROL_PANEL' => 'Control panel',
     'SEARCH' => 'Search',
@@ -65,6 +68,7 @@ foreach ([
     'ACTION_FOR_ROW' => '%1$s: %2$s',
     'UNAVAILABLE' => 'Unavailable for this record.',
     'NO_RECORDS' => 'No matching records.',
+    'ROWS_PER_PAGE' => 'Rows per page',
     'SEARCHING' => 'Searching…',
     'NO_MATCHES' => 'No matches.',
     'SEARCH_UNAVAILABLE' => 'Search is unavailable.',
@@ -72,6 +76,18 @@ foreach ([
     'NO_CHANGES' => 'No unsaved changes',
     'UNSAVED_CHANGES' => 'Unsaved changes',
     'SAVE' => 'Save',
+    'ABOUT_INFO' => 'Module info',
+    'ABOUT_DESCRIPTION' => 'Description',
+    'ABOUT_UPDATED' => 'Updated',
+    'ABOUT_STATUS' => 'Status',
+    'ABOUT_WEBSITE' => 'Website',
+    'ABOUT_SUPPORT' => 'Support',
+    'ABOUT_SOURCE' => 'Source code',
+    'ABOUT_CHANGELOG' => 'Change log',
+    'ABOUT_NO_CHANGELOG' => 'No change log available.',
+    'ABOUT_DONATE_SUPPORT' => 'Support this module',
+    'ABOUT_AMOUNT' => 'Donation amount in USD',
+    'ABOUT_DONATE' => 'Donate',
     'SHORTCUT_HELP_TITLE' => 'Keyboard shortcuts',
     'SHORTCUT_HELP' => 'Press J or K to move between rows and X to select a row. Available action keys appear in the action tooltips. Ctrl+K opens search when the editor does not handle it.',
 ] as $key => $label) {

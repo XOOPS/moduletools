@@ -156,7 +156,8 @@
             event.preventDefault();
             help.showModal();
         } else {
-            const action = [...row.querySelectorAll('[data-key]')].find(link => link.dataset.key === key);
+            const action = [...row.querySelectorAll('[data-key]')].find(link =>
+                link.dataset.key === key && (!link.closest('.mt-step') || link.closest('.mt-step').getClientRects().length));
             if (!action) return;
             event.preventDefault();
             if (action.matches('[aria-disabled]')) {
@@ -166,6 +167,20 @@
             }
         }
     });
+
+    // Titles that need a second line get a smaller font. Rows on narrow screens keep the normal size.
+    const titles = [...root.querySelectorAll('.mt-table .mt-row-title')];
+    if (titles.length) {
+        let width = 0;
+        const fit = () => {
+            if (root.clientWidth === width) return;
+            width = root.clientWidth;
+            titles.forEach(title => title.classList.remove('mt-long-title'));
+            const wrapped = matchMedia('(min-width: 43rem)').matches ? titles.filter(title => title.getClientRects().length > 1) : [];
+            wrapped.forEach(title => title.classList.add('mt-long-title'));
+        };
+        document.fonts.ready.then(() => new ResizeObserver(fit).observe(root));
+    }
 
     for (const frame of root.querySelectorAll('.mt-form-frame')) {
         const form = frame.querySelector('form');

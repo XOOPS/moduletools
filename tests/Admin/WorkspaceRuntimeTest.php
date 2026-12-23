@@ -68,6 +68,26 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame(['saved' => false, 'message' => 'Permission denied.'], $result['siteApply']);
     }
 
+    public function testRowThumbnailsStayInsideTheSiteOnASubdirectoryInstall(): void
+    {
+        $accepted = [
+            'same-site upload' => 'http://localhost:8181/site/uploads/demo/thumb.jpg',
+            'relative upload' => 'uploads/demo/thumb.jpg',
+            'root-relative upload' => '/site/uploads/demo/thumb.jpg',
+            'escaped filename and query' => '/site/uploads/demo/cover%20photo.jpg?v=1&amp;size=48',
+        ];
+        $rendered = $this->decode('thumbnails');
+        self::assertCount(21, $rendered);
+        foreach ($rendered as $name => $html) {
+            self::assertStringContainsString('class="mt-row-title" href="edit.php?id=1"', $html, $name);
+            if (isset($accepted[$name])) {
+                self::assertStringContainsString('<img class="mt-row-thumbnail" src="' . $accepted[$name] . '"', $html, $name);
+            } else {
+                self::assertStringNotContainsString('<img', $html, $name);
+            }
+        }
+    }
+
     public function testSiteAppearanceChangesOnlyOnValidPostAndOnlyWithThePreference(): void
     {
         $result = $this->decode('tokens');
@@ -177,6 +197,13 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertSame('Pack Searching…', $messages['searching']);
     }
 
+    public function testDashboardCanOmitActivity(): void
+    {
+        $html = $this->runFixture('no-activity-section');
+        self::assertStringNotContainsString('mt-activity', $html);
+        self::assertStringContainsString('mt-home', $html);
+    }
+
     public function testStyleAssetScopesBootstrapAndVersionsItsResponse(): void
     {
         $result = $this->decode('asset');
@@ -188,6 +215,34 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertNotSame($asset['etag'], $result['updatedEtag']);
         self::assertStringContainsString('.mt-classic', $result['classic']['body']);
         self::assertStringNotContainsString('bootstrap', $result['classic']['body']);
+    }
+
+    public function testCompactHeaderKeepsAccessibleHeadingActionsAndHelpOverview(): void
+    {
+        $html = $this->runFixture('compact-open');
+        self::assertStringContainsString('<h1 class="mt-visually-hidden" dir="auto">Articles &lt;all&gt;</h1>', $html);
+        self::assertStringNotContainsString('Breadcrumb', $html);
+        self::assertMatchesRegularExpression('/<header class="mt-topbar">.*data-palette-open.*Add article.*<\/header>.*mt-tabs/s', $html);
+        self::assertStringContainsString('aria-current="page"', $html);
+        self::assertStringContainsString('help.php?mid=2&amp;page=help', $html);
+    }
+
+    public function testSortUsesDeclaredFieldsAndStableIdOrder(): void
+    {
+        $result = $this->decode('sorting');
+        self::assertSame(['columns' => ['title', 'category'], 'column' => 'category', 'order' => 'desc'], $result['active']);
+        self::assertSame(['sort' => 'c.name DESC, id', 'order' => 'DESC'], $result['criteria']);
+        self::assertSame('title', $result['default']['column']);
+        self::assertSame(['sort' => 'title ASC, id', 'order' => 'ASC'], $result['fallback']);
+        self::assertSame(['sort' => 'id', 'order' => 'DESC'], $result['id']);
+    }
+
+    public function testRecordsOrderPagesByTheShownName(): void
+    {
+        self::assertSame(
+            ['first' => [3, 2], 'second' => [4, 1], 'desc' => [1, 4, 2, 3], 'past' => []],
+            $this->decode('records'),
+        );
     }
 
     private function declaration(string $module, string $source): void

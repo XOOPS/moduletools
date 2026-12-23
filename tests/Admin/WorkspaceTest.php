@@ -6,12 +6,57 @@ namespace Xoops\ModuleTools\Tests\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Xmf\Module\Helper;
+use Xoops\ModuleTools\Admin\ModuleWorkspace;
 use Xoops\ModuleTools\Admin\ResourceList;
 use Xoops\ModuleTools\Admin\Workspace;
 use Xoops\ModuleTools\Common\StandardConfig;
 
 final class WorkspaceTest extends TestCase
 {
+    public function testModuleAboutEscapesMetadataAndOmitsUnavailableRows(): void
+    {
+        $module = $this->aboutModule([
+            'name' => 'Example <module>', 'description' => 'Sample & demo',
+            'module_website_url' => 'javascript:alert(1)', 'support_url' => 'example.org/support',
+            'module_github_repository' => '',
+        ]);
+        $html = Workspace::moduleAbout($module);
+        self::assertStringContainsString('Example &lt;module&gt;', $html);
+        self::assertStringContainsString('Sample &amp; demo', $html);
+        self::assertStringContainsString('href="https://example.org/support"', $html);
+        self::assertStringContainsString('No change log available.', $html);
+        self::assertStringNotContainsString('<dt>Website</dt>', $html);
+        self::assertStringNotContainsString('<dt>Status</dt>', $html);
+        self::assertStringNotContainsString('<dt>Source code</dt>', $html);
+        self::assertStringNotContainsString('<form', $html);
+
+        $published = $this->aboutModule(['module_github_repository' => 'example/project']);
+        $html = Workspace::moduleAbout($published, 'team@example.org');
+        self::assertStringContainsString('href="https://github.com/example/project"', $html);
+        self::assertStringContainsString('name="business" value="team@example.org"', $html);
+        self::assertStringContainsString('type="number" name="amount"', $html);
+    }
+
+    private function aboutModule(array $info): \XoopsModule
+    {
+        return new class ($info) extends \XoopsModule {
+            public function __construct(private readonly array $info)
+            {
+                parent::__construct('example');
+            }
+
+            public function getInfo($name = null): mixed
+            {
+                return $name === null ? $this->info : ($this->info[$name] ?? null);
+            }
+
+            public function getStatus(): string
+            {
+                return '';
+            }
+        };
+    }
+
     public function testLinkIsolatesTheCountAndEscapesTheLabel(): void
     {
         $html = \Xoops\ModuleTools\Internal\AdminPresentation::link([
@@ -36,6 +81,36 @@ final class WorkspaceTest extends TestCase
             ->willReturnOnConsecutiveCalls(null, 'classic');
         self::assertTrue(Workspace::isModern($helper));
         self::assertFalse(Workspace::isModern($helper));
+    }
+
+    public function testModuleWorkspaceUsesModuleMetadataAndSavedLook(): void
+    {
+        $helper = $this->createMock(Helper::class);
+        $helper->method('getModule')->willReturn(new class extends \XoopsModule {
+            public function getVar(string $key, ?string $format = null): ?string
+            {
+                return match ($key) {
+                    'mid' => '2',
+                    'dirname' => 'example',
+                    default => null,
+                };
+            }
+
+            public function isactive($format = ''): bool
+            {
+                return true;
+            }
+        });
+        $helper->method('getConfig')->willReturnMap([
+            ['admin_dashboard_style', 'classic'],
+            ['admin_shortcuts', false],
+        ]);
+        $helper->method('url')->with('admin/workspace-tools.php')->willReturn('/modules/example/admin/workspace-tools.php');
+
+        $workspace = new ModuleWorkspace($helper, new \XoopsUser(true), [
+            'home' => ['label' => 'Home', 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house'],
+        ]);
+        self::assertFalse($workspace->modern());
     }
 
     public function testDeveloperToolsPreferenceDefaultsOff(): void
@@ -100,6 +175,37 @@ final class WorkspaceTest extends TestCase
         self::assertStringContainsString('aria-label="View: Published"', $output);
     }
 
+    public function testPostRowActionsPostTheirValuesWithTheListToken(): void
+    {
+        $view = [
+            'url' => 'list.php', 'filters' => [], 'size' => '', 'paging' => '', 'summary' => '2',
+            'shortcuts' => true, 'columns' => ['title' => 'Item'],
+            'actions' => ['item' => [
+                'edit' => ['label' => 'Edit', 'icon' => 'pen'],
+                'copy' => ['label' => 'Copy', 'icon' => 'copy', 'key' => 'c', 'post' => true],
+            ]],
+            'postToken' => '<input type="hidden" name="token" id="token" value="t">',
+            'rows' => [
+                ['title' => 'First', 'url' => 'edit.php?id=1', 'actions' => ['edit' => 'edit.php?id=1', 'copy' => 'item.php?op=copy&id=1&title=a%26b']],
+                ['title' => 'Second', 'url' => 'edit.php?id=2', 'actions' => ['edit' => 'edit.php?id=2']],
+            ],
+        ];
+        $first = ResourceList::render($view);
+        self::assertStringContainsString(
+            '<form class="mt-post-action" method="post" action="item.php?op=copy&amp;id=1&amp;title=a%26b">'
+            . '<input type="hidden" name="token" value="t"><input type="hidden" name="op" value="copy">'
+            . '<input type="hidden" name="id" value="1"><input type="hidden" name="title" value="a&amp;b">'
+            . '<button type="submit" class="mt-icon-action" aria-label="Copy: First"',
+            $first,
+        );
+        self::assertStringNotContainsString('href="item.php', $first);
+        self::assertStringContainsString('aria-label="Copy: Second" title="Copy: Second (C). Unavailable for this record."', $first);
+
+        unset($view['postToken']);
+        $this->expectException(\InvalidArgumentException::class);
+        ResourceList::render($view);
+    }
+
     public function testBulkSelectionRequiresIntegerRowIds(): void
     {
         $view = [
@@ -138,5 +244,62 @@ final class WorkspaceTest extends TestCase
         self::assertStringContainsString('type="hidden" name="tag[]" value="&lt;example&gt;"', $html);
         self::assertStringNotContainsString('type="hidden" name="q"', $html);
         self::assertStringNotContainsString('type="hidden" name="state"', $html);
+    }
+
+    public function testSortableHeadersKeepFiltersAndPageSizeAndResetOffset(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php?op=list&start=40#items', 'query' => 'A & B',
+            'columns' => ['title' => 'Title', 'status' => 'State'],
+            'filters' => [
+                'state' => ['label' => 'State', 'options' => ['review' => 'In review'], 'value' => 'review'],
+                'sort' => ['label' => 'Sort by', 'options' => ['title' => 'Title'], 'value' => 'title'],
+            ],
+            'sorting' => ['columns' => ['title'], 'column' => 'title', 'order' => 'asc', 'rows' => 20],
+            'rows' => [], 'actions' => [], 'size' => '<form class="size"></form>', 'paging' => '',
+            'shortcuts' => false, 'summary' => '',
+        ]);
+
+        self::assertStringContainsString('aria-sort="ascending"', $html);
+        self::assertStringContainsString('fa-arrow-up', $html);
+        self::assertStringContainsString(
+            'items.php?op=list&amp;start=0&amp;q=A%20%26%20B&amp;state=review&amp;rows=20&amp;sort=title&amp;order=desc#items',
+            $html,
+        );
+        self::assertStringNotContainsString('Sort by', $html);
+        self::assertStringContainsString('<th scope="col">State</th>', $html);
+        self::assertMatchesRegularExpression('/<div class="mt-toolbar">.*mt-filters.*class="size".*<\/div><\/div>/s', $html);
+    }
+
+    public function testStepHeadingSortsWhenDeclared(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php', 'columns' => ['title' => 'Title'], 'filters' => [],
+            'steps' => ['approve' => ['label' => 'Approve', 'icon' => 'check'], 'reject' => ['label' => 'Reject', 'icon' => 'xmark']],
+            'sorting' => ['columns' => ['approve'], 'column' => 'approve', 'order' => 'asc'],
+            'rows' => [], 'actions' => [], 'size' => '', 'paging' => '', 'shortcuts' => false, 'summary' => '',
+        ]);
+
+        self::assertStringContainsString('<th scope="col" class="mt-sort-column mt-step" aria-sort="ascending">', $html);
+        self::assertStringContainsString('sort=approve&amp;order=desc', $html);
+        self::assertStringContainsString('<th scope="col" class="mt-step">Reject</th>', $html);
+    }
+
+    public function testStepsStayInDesktopColumnsAndMobileMenuWithDisabledReason(): void
+    {
+        $html = ResourceList::render([
+            'url' => 'items.php', 'columns' => ['title' => 'Title'], 'filters' => [],
+            'steps' => ['approve' => ['label' => 'Approve', 'icon' => 'check', 'key' => 'a']],
+            'rows' => [['title' => 'Example <item>', 'url' => 'items.php?id=1', 'actions' => [],
+                'unavailable' => ['approve' => 'Already approved.']]],
+            'actions' => [], 'size' => '', 'paging' => '', 'shortcuts' => true, 'summary' => '',
+        ]);
+
+        self::assertMatchesRegularExpression('/<th scope="col" class="mt-step">Approve<\/th>.*<th scope="col" class="mt-row-actions">/s', $html);
+        self::assertStringContainsString('class="mt-action-group mt-mobile-steps"', $html);
+        self::assertSame(2, substr_count($html, 'Already approved.'));
+        self::assertStringContainsString('<span class="mt-step-label" aria-hidden="true">Approve</span>', $html);
+        self::assertStringNotContainsString('Example <item>', $html);
+        self::assertStringContainsString('title="Example &lt;item&gt;"', $html);
     }
 }
