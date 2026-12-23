@@ -155,7 +155,8 @@
 }
 .mt-admin .mt-activity-action > span { font-weight: 700; }
 @container (max-width: 46rem) {
-    .mt-admin .mt-activity { grid-template-columns: max-content minmax(0, 1fr); }
+    .mt-admin .mt-activity { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
+    .mt-admin .mt-activity-row > span { white-space: normal; }
     .mt-admin .mt-activity-action { grid-column: 1 / -1; }
 }
 .mt-admin .mt-numbers,.mt-admin .mt-page-grid,.mt-admin .mt-tools { display: grid; gap: .55rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
