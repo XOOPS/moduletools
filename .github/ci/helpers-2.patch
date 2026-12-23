@@ -8,7 +8,7 @@ index aff6f98..7aab580 100644
      "symfony/yaml": "^6.0 || ^7.0",
 -    "xoops/helpers": "^1.2 || ^2.0",
 +    "xoops/helpers": "2.0.x-dev",
-     "xoops/xmf": "^1.4.2"
+     "xoops/xmf": "^1.6.0"
    },
    "suggest": {
 diff --git a/composer.lock b/composer.lock

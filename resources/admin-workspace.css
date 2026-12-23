@@ -447,3 +447,30 @@
         overflow-x: auto;
     }
 }
+
+/* The XMF permissions page uses the workspace colors. */
+.mt-admin .xmfwb {
+    --wb-accent: var(--mt-accent);
+    --wb-accent-soft: var(--mt-selected);
+    --wb-border: var(--mt-border);
+    --wb-surface: var(--mt-surface);
+    --wb-subtle: var(--mt-bg);
+    --wb-text: var(--mt-text);
+    --wb-muted: var(--mt-muted);
+    --wb-head: var(--mt-head);
+    --wb-head-text: var(--mt-text);
+    font-size: inherit;
+}
+.mt-admin .xmfwb-tabs { flex-wrap: wrap; }
+.mt-admin .xmfwb-grid :is(th, td) { padding-block: .3rem; }
+.mt-admin .xmfwb-grid thead th { font-size: .82rem; letter-spacing: 0; text-transform: none; }
+.mt-admin .xmfwb :is(.xmfwb-tab[aria-selected="true"], .xmfwb-btn--primary) { background: var(--mt-accent); color: var(--mt-on-accent); }
+:where([data-bs-theme="dark"], [data-theme="dark"], .dark-mode, .dark) .mt-admin .xmfwb {
+    --wb-changed: #4a3a12;
+    --wb-changed-line: #d9a441;
+}
+@container (max-width: 43rem) {
+    .mt-admin .xmfwb-copy { flex-wrap: wrap; }
+    .mt-admin .xmfwb-copy select { max-inline-size: 100%; }
+    .mt-admin .xmfwb-grid tbody th { white-space: normal; min-inline-size: 8rem; }
+}
