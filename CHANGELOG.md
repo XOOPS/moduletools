@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [Unreleased]
+
+- The start page no longer lists all pages; the tabs do that.
+- The start page shows "Key numbers" only when a module supplies some.
+
 ## [1.12.0] — 2026-12-23
 
 - Compact the shared workspace header, tabs, table toolbar and desktop rows while preserving touch targets.

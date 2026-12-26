@@ -39,7 +39,6 @@ foreach ([
     'ACTIVITY_REVIEW' => 'Needs review',
     'NO_ACTIVITY' => 'No recent activity.',
     'HEALTH' => 'Health',
-    'ALL_PAGES' => 'All pages',
     'LOOK' => 'Admin look',
     'LOOK_DESC' => 'Modern uses the module workspace. Classic uses the standard XOOPS administration layout.',
     'LOOK_ALL' => 'Use this look for every module',
