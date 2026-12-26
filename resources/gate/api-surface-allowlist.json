@@ -119,6 +119,14 @@
         "symbols/Xoops\\ModuleTools\\Admin\\ModuleWorkspace:added",
         "symbols/Xoops\\ModuleTools\\Admin\\ResourceList:added",
         "symbols/Xoops\\ModuleTools\\Admin\\Workspace:added",
-        "symbols/Xoops\\ModuleTools\\Common\\TestdataButtons/methods/renderHtml/parameters/2:added"
+        "symbols/Xoops\\ModuleTools\\Common\\TestdataButtons/methods/renderHtml/parameters/2:added",
+        "symbols/Xoops\\ModuleTools\\Records\\AdminPage:added",
+        "symbols/Xoops\\ModuleTools\\Records\\Field:added",
+        "symbols/Xoops\\ModuleTools\\Records\\ModuleHelper:added",
+        "symbols/Xoops\\ModuleTools\\Records\\PublicPage:added",
+        "symbols/Xoops\\ModuleTools\\Records\\Record:added",
+        "symbols/Xoops\\ModuleTools\\Records\\RecordHandler:added",
+        "symbols/Xoops\\ModuleTools\\Records\\Rules:added",
+        "symbols/Xoops\\ModuleTools\\Records\\TableUpdate:added"
     ]
 }

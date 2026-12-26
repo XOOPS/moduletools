@@ -22146,6 +22146,3735 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::about()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::endpoint()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::home()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::permissions()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\AdminPage::records()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$default",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$label",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$length",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$limits",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$link",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$list",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$minLength",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$name",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$nullable",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$options",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$pattern",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$public",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$range",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$required",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$role",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$type",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$visible",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$waiting",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::$write",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::isAutomatic()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Field::isText()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::COMMENTED",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::DIRNAME",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::FIRST_READERS",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::LINK_TABLES",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::PERSONAL",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::PUBLIC_PAGES",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::RECORDS",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::allows()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::className()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::getHandler()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::getInstance()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::installed()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::loadLanguage()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::loadTexts()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::uninstalled()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::updated()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::commentedTitle()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::overview()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::own()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::records()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::show()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\PublicPage::showsRecord()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::author()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::card()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::fields()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::fileUrl()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::helper()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::key()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::label()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::name()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::pageUrl()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::prepareForm()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::publicRole()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::shortName()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::show()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::showDatesInForm()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::table()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::titleField()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Record::withRole()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::$isForm",
+            "kind": "property",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::approve()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::countView()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::countWaiting()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::delete()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::helper()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::insert()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::isOpen()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::isPersonal()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::isVisible()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::linkedFrom()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::mostRead()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::options()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::publicTitle()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::readField()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::record()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::reviewField()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::rules()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::sort()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::titles()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::visible()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::check()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::control()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::deleted()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::list()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::lock()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::page()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::posted()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\Rules::saved()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate::created()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate::isComplete()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate::messages()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\TableUpdate::run()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Testdata\\ColumnInfo",
             "kind": "type",
             "disposition": "retain-compat",

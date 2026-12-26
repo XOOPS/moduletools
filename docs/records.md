@@ -1,0 +1,94 @@
+# Records: pages, forms and rights from a description of the tables
+
+Since 1.13.0 (API 1.10.0). For modules on XOOPS 2.8.0 with XMF 1.6.0 or later.
+
+A module describes each table once, in a class. `Xoops\ModuleTools\Records` then gives it:
+
+- administration pages: overview, lists with filters, forms, deletion, reviews, permissions
+- public pages: overview, lists, one record with everything that links to it, forms for members
+- checks before saving: required, length, range, pattern, fixed values, existing links, order of two dates
+- rights to view, submit, edit and delete, for groups and for single users
+- an update that adds new tables, columns and indexes, and takes the values of renamed columns along
+
+ModuleCreator writes such modules. They can be written by hand as well.
+
+## The smallest module
+
+`class/Helper.php` names the records and their pages:
+
+```php
+namespace XoopsModules\Kitchen;
+
+final class Helper extends \Xoops\ModuleTools\Records\ModuleHelper
+{
+    public const DIRNAME = 'kitchen';
+    public const RECORDS = ['recipe' => 'Recipe'];           // page in admin/ => class
+    public const PUBLIC_PAGES = ['Recipe' => 'recipe.php'];  // class => page
+    public const FIRST_READERS = ['Recipe' => [XOOPS_GROUP_ADMIN, XOOPS_GROUP_USERS, XOOPS_GROUP_ANONYMOUS]];
+}
+```
+
+`class/Recipe.php` describes the table, and `class/RecipeHandler.php` finds and saves its records:
+
+```php
+final class Recipe extends Record
+{
+    public static function table(): string { return 'kitchen_recipe'; }
+    public static function key(): string { return 'id'; }
+    public static function titleField(): string { return 'name'; }
+    public static function label(): string { return _CO_KITCHEN_RECIPE; }
+
+    public static function fields(): array
+    {
+        return [
+            'name' => new Field('name', 'text', _CO_KITCHEN_NAME, role: 'title', required: true, length: 100),
+            'steps' => new Field('steps', 'longtext', _CO_KITCHEN_STEPS, role: 'text'),
+        ];
+    }
+}
+
+final class RecipeHandler extends RecordHandler
+{
+    public function __construct(\XoopsDatabase $db)
+    {
+        parent::__construct($db, Recipe::class);
+    }
+}
+```
+
+A page is then three lines:
+
+```php
+$page = new \Xoops\ModuleTools\Records\PublicPage(Helper::getInstance());
+$GLOBALS['xoopsOption']['template_main'] = $page->records('Recipe');
+require XOOPS_ROOT_PATH . '/header.php';
+$page->show($GLOBALS['xoopsTpl']);
+```
+
+The templates belong to the module: `<dirname>_index.tpl`, `_list`, `_show`, `_form`, `_delete`, `_own` and `_menu`.
+They get one variable with the name of the module folder.
+
+## Rules of your own
+
+What no description can say goes into `class/Own/<Record>Rules.php`, a class that extends `Records\Rules`.
+Replace only the methods you need: `check()` refuses, `lock()` lets people save one after the other, `saved()` and
+`deleted()` react, `page()` and `list()` add to the public pages, `control()` and `posted()` bring an own form element.
+
+## Install, update, uninstall
+
+```php
+Helper::getInstance()->installed($module);    // first rights
+Helper::getInstance()->updated($module);      // compares the database with sql/mysql.sql
+Helper::getInstance()->uninstalled($module);  // rules for single users
+```
+
+`Records\TableUpdate` can be used alone by any module. It never deletes a column, and it reports what a person has to decide.
+
+## Texts
+
+Texts that all modules share, such as "Saved.", are in `resources/language/english/records.php`. A language pack translates
+them once in `language/<language>/moduletools/records.php`. Labels of tables and fields stay in the module.
+
+## What is public API
+
+The classes in `Xoops\ModuleTools\Records`. Everything in `Internal\Records` may change.

@@ -48,6 +48,9 @@ Until it is announced, the period is open-ended and nothing is removed.
 
 ## Versioning
 
+ModuleTools 1.13.0 provides API 1.10.0. Consumers using `Records` classes should request
+`minimumApiVersion: '1.10.0'`; they also need XOOPS 2.8.0 and XMF 1.6.0.
+
 ModuleTools 1.9.0 provides API 1.4.0. Consumers using `Common\TestdataSample::dataSets()`,
 `Common\TestdataSample::generateData()` or the new `Testdata` classes should request
 `minimumApiVersion: '1.4.0'` in `ConsumerRuntime::guard()`. Generation also requires

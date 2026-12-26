@@ -44,6 +44,16 @@ $decisions['Admin\\ModuleWorkspace'] = $compat([
     'notes'              => 'Control-panel integration for module controllers and their existing templates.',
 ]);
 
+foreach (['AdminPage', 'Field', 'ModuleHelper', 'PublicPage', 'Record', 'RecordHandler', 'Rules', 'TableUpdate'] as $symbol) {
+    $decisions['Records\\' . $symbol] = $compat([
+        'coupling'           => ['xoops-runtime', 'presentation-html'],
+        'qualifier'          => 'shared-module-base',
+        'introduced_version' => '1.13.0',
+        'parity_test'        => 'tests/Records',
+        'notes'              => 'Base of modules whose tables are described by classes; ModuleCreator writes such modules.',
+    ]);
+}
+
 $decisions['Admin\\Utility'] = $compat([
     'qualifier'          => 'legacy-collapsible-adapter',
     'coupling'           => ['xoops-runtime', 'presentation-html'],

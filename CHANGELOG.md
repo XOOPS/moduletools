@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [1.13.0] — Unreleased
+
+- Add `Records`: administration pages, public pages, forms, checks and rights for modules that describe their tables in
+  classes. Modules made by ModuleCreator use it instead of a copy of their own. See `docs/records.md`. Needs XOOPS 2.8.0
+  and XMF 1.6.0; other classes keep their requirements.
+- Add `Records\TableUpdate`: brings the tables of an installed module up to its SQL file. It adds tables, columns and
+  indexes, copies the values of renamed columns, and never deletes a column.
+- Add the catalog `records` with the texts that all these modules share.
+- Public API 1.10.0 adds the namespace `Records`.
+
 ## [1.12.0] — 2026-12-23
 
 - Compact the shared workspace header, tabs, table toolbar and desktop rows while preserving touch targets.
