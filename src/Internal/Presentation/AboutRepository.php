@@ -19,6 +19,7 @@ final class AboutRepository
         }
 
         $deadline = hrtime(true) + 2_000_000_000;
+        $asked = false;
         foreach (['XoopsModules27x', 'XoopsModules25x', 'XoopsModules'] as $organization) {
             $repository = $organization . '/' . $dirname;
             $key = 'moduletools_about_' . hash('sha256', XOOPS_URL . '|' . strtolower($repository));
@@ -29,10 +30,11 @@ final class AboutRepository
                     return '';
                 }
                 $status = self::lookup($repository, $remaining);
-                if ($status === 'failed' && $remaining < 1500) {
-                    // The answers before used up the time. They are stored, so the next visit has all of it.
+                if ($status === 'failed' && $asked) {
+                    // The answers before took a part of the time. They are stored, so the next visit has all of it.
                     return '';
                 }
+                $asked = true;
                 \XoopsCache::write($key, $status, (match ($status) {
                     'found' => 30, 'missing' => 7, default => 1,
                 }) * 86400);
