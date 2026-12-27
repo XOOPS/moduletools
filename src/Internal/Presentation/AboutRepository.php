@@ -14,39 +14,22 @@ final class AboutRepository
             $repository = $metadata['module_github_repository'];
             return is_string($repository) && self::valid($repository) ? 'https://github.com/' . $repository : '';
         }
-        if (!self::valid('XoopsModules27x/' . $dirname) || !class_exists(\XoopsCache::class)) {
+        // All modules of the project are in one organization. An author who works elsewhere names the repository.
+        $repository = 'XoopsModules/' . $dirname;
+        if (!self::valid($repository) || !class_exists(\XoopsCache::class)) {
             return '';
         }
 
-        $deadline = hrtime(true) + 2_000_000_000;
-        $asked = false;
-        foreach (['XoopsModules27x', 'XoopsModules25x', 'XoopsModules'] as $organization) {
-            $repository = $organization . '/' . $dirname;
-            $key = 'moduletools_about_' . hash('sha256', XOOPS_URL . '|' . strtolower($repository));
-            $status = \XoopsCache::read($key);
-            if (!in_array($status, ['found', 'missing', 'failed'], true)) {
-                $remaining = (int) floor(($deadline - hrtime(true)) / 1_000_000);
-                if ($remaining <= 0) {
-                    return '';
-                }
-                $status = self::lookup($repository, $remaining);
-                if ($status === 'failed' && $asked) {
-                    // The answers before took a part of the time. They are stored, so the next visit has all of it.
-                    return '';
-                }
-                $asked = true;
-                \XoopsCache::write($key, $status, (match ($status) {
-                    'found' => 30, 'missing' => 7, default => 1,
-                }) * 86400);
-            }
-            if ($status === 'found') {
-                return 'https://github.com/' . $repository;
-            }
-            if ($status === 'failed') {
-                return '';
-            }
+        $key = 'moduletools_about_' . hash('sha256', XOOPS_URL . '|' . strtolower($repository));
+        $status = \XoopsCache::read($key);
+        if (!in_array($status, ['found', 'missing', 'failed'], true)) {
+            $status = self::lookup($repository, 2000);
+            \XoopsCache::write($key, $status, (match ($status) {
+                'found' => 30, 'missing' => 7, default => 1,
+            }) * 86400);
         }
-        return '';
+
+        return $status === 'found' ? 'https://github.com/' . $repository : '';
     }
 
     private static function valid(string $repository): bool

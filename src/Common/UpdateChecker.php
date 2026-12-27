@@ -32,7 +32,7 @@ final class UpdateChecker
      *                                points at the latest release tag, so it is no longer read
      * @param string|null $repository GitHub "owner/repo"; defaults to the module's
      *                                `module_github_repository` manifest entry, then the older
-     *                                `github_repo`, then XoopsModules25x/{dirname}
+     *                                `github_repo`, then XoopsModules/{dirname}
      */
     public static function checkVerModule(\Xmf\Module\Helper $helper, ?string $source = 'github', ?string $default = 'master', ?string $repository = null): ?array
     {
@@ -58,7 +58,7 @@ final class UpdateChecker
             }
         }
         $repository ??= (\is_string($manifestRepository) && '' !== $manifestRepository ? $manifestRepository : null)
-        ?? 'XoopsModules25x/' . $moduleDirName;
+        ?? 'XoopsModules/' . $moduleDirName;
         if (1 !== \preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repository)) {
             return null;
         }
