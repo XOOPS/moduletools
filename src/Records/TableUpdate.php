@@ -66,6 +66,9 @@ final class TableUpdate
             preg_match_all(self::PART, $body, $parts, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
             $this->columns($table, array_filter($parts, static fn (array $part): bool => isset($part['name'])), $columns, $formerly[$name] ?? []);
             $this->indexes($table, array_filter($parts, static fn (array $part): bool => isset($part['index'])));
+            if (preg_match('/PRIMARY KEY\s*\([^)]*\)/', $body, $key) === 1 && !isset($this->rows('SHOW INDEX FROM `' . $table . '`', 'Key_name')['primary'])) {
+                $this->do("ALTER TABLE `{$table}` ADD {$key[0]}", sprintf(_CO_MTOOLS_RECORD_INDEX_ADDED, $table, 'PRIMARY'));
+            }
         }
     }
 
@@ -95,6 +98,9 @@ final class TableUpdate
                 }
             } elseif (!self::isSameType($definition, (string) $current['Type'])) {
                 $this->remains(sprintf(_CO_MTOOLS_RECORD_COLUMN_DIFFERS, $table, $name, (string) $current['Type']), "ALTER TABLE `{$table}` MODIFY `{$name}` {$definition}");
+            } elseif ($current['Null'] === 'NO' && preg_match('/\bNOT NULL\b/i', $definition) !== 1) {
+                // Records without this value could not be saved. The other way round does no harm.
+                $this->remains(sprintf(_CO_MTOOLS_RECORD_COLUMN_DIFFERS, $table, $name, $current['Type'] . ' NOT NULL'), "ALTER TABLE `{$table}` MODIFY `{$name}` {$definition}");
             }
             $previous = $name;
         }

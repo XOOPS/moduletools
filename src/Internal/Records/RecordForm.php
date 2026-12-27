@@ -48,9 +48,9 @@ final class RecordForm
         $isAllowed = false;
         $authorize = function (\XoopsObject $record) use ($mayStore, &$isAllowed): bool {
             assert($record instanceof Record);
-            $this->handler->linksBeforeForm = $this->isAdmin ? null : array_map(
-                static fn (Field $field): int => (int) $record->getVar($field->name, 'n'),
-                array_filter($record::fields(), static fn (Field $field): bool => $field->link !== ''),
+            $this->handler->valuesBeforeForm = $this->isAdmin ? null : array_map(
+                static fn (Field $field): string => (string) $record->getVar($field->name, 'n'),
+                $record::fields(),
             );
             $record->prepareForm($this->isAdmin);
             $this->record = $record;
@@ -63,7 +63,11 @@ final class RecordForm
             if ($controller->storeFromDefaultForm('', '', null, authorize: $authorize, userSide: true) !== false) {
                 return true;
             }
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $problem) {
+            if ($this->record !== null) {
+                // Not about the form: something failed while the record was saved, or after it.
+                throw $problem;
+            }
             // The form was open for too long. Show it again with the typed values.
             $record = $this->load(Request::getInt($this->handler->keyName, 0, 'POST'));
             if ($record !== null && $authorize($record)) {
@@ -73,7 +77,7 @@ final class RecordForm
             }
         } finally {
             $this->handler->isForm = false;
-            $this->handler->linksBeforeForm = null;
+            $this->handler->valuesBeforeForm = null;
         }
         if ($this->record !== null && $isAllowed) {
             $this->errors = $this->record->getErrors();

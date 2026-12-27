@@ -158,7 +158,7 @@ abstract class Record extends DynamicObject
     {
         $this->setVarInfo(static::titleField(), 'size', 80);
         foreach (static::fields() as $field) {
-            $isClosed = $field->write === 'staff' || ($field->write === 'new' && !$this->isNew());
+            $isClosed = $field->write === 'staff' || $field->role === 'owner' || ($field->write === 'new' && !$this->isNew());
             if (!$isAdmin && ($isClosed || ($field->link !== '' && !static::helper()->allows('view', $field->link)))) {
                 $this->hideFieldFromForm($field->name);
             } elseif ($field->visible !== [] && !$isAdmin) {

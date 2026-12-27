@@ -11213,7 +11213,7 @@
                     "type": "bool",
                     "default": "false"
                 },
-                "linksBeforeForm": {
+                "valuesBeforeForm": {
                     "static": false,
                     "readonly": false,
                     "type": "?array",

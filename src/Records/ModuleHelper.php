@@ -135,7 +135,14 @@ abstract class ModuleHelper extends \Xmf\Module\Helper
     public function updated(\XoopsModule $module, array $formerly = []): bool
     {
         $update = new TableUpdate(\XoopsDatabaseFactory::getDatabaseConnection());
-        $update->run((string) file_get_contents($this->path('sql/mysql.sql')), $formerly);
+        $file = $this->path('sql/mysql.sql');
+        $sql = is_readable($file) ? (string) file_get_contents($file) : '';
+        if ($sql === '') {
+            $module->setErrors(htmlspecialchars(sprintf(_CO_MTOOLS_RECORD_TABLE_FAILED, 'sql/mysql.sql'), ENT_QUOTES));
+
+            return false;
+        }
+        $update->run($sql, $formerly);
         Rights::grantDefaults($this, (int) $module->getVar('mid'), $update->created());
         foreach ($update->messages() as $message) {
             $module->setErrors($message);

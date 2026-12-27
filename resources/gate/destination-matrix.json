@@ -24687,7 +24687,7 @@
             }
         },
         {
-            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::$linksBeforeForm",
+            "symbol": "Xoops\\ModuleTools\\Records\\RecordHandler::$valuesBeforeForm",
             "kind": "property",
             "disposition": "retain-compat",
             "qualifier": "shared-module-base",

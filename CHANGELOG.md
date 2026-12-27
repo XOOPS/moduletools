@@ -11,7 +11,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   and XMF 1.6.0; other classes keep their requirements.
 - Add `Records\TableUpdate`: brings the tables of an installed module up to its SQL file. It adds tables, columns and
   indexes, copies the values of renamed columns, and never deletes a column.
-- Forms of `Records` accept only linked records that they offer to the person who fills them in.
+- Public forms of `Records` accept only linked records and values that they offer to the person who fills them in.
 - The public API of `Records` may still change until XOOPS 2.8.0 final.
 - Add the catalog `records` with the texts that all these modules share.
 - Public API 1.10.0 adds the namespace `Records`.

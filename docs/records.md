@@ -31,6 +31,10 @@ final class Helper extends \Xoops\ModuleTools\Records\ModuleHelper
 `class/Recipe.php` describes the table, and `class/RecipeHandler.php` finds and saves its records:
 
 ```php
+namespace XoopsModules\Kitchen;
+
+use Xoops\ModuleTools\Records\{Field, Record, RecordHandler};
+
 final class Recipe extends Record
 {
     public static function table(): string { return 'kitchen_recipe'; }
@@ -83,6 +87,7 @@ Helper::getInstance()->uninstalled($module);  // rules for single users
 ```
 
 `Records\TableUpdate` can be used alone by any module. It never deletes a column, and it reports what a person has to decide.
+It compares the type of a column and whether it may be empty. It does not compare defaults and the columns of an index.
 
 ## Texts
 

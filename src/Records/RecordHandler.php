@@ -27,12 +27,12 @@ abstract class RecordHandler extends PersistableHandler
     public bool $isForm = false;
 
     /**
-     * Links that the record had before a visitor sent the form; null for every other way of saving.
+     * Values that the record had before a visitor sent the form; null for every other way of saving.
      *
      * @internal
-     * @var array<string, int>|null
+     * @var array<string, string>|null
      */
-    public ?array $linksBeforeForm = null;
+    public ?array $valuesBeforeForm = null;
 
     /** @param class-string<Record> $record */
     public function __construct(\XoopsDatabase $db, private readonly string $record)
@@ -53,8 +53,8 @@ abstract class RecordHandler extends PersistableHandler
     public function insert(\XoopsObject $object, $force = true)
     {
         assert($object instanceof Record);
-        $before = $this->isForm ? $this->linksBeforeForm : null;
-        $this->linksBeforeForm = null;
+        $before = $this->isForm ? $this->valuesBeforeForm : null;
+        $this->valuesBeforeForm = null;
         if ($this->isForm) {
             $this->isForm = false;
             $this->rules()->posted($object);
@@ -67,7 +67,7 @@ abstract class RecordHandler extends PersistableHandler
             }
         }
         if ($before !== null) {
-            $this->checkLinks($object, $before);
+            $this->checkOffered($object, $before);
         }
         $this->checkOrder($object);
         if ($object->hasError()) {
@@ -137,7 +137,11 @@ abstract class RecordHandler extends PersistableHandler
         if ($id && $empty !== [] && !$object->isNew()) {
             // The object layer cannot write NULL.
             $columns = implode(', ', array_map(static fn (string $name): string => "`{$name}` = NULL", $empty));
-            $this->db->exec("UPDATE `{$this->table}` SET {$columns} WHERE `{$this->keyName}` = " . (int) $id);
+            if ($this->db->exec("UPDATE `{$this->table}` SET {$columns} WHERE `{$this->keyName}` = " . (int) $id) === false) {
+                $object->setErrors($this->db->error());
+
+                return false;
+            }
         }
 
         return $id;
@@ -464,17 +468,22 @@ abstract class RecordHandler extends PersistableHandler
     }
 
     /**
-     * A visitor may link only to records that the form offers. A link that the
-     * record had already stays, although its target may be closed by now.
+     * A visitor may choose only what the form offers. A value that the record had
+     * already stays, for example a link to a record that is closed by now.
      *
-     * @param array<string, int> $before
+     * @param array<string, string> $before
      */
-    private function checkLinks(Record $record, array $before): void
+    private function checkOffered(Record $record, array $before): void
     {
         foreach ($this->record::fields() as $field) {
-            $id = $field->link === '' ? 0 : (int) $record->vars[$field->name]['value'];
-            if ($id !== 0 && $id !== ($before[$field->name] ?? 0) && !$record->hasError() && $this->helper()->getHandler($field->link)->publicTitle($id) === '') {
+            $value = (string) $record->vars[$field->name]['value'];
+            if ($record->hasError() || in_array($value, ['', '0', $before[$field->name] ?? ''], true)) {
+                continue;
+            }
+            if ($field->link !== '' && $this->helper()->getHandler($field->link)->publicTitle((int) $value) === '') {
                 $record->setErrors(sprintf(_CO_MTOOLS_RECORD_UNKNOWN, $field->label));
+            } elseif (($field->type === 'switch' && $value !== '1') || ($field->options !== [] && $field->visible === [] && !isset($field->options[$value]))) {
+                $record->setErrors(sprintf(_CO_MTOOLS_RECORD_INVALID, $field->label));
             }
         }
     }

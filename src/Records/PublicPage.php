@@ -127,9 +127,13 @@ final class PublicPage
         foreach ($class::fields() as $field) {
             $value = $field->link === '' || !$field->public ? 0 : Request::getInt($field->name, 0, 'GET');
             if ($value > 0) {
+                $filter = $this->helper->getHandler($field->link)->publicTitle($value);
+                if ($filter === '') {
+                    // The list must not tell what belongs to a record that is hidden from this visitor.
+                    $this->notFound($this->helper::PUBLIC_PAGES[$record]);
+                }
                 $criteria->add(new \Criteria($field->name, (string) $value));
                 $query[$field->name] = $value;
-                $filter = $this->helper->getHandler($field->link)->publicTitle($value);
             }
         }
         $total = $handler->getCount($criteria);
@@ -234,14 +238,21 @@ final class PublicPage
             if ($field->link === '' || !$field->public || $field->name === $from || !isset($this->helper::PUBLIC_PAGES[$field->link]) || !$this->helper->allows('view', $field->link)) {
                 continue;
             }
-            $ids = array_map(static fn (Record $link): int => (int) $link->getVar($field->name, 'n'), $links->getObjects(new \Criteria($from, (string) $id)));
+            $open = $links->visible();
+            $open->add(new \Criteria($from, (string) $id));
+            $ids = array_map(static fn (Record $link): int => (int) $link->getVar($field->name, 'n'), $links->getObjects($open));
+            if ($ids === []) {
+                continue;
+            }
             $handler = $this->helper->getHandler($field->link);
             $criteria = $handler->visible();
             $criteria->add(new \Criteria($handler->keyName, array_unique($ids), 'IN'));
+            $count = $handler->getCount($criteria);
             $handler->sort($criteria);
+            $criteria->setLimit(self::PER_PAGE);
             $items = array_map(static fn (Record $item): array => $item->card(), $handler->getObjects($criteria));
             if ($items !== []) {
-                $groups[] = ['label' => $handler->record()::label(), 'count' => count($items), 'url' => $this->helper::PUBLIC_PAGES[$field->link], 'items' => $items];
+                $groups[] = ['label' => $handler->record()::label(), 'count' => $count, 'url' => $this->helper::PUBLIC_PAGES[$field->link], 'items' => $items];
             }
         }
 

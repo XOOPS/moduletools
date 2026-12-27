@@ -617,7 +617,7 @@
 | `Xoops\ModuleTools\Records\Record::withRole()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\RecordHandler` | type | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\RecordHandler::$isForm` | property | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
-| `Xoops\ModuleTools\Records\RecordHandler::$linksBeforeForm` | property | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
+| `Xoops\ModuleTools\Records\RecordHandler::$valuesBeforeForm` | property | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\RecordHandler::__construct()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\RecordHandler::approve()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\RecordHandler::countView()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
