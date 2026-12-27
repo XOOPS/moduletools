@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [1.13.1] — Unreleased
+## [1.13.1] — 2026-12-27
 
 - The counts for the order of the tabs are in the folder `admin-page-counts` of `xoops_data/data`, one file for each
   module. Files of earlier versions are moved there.
