@@ -286,8 +286,12 @@ if ($test === 'cross-module-palette') {
 }
 
 if ($test === 'counts') {
-    $file = XOOPS_VAR_PATH . '/data/admin-page-counts-demo.json';
+    // a file of version 1.13.0
+    file_put_contents(XOOPS_VAR_PATH . '/data/admin-page-counts-other.json', '{"home":7}');
+    $file = XOOPS_VAR_PATH . '/data/admin-page-counts/demo.json';
     $workspace->open('unknown', 'Workspace');
+    $moved = !is_file(XOOPS_VAR_PATH . '/data/admin-page-counts-other.json')
+        && file_get_contents(XOOPS_VAR_PATH . '/data/admin-page-counts/other.json') === '{"home":7}';
     file_put_contents($file, '{"home":"invalid", "articles":1, "user":"discard"}');
     $workspace->open('articles', 'Articles');
     $fixed = $workspace->open('home', 'Home');
@@ -297,6 +301,7 @@ if ($test === 'counts') {
     preg_match('/<nav class="mt-tabs".*?<\/nav>/s', $popular, $popularTabs);
     echo json_encode([
         'counts' => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR),
+        'moved' => $moved,
         'fixed' => $fixedTabs[0],
         'popular' => $popularTabs[0],
     ], JSON_THROW_ON_ERROR);

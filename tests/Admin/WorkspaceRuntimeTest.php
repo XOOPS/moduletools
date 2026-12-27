@@ -35,9 +35,10 @@ final class WorkspaceRuntimeTest extends TestCase
 
     protected function tearDown(): void
     {
-        $countFile = $this->fixture . '/data/admin-page-counts-demo.json';
-        if (is_file($countFile)) {
-            unlink($countFile);
+        $countFolder = $this->fixture . '/data/admin-page-counts';
+        array_map(unlink(...), glob($countFolder . '/*.json') ?: []);
+        if (is_dir($countFolder)) {
+            rmdir($countFolder);
         }
         foreach (['demo', 'other', 'inactive'] as $module) {
             $directory = $this->fixture . '/modules/' . $module;
@@ -142,6 +143,7 @@ final class WorkspaceRuntimeTest extends TestCase
     {
         $result = $this->decode('counts');
         self::assertSame(['articles' => 2, 'home' => 1], $result['counts']);
+        self::assertTrue($result['moved'], 'files of earlier versions move into the folder');
         self::assertMatchesRegularExpression('/index\.php.*items\.php/s', $result['fixed']);
         self::assertMatchesRegularExpression('/items\.php.*index\.php/s', $result['popular']);
     }
