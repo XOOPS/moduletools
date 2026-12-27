@@ -18,6 +18,12 @@ if (!class_exists('XoopsObject')) {
     }
 }
 
+if (!class_exists('XoopsDatabase')) {
+    abstract class XoopsDatabase
+    {
+    }
+}
+
 if (!class_exists('XoopsObjectTree')) {
     require_once __DIR__ . '/core-object-tree.php';
 }

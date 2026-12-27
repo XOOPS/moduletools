@@ -1,0 +1,31 @@
+<?php
+
+// Core code that Records uses and the generated stub does not hold.
+
+class XoopsUserUtility
+{
+    /**
+     * @param int  $userid
+     * @param bool $usereal
+     * @param bool $linked
+     *
+     * @return string
+     */
+    public static function getUnameFromId($userid, $usereal = false, $linked = false) {}
+}
+
+/**
+ * @param int|string $timestamp
+ * @param float|int|string|null $userTZ
+ *
+ * @return int
+ */
+function userTimeToServerTime($timestamp, $userTZ = null) {}
+
+/**
+ * @param int $module_id
+ * @param int $item_id
+ *
+ * @return bool
+ */
+function xoops_comment_delete($module_id, $item_id) {}

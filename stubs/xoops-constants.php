@@ -74,4 +74,7 @@ defined('_SECONDS') || define('_SECONDS', '%s seconds');
 defined('_SUBMIT') || define('_SUBMIT', 'Submit');
 defined('_WEEK') || define('_WEEK', '1 week');
 defined('_YES') || define('_YES', 'Yes');
+defined('XOOPS_DB_NAME') || define('XOOPS_DB_NAME', 'xoops'); // mainfile.php
+defined('XOOPS_DB_PREFIX') || define('XOOPS_DB_PREFIX', 'x'); // mainfile.php
+defined('XOOPS_GROUP_USERS') || define('XOOPS_GROUP_USERS', '2'); // mainfile.php
 defined('XOOPS_GROUP_ANONYMOUS') || define('XOOPS_GROUP_ANONYMOUS', '3'); // mainfile.php
