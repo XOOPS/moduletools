@@ -37,6 +37,14 @@ final class WorkspaceTest extends TestCase
         self::assertStringContainsString('type="number" name="amount"', $html);
     }
 
+    public function testRepositoryWithANewPlaceKeepsItsLink(): void
+    {
+        $state = new \ReflectionMethod(\Xoops\ModuleTools\Internal\Presentation\AboutRepository::class, 'state');
+        foreach ([200 => 'found', 301 => 'found', 307 => 'found', 404 => 'missing', 403 => 'failed', 0 => 'failed'] as $status => $expected) {
+            self::assertSame($expected, $state->invoke(null, $status));
+        }
+    }
+
     private function aboutModule(array $info): \XoopsModule
     {
         return new class ($info) extends \XoopsModule {

@@ -31,7 +31,8 @@ final class UpdateChecker
      * @param string|null $default    kept for signature compatibility; the download link always
      *                                points at the latest release tag, so it is no longer read
      * @param string|null $repository GitHub "owner/repo"; defaults to the module's
-     *                                `github_repo` manifest entry, then XoopsModules25x/{dirname}
+     *                                `module_github_repository` manifest entry, then the older
+     *                                `github_repo`, then XoopsModules25x/{dirname}
      */
     public static function checkVerModule(\Xmf\Module\Helper $helper, ?string $source = 'github', ?string $default = 'master', ?string $repository = null): ?array
     {
@@ -48,7 +49,14 @@ final class UpdateChecker
             ? basename((string)$module->getVar('dirname'))
             : basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = mb_strtoupper($moduleDirName);
-        $manifestRepository = $module instanceof \XoopsModule ? $module->getInfo('github_repo') : false;
+        // The core and the About page read module_github_repository; github_repo is the older name.
+        $manifestRepository = false;
+        foreach ($module instanceof \XoopsModule ? ['module_github_repository', 'github_repo'] : [] as $key) {
+            $manifestRepository = $module->getInfo($key);
+            if (\is_string($manifestRepository) && '' !== $manifestRepository) {
+                break;
+            }
+        }
         $repository ??= (\is_string($manifestRepository) && '' !== $manifestRepository ? $manifestRepository : null)
         ?? 'XoopsModules25x/' . $moduleDirName;
         if (1 !== \preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repository)) {
@@ -90,6 +98,10 @@ final class UpdateChecker
                         curl_setopt($curlHandle, CURLOPT_CONNECTTIMEOUT, 5);
                         curl_setopt($curlHandle, CURLOPT_TIMEOUT, 10);
                         curl_setopt($curlHandle, CURLOPT_SSL_VERIFYPEER, true);
+                        // GitHub forwards requests for a repository that has a new owner or name.
+                        curl_setopt($curlHandle, CURLOPT_FOLLOWLOCATION, true);
+                        curl_setopt($curlHandle, CURLOPT_MAXREDIRS, 2);
+                        curl_setopt($curlHandle, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
                         curl_setopt($curlHandle, CURLOPT_HTTPHEADER, ['User-Agent: XOOPS mtools']);
 
                         $result = curl_exec($curlHandle);

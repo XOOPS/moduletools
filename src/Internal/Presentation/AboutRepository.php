@@ -19,7 +19,8 @@ final class AboutRepository
         }
 
         $deadline = hrtime(true) + 2_000_000_000;
-        foreach (['XoopsModules27x', 'XoopsModules25x'] as $organization) {
+        $asked = false;
+        foreach (['XoopsModules27x', 'XoopsModules25x', 'XoopsModules'] as $organization) {
             $repository = $organization . '/' . $dirname;
             $key = 'moduletools_about_' . hash('sha256', XOOPS_URL . '|' . strtolower($repository));
             $status = \XoopsCache::read($key);
@@ -29,6 +30,11 @@ final class AboutRepository
                     return '';
                 }
                 $status = self::lookup($repository, $remaining);
+                if ($status === 'failed' && $asked) {
+                    // The answers before took a part of the time. They are stored, so the next visit has all of it.
+                    return '';
+                }
+                $asked = true;
                 \XoopsCache::write($key, $status, (match ($status) {
                     'found' => 30, 'missing' => 7, default => 1,
                 }) * 86400);
@@ -66,8 +72,14 @@ final class AboutRepository
             CURLOPT_USERAGENT => 'XOOPS ModuleTools',
         ]);
         $status = curl_exec($handle) === false ? 0 : curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+        return self::state($status);
+    }
+
+    /** GitHub forwards the address of a repository that has a new owner or name, so the link still works. */
+    private static function state(int $status): string
+    {
         return match ($status) {
-            200 => 'found', 404 => 'missing', default => 'failed',
+            200, 301, 302, 307, 308 => 'found', 404 => 'missing', default => 'failed',
         };
     }
 }
