@@ -38,8 +38,9 @@
 .mt-admin :is(h1,h2) { margin: 0; color: inherit; text-align: start; }
 .mt-admin h2 { font-size: 1rem; margin-block-end: .65rem; }
 .mt-admin p { margin: .4rem 0; }
-.mt-admin a { color: var(--mt-accent); text-decoration: none; overflow-wrap: anywhere; }
-.mt-admin a:hover { text-decoration: underline; }
+/* Without weight, so that a link that a module styles as a button keeps its own text color. */
+:where(.mt-admin) a { color: var(--mt-accent); text-decoration: none; overflow-wrap: anywhere; }
+:where(.mt-admin) a:hover { text-decoration: underline; }
 /* Legacy tooltip links are ordinary anchors in admin content. */
 .mt-admin a.tooltip {
     display: inline;
@@ -159,10 +160,9 @@
     .mt-admin .mt-activity-row > span { white-space: normal; }
     .mt-admin .mt-activity-action { grid-column: 1 / -1; }
 }
-.mt-admin .mt-numbers,.mt-admin .mt-page-grid,.mt-admin .mt-tools { display: grid; gap: .55rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.mt-admin .mt-numbers,.mt-admin .mt-tools { display: grid; gap: .55rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .mt-admin .mt-numbers { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .mt-admin .mt-numbers strong { display: block; font-size: 1.8rem; line-height: 1.2; }
-.mt-admin .mt-page-grid a { padding: .35rem; }
 .mt-admin .mt-views { margin-block-end: .7rem; }
 .mt-admin .mt-pill { border-radius: 3rem; }
 .mt-admin .mt-pill[aria-current="page"] { background: var(--mt-selected); color: var(--mt-accent); font-weight: 700; border-color: var(--mt-accent); }
