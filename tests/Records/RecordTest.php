@@ -48,6 +48,9 @@ final class RecordTest extends TestCase
     #[Test]
     public function aRecordWithoutAHelperSaysWhatIsMissing(): void
     {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('has to extend ' . ModuleHelper::class);
+
         $lost = new class () extends Record {
             public function __construct()
             {
@@ -79,8 +82,6 @@ final class RecordTest extends TestCase
             }
         };
 
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('has to extend ' . ModuleHelper::class);
         $lost::helper();
     }
 

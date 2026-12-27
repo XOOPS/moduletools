@@ -17,6 +17,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - Public API 1.10.0 adds the namespace `Records`.
 - The start page no longer lists all pages; the tabs do that.
 - The start page shows "Key numbers" only when a module supplies some.
+- Deleting or cloning a block in the block administration of a module shows its message again.
 - Links that a module styles as buttons keep their own text color inside the workspace.
 
 ## [1.12.0] — 2026-12-23
