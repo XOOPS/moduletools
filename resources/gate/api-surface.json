@@ -11212,6 +11212,12 @@
                     "readonly": false,
                     "type": "bool",
                     "default": "false"
+                },
+                "linksBeforeForm": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "default": "null"
                 }
             },
             "methods": {

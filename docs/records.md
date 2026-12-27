@@ -1,6 +1,6 @@
 # Records: pages, forms and rights from a description of the tables
 
-Since 1.13.0 (API 1.10.0). For modules on XOOPS 2.8.0 with XMF 1.6.0 or later.
+Since 1.13.0 (API 1.10.0). For modules on XOOPS 2.8.0 with XMF 1.6.0 or later. The public API may still change until XOOPS 2.8.0 final.
 
 A module describes each table once, in a class. `Xoops\ModuleTools\Records` then gives it:
 
