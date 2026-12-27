@@ -98,7 +98,7 @@ final class TableUpdate
                 }
             } elseif (!self::isSameType($definition, (string) $current['Type'])) {
                 $this->remains(sprintf(_CO_MTOOLS_RECORD_COLUMN_DIFFERS, $table, $name, (string) $current['Type']), "ALTER TABLE `{$table}` MODIFY `{$name}` {$definition}");
-            } elseif ($current['Null'] === 'NO' && preg_match('/\bNOT NULL\b/i', $definition) !== 1) {
+            } elseif ($current['Null'] === 'NO' && preg_match('/\bNOT\s+NULL\b/i', $definition) !== 1) {
                 // Records without this value could not be saved. The other way round does no harm.
                 $this->remains(sprintf(_CO_MTOOLS_RECORD_COLUMN_DIFFERS, $table, $name, $current['Type'] . ' NOT NULL'), "ALTER TABLE `{$table}` MODIFY `{$name}` {$definition}");
             }
