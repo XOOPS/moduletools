@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [Unreleased]
+## [1.13.2] — 2026-12-27
 
 - The About page and the update check find a module whose GitHub repository has a new owner or name.
 - The About page and the update check look in the GitHub organization `XoopsModules`, where all modules are now. An author
