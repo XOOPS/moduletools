@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [1.13.0] — Unreleased
+## [1.13.0] — 2026-12-27
 
 - Add `Records`: administration pages, public pages, forms, checks and rights for modules that describe their tables in
   classes. Modules made by ModuleCreator use it instead of a copy of their own. See `docs/records.md`. Needs XOOPS 2.8.0
