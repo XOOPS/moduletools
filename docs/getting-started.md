@@ -148,8 +148,8 @@ if (!Utility::checkVerXoops($module) || !Utility::checkVerPhp($module)) {
 }
 
 // "a newer release is available" box on the admin index
-$update = UpdateChecker::checkVerModule($helper);       // reads $modversion['github_repo'],
-                                                        // else XoopsModules25x/{dirname}
+$update = UpdateChecker::checkVerModule($helper);       // reads $modversion['module_github_repository'],
+                                                        // else XoopsModules/{dirname}
 // another module must be installed
 Dependency::requireModule('tag', '2.36', requireActive: true);   // throws on failure
 $status = Dependency::checkModule('tag', '2.36');               // ['ok' => bool, 'errors' => [...]]

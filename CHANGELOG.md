@@ -7,7 +7,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 ## [Unreleased]
 
 - The About page and the update check find a module whose GitHub repository has a new owner or name.
-- The About page also looks in the GitHub organization `XoopsModules`.
+- The About page and the update check look in the GitHub organization `XoopsModules`, where all modules are now. An author
+  who works elsewhere names the repository in `xoops_version.php` with `module_github_repository`.
 - The update check reads `module_github_repository` too, the name that the core and the About page use.
 
 ## [1.13.1] — 2026-12-27
