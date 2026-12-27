@@ -2152,7 +2152,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.13.0'"
+                    "value": "'1.13.1'"
                 }
             },
             "properties": [],
