@@ -21,6 +21,9 @@ abstract class Record extends DynamicObject
 
     private const ATTRIBUTES = ['alt', 'class', 'colspan', 'height', 'href', 'rowspan', 'src', 'title', 'width'];
 
+    /** @var array<string, true> records whose title is being put together from the records they link to */
+    private static array $inProgress = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -79,13 +82,22 @@ abstract class Record extends DynamicObject
     /** A record without a title is known by the first record it links to, or by its number. */
     private function linkedTitle(): string
     {
-        foreach (static::fields() as $field) {
-            $target = $field->link === '' ? null : static::helper()::className($field->link);
-            if ($target !== null && $target::titleField() !== $target::key()) {
-                $title = static::helper()->getHandler($field->link)->publicTitle((int) $this->getVar($field->name, 'n'));
-                if ($title !== '') {
-                    return ': ' . $title;
+        $me = static::class . ' ' . $this->id();
+        // Records without a title may link to each other in a circle.
+        if (!isset(self::$inProgress[$me])) {
+            self::$inProgress[$me] = true;
+            try {
+                foreach (static::fields() as $field) {
+                    $target = $field->link === '' || !$field->public ? null : static::helper()::className($field->link);
+                    if ($target !== null && $target::titleField() !== $target::key()) {
+                        $title = static::helper()->getHandler($field->link)->publicTitle((int) $this->getVar($field->name, 'n'));
+                        if ($title !== '') {
+                            return ': ' . $title;
+                        }
+                    }
                 }
+            } finally {
+                unset(self::$inProgress[$me]);
             }
         }
 
@@ -199,7 +211,7 @@ abstract class Record extends DynamicObject
         foreach (static::fields() as $field) {
             $value = $this->getVar($field->name, 'n');
             if ($field->type === 'time' && is_numeric($value)) {
-                $this->setVar($field->name, (int) $value === 0 ? '' : formatTimestamp((int) $value, 'Y-m-d H:i'));
+                $this->setVar($field->name, (int) $value === 0 ? '' : formatTimestamp((int) $value, 'Y-m-d H:i:s'));
             }
         }
     }

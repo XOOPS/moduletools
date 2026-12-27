@@ -24,6 +24,9 @@ final class RecordForm
 
     private ?Record $record = null;
 
+    /** Whether this person may save the record that was sent. */
+    private bool $isAllowed = false;
+
     public function __construct(private readonly RecordHandler $handler, private readonly bool $isAdmin)
     {
     }
@@ -45,8 +48,8 @@ final class RecordForm
     {
         \xoops_load('XoopsMediaUploader');
         self::nameUploads();
-        $isAllowed = false;
-        $authorize = function (\XoopsObject $record) use ($mayStore, &$isAllowed): bool {
+        $this->isAllowed = false;
+        $authorize = function (\XoopsObject $record) use ($mayStore): bool {
             assert($record instanceof Record);
             $this->handler->valuesBeforeForm = $this->isAdmin ? null : array_map(
                 static fn (Field $field): string => (string) $record->getVar($field->name, 'n'),
@@ -55,7 +58,7 @@ final class RecordForm
             $record->prepareForm($this->isAdmin);
             $this->record = $record;
 
-            return $isAllowed = $mayStore($record);
+            return $this->isAllowed = $mayStore($record);
         };
         $controller = new ObjectController($this->handler);
         $this->handler->isForm = true;
@@ -79,7 +82,7 @@ final class RecordForm
             $this->handler->isForm = false;
             $this->handler->valuesBeforeForm = null;
         }
-        if ($this->record !== null && $isAllowed) {
+        if ($this->record !== null && $this->isAllowed) {
             $this->errors = $this->record->getErrors();
         }
         $this->errors = $this->errors === [] ? [_NOPERM] : $this->errors;
@@ -97,10 +100,10 @@ final class RecordForm
         }
     }
 
-    /** The record with the values that could not be saved. */
+    /** The record with the values that could not be saved, or null when this person may not change it. */
     public function rejected(): ?Record
     {
-        return $this->record;
+        return $this->isAllowed ? $this->record : null;
     }
 
     /** The browser shows its own calendar for these fields, in the language of the person. */
