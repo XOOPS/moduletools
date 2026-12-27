@@ -225,11 +225,30 @@ final class Workspace
         return $keys;
     }
 
+    /** One file for each module, in a folder of their own. */
+    private function countFile(): string
+    {
+        // Before 1.13.1 the files of all modules were in the folder "data" itself.
+        $before = XOOPS_VAR_PATH . '/data/admin-page-counts-';
+        $folder = XOOPS_VAR_PATH . '/data/admin-page-counts';
+        $made = !is_dir($folder) && @mkdir($folder, 0755);
+        if (!is_dir($folder)) {
+            return $before . $this->dirname . '.json';
+        }
+        if ($made || is_file($before . $this->dirname . '.json')) {
+            foreach (glob($before . '*.json') ?: [] as $file) {
+                $target = $folder . '/' . substr(basename($file), strlen('admin-page-counts-'));
+                is_file($target) ? @unlink($file) : @rename($file, $target);
+            }
+        }
+
+        return $folder . '/' . $this->dirname . '.json';
+    }
+
     /** @return list<string> */
     private function navigation(string $active): array
     {
-        $file = XOOPS_VAR_PATH . '/data/admin-page-counts-' . $this->dirname . '.json';
-        $handle = @fopen($file, 'c+');
+        $handle = @fopen($this->countFile(), 'c+');
         $counts = [];
         if ($handle !== false) {
             if (flock($handle, LOCK_EX)) {

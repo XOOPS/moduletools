@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [1.13.1] — Unreleased
+
+- The counts for the order of the tabs are in the folder `admin-page-counts` of `xoops_data/data`, one file for each
+  module. Files of earlier versions are moved there.
+
 ## [1.13.0] — 2026-12-27
 
 - Add `Records`: administration pages, public pages, forms, checks and rights for modules that describe their tables in
