@@ -25,4 +25,4 @@ if (!function_exists('xoops_getHandler')) {
     }
 }
 
-defined('_AM_DBUPDATED') || define('_AM_DBUPDATED', 'Database updated successfully!');
+defined('_AM_SYSTEM_DBUPDATED') || define('_AM_SYSTEM_DBUPDATED', 'Database updated successfully!');

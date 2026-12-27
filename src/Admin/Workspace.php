@@ -362,21 +362,20 @@ final class Workspace
         $escape = HtmlBuilder::escape(...);
         $html .= '<div class="mt-home"><div class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('NEEDS_ATTENTION') . '</h2>';
         $html .= $this->links($attention, $this->label('CAUGHT_UP'));
-        $html .= '</section><section><h2 dir="auto">' . $this->text('KEY_NUMBERS') . '</h2><div class="mt-numbers">';
-        foreach ($numbers as $label => $number) {
-            $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
+        $html .= '</section>';
+        if ($numbers !== []) {
+            $html .= '<section><h2 dir="auto">' . $this->text('KEY_NUMBERS') . '</h2><div class="mt-numbers">';
+            foreach ($numbers as $label => $number) {
+                $html .= '<div class="mt-panel"><span dir="auto">' . $escape($label) . '</span><strong>' . (int) $number . '</strong></div>';
+            }
+            $html .= '</div></section>';
         }
-        $html .= '</div></section>';
         if ($activity !== null) {
             $html .= '<section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>'
                 . $this->activity($activity) . '</section>';
         }
         $html .= '</div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
-            . $healthHtml . '</section><section class="mt-panel"><h2 dir="auto">' . $this->text('ALL_PAGES') . '</h2><div class="mt-page-grid">';
-        foreach ($this->pages as $page) {
-            $html .= AdminPresentation::link($page);
-        }
-        $html .= '</div></section></aside></div>';
+            . $healthHtml . '</section></aside></div>';
         return $html;
     }
 

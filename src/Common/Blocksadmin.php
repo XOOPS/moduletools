@@ -297,7 +297,7 @@ class Blocksadmin
             $this->helper->redirect('admin/blocksadmin.php?op=list', 5, PackageLanguage::label('', 'PERMISSION_DELETE_FAILED', 'The block was deleted, but its permissions could not be removed. Check the block permissions.'));
             return;
         }
-        $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
+        $this->helper->redirect('admin/blocksadmin.php?op=list', 1, \_AM_SYSTEM_DBUPDATED);
     }
 
     /**
@@ -419,7 +419,7 @@ class Blocksadmin
             $this->db->exec($sql);
         }
         $this->assertPermissionsSaved([$this->blockPermissions()->replaceWithOutcome('block_read', (int) $newid, (array) $groups)]);
-        $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
+        $this->helper->redirect('admin/blocksadmin.php?op=list', 1, \_AM_SYSTEM_DBUPDATED);
     }
 
     /**

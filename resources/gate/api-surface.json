@@ -2136,7 +2136,7 @@
             "constants": {
                 "API_VERSION": {
                     "type": null,
-                    "value": "'1.9.0'"
+                    "value": "'1.10.0'"
                 },
                 "MIN_MODULE_VERSION": {
                     "type": null,
@@ -2152,7 +2152,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.12.0'"
+                    "value": "'1.13.0'"
                 }
             },
             "properties": [],
@@ -10250,6 +10250,1516 @@
                         }
                     ],
                     "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\AdminPage": {
+            "kind": "class",
+            "file": "src/Records/AdminPage.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Xoops\\ModuleTools\\Records\\ModuleHelper",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "user",
+                            "type": "XoopsUser",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "about": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "endpoint": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "home": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "permissions": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "records": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\Field": {
+            "kind": "class",
+            "file": "src/Records/Field.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": {
+                "default": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string|int|float|null",
+                    "default": "null"
+                },
+                "label": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "length": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": "null"
+                },
+                "limits": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "false"
+                },
+                "link": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": "''"
+                },
+                "list": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "false"
+                },
+                "minLength": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?int",
+                    "default": "null"
+                },
+                "name": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "nullable": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "false"
+                },
+                "options": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": "[]"
+                },
+                "pattern": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": "''"
+                },
+                "public": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "true"
+                },
+                "range": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": "[PHP_INT_MIN, PHP_INT_MAX]"
+                },
+                "required": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "false"
+                },
+                "role": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": "''"
+                },
+                "type": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": null
+                },
+                "visible": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": "[]"
+                },
+                "waiting": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "default": "[]"
+                },
+                "write": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "default": "'everyone'"
+                }
+            },
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "label",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "role",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "''"
+                        },
+                        {
+                            "name": "required",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        },
+                        {
+                            "name": "default",
+                            "type": "string|int|float|null",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "length",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "link",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "''"
+                        },
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "visible",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "waiting",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        },
+                        {
+                            "name": "list",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        },
+                        {
+                            "name": "nullable",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        },
+                        {
+                            "name": "public",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "true"
+                        },
+                        {
+                            "name": "limits",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        },
+                        {
+                            "name": "range",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[PHP_INT_MIN, PHP_INT_MAX]"
+                        },
+                        {
+                            "name": "write",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "'everyone'"
+                        },
+                        {
+                            "name": "minLength",
+                            "type": "?int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
+                        },
+                        {
+                            "name": "pattern",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "''"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isAutomatic": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isText": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\ModuleHelper": {
+            "kind": "class",
+            "file": "src/Records/ModuleHelper.php",
+            "final": false,
+            "abstract": true,
+            "extends": [
+                "Xmf\\Module\\Helper"
+            ],
+            "implements": [],
+            "constants": {
+                "COMMENTED": {
+                    "type": null,
+                    "value": "''"
+                },
+                "DIRNAME": {
+                    "type": null,
+                    "value": "''"
+                },
+                "FIRST_READERS": {
+                    "type": null,
+                    "value": "[]"
+                },
+                "LINK_TABLES": {
+                    "type": null,
+                    "value": "[]"
+                },
+                "PERSONAL": {
+                    "type": null,
+                    "value": "[]"
+                },
+                "PUBLIC_PAGES": {
+                    "type": null,
+                    "value": "[]"
+                },
+                "RECORDS": {
+                    "type": null,
+                    "value": "[]"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "allows": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "right",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "className": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "getHandler": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": null,
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "Xoops\\ModuleTools\\Records\\RecordHandler",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "getInstance": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "static",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "installed": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "loadLanguage": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": null,
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "loadTexts": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "uninstalled": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "updated": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "formerly",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": true
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\PublicPage": {
+            "kind": "class",
+            "file": "src/Records/PublicPage.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Xoops\\ModuleTools\\Records\\ModuleHelper",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "commentedTitle": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "overview": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "own": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "title",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "html",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "records": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "show": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "template",
+                            "type": "XoopsTpl",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "showsRecord": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\Record": {
+            "kind": "class",
+            "file": "src/Records/Record.php",
+            "final": false,
+            "abstract": true,
+            "extends": [
+                "Xoops\\ModuleTools\\Object\\DynamicObject"
+            ],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "author": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "card": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fields": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "fileUrl": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "helper": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "Xoops\\ModuleTools\\Records\\ModuleHelper",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "key": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "label": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "name": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "pageUrl": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "prepareForm": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "isAdmin",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "publicRole": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "roles",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": true,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?Xoops\\ModuleTools\\Records\\Field",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "shortName": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "show": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "isAdmin",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "showDatesInForm": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "table": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "titleField": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "withRole": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "roles",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": true,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\RecordHandler": {
+            "kind": "class",
+            "file": "src/Records/RecordHandler.php",
+            "final": false,
+            "abstract": true,
+            "extends": [
+                "Xoops\\ModuleTools\\Persistence\\PersistableHandler"
+            ],
+            "implements": [],
+            "constants": [],
+            "properties": {
+                "isForm": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "default": "false"
+                },
+                "valuesBeforeForm": {
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "default": "null"
+                }
+            },
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "db",
+                            "type": "XoopsDatabase",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "record",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "approve": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "countView": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "countWaiting": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "delete": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "XoopsObject",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "force",
+                            "type": null,
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "false"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "helper": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "Xoops\\ModuleTools\\Records\\ModuleHelper",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "insert": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "XoopsObject",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "force",
+                            "type": null,
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "true"
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isOpen": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isPersonal": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isVisible": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "linkedFrom": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "mostRead": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "limit",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "options": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "isAdmin",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "true"
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "publicTitle": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "readField": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "?Xoops\\ModuleTools\\Records\\Field",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "record": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "reviewField": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "?Xoops\\ModuleTools\\Records\\Field",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "rules": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "Xoops\\ModuleTools\\Records\\Rules",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "sort": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "criteria",
+                            "type": "CriteriaElement",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "titles": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "ids",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "visible": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "above",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        }
+                    ],
+                    "return_type": "CriteriaCompo",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\Rules": {
+            "kind": "class",
+            "file": "src/Records/Rules.php",
+            "final": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "check": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "control": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?XoopsFormElement",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "deleted": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "list": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "lock": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "page": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "posted": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "saved": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "record",
+                            "type": "Xoops\\ModuleTools\\Records\\Record",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "isNew",
+                            "type": "bool",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Records\\TableUpdate": {
+            "kind": "class",
+            "file": "src/Records/TableUpdate.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "db",
+                            "type": "XoopsDatabase",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "created": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "isComplete": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "messages": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "run": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "sql",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "formerly",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
+                        }
+                    ],
+                    "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
                 }

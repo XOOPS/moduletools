@@ -22,7 +22,7 @@ defined('XOOPS_SIDEBLOCK_RIGHT') || define('XOOPS_SIDEBLOCK_RIGHT', 1);
 defined('XOOPS_UPLOAD_PATH') || define('XOOPS_UPLOAD_PATH', '');
 defined('XOOPS_UPLOAD_URL') || define('XOOPS_UPLOAD_URL', '');
 defined('XOOPS_VERSION') || define('XOOPS_VERSION', 'XOOPS 2.8.0-Alpha1');
-defined('_AM_DBUPDATED') || define('_AM_DBUPDATED', '');
+defined('_AM_SYSTEM_DBUPDATED') || define('_AM_SYSTEM_DBUPDATED', '');
 defined('_AM_SYSTEM_ADGS') || define('_AM_SYSTEM_ADGS', 'Groups');
 defined('_AM_SYSTEM_BLOCKS_AFNOSMILE') || define('_AM_SYSTEM_BLOCKS_AFNOSMILE', 'Auto Format (smilies disabled)');
 defined('_AM_SYSTEM_BLOCKS_AFWSMILE') || define('_AM_SYSTEM_BLOCKS_AFWSMILE', 'Auto Format (smilies enabled)');
@@ -74,4 +74,7 @@ defined('_SECONDS') || define('_SECONDS', '%s seconds');
 defined('_SUBMIT') || define('_SUBMIT', 'Submit');
 defined('_WEEK') || define('_WEEK', '1 week');
 defined('_YES') || define('_YES', 'Yes');
+defined('XOOPS_DB_NAME') || define('XOOPS_DB_NAME', 'xoops'); // mainfile.php
+defined('XOOPS_DB_PREFIX') || define('XOOPS_DB_PREFIX', 'x'); // mainfile.php
+defined('XOOPS_GROUP_USERS') || define('XOOPS_GROUP_USERS', '2'); // mainfile.php
 defined('XOOPS_GROUP_ANONYMOUS') || define('XOOPS_GROUP_ANONYMOUS', '3'); // mainfile.php

@@ -175,9 +175,9 @@ $define('_CO_MTOOLS_' . 'MIGRATE_SCHEMA_OK', 'Current schema file written');
 $define('_CO_MTOOLS_' . 'NEW_VERSION', 'New Version: ');
 
 //DirectoryChecker
-$define('_CO_MTOOLS_' . 'AVAILABLE', "<span style='color: green;'>Available</span>");
-$define('_CO_MTOOLS_' . 'NOTAVAILABLE', "<span style='color: red;'>Not available</span>");
-$define('_CO_MTOOLS_' . 'NOTWRITABLE', "<span style='color: red;'>Should have permission ( %d ), but it has ( %d )</span>");
+$define('_CO_MTOOLS_' . 'AVAILABLE', "<span style='color: var(--success, green);'>Available</span>");
+$define('_CO_MTOOLS_' . 'NOTAVAILABLE', "<span style='color: var(--danger, red);'>Not available</span>");
+$define('_CO_MTOOLS_' . 'NOTWRITABLE', "<span style='color: var(--danger, red);'>Should have permission ( %d ), but it has ( %d )</span>");
 $define('_CO_MTOOLS_' . 'CREATETHEDIR', 'Create it');
 $define('_CO_MTOOLS_' . 'SETMPERM', 'Set the permission');
 $define('_CO_MTOOLS_' . 'DIRCREATED', 'The directory has been created');
@@ -186,9 +186,9 @@ $define('_CO_MTOOLS_' . 'PERMSET', 'The permission has been set');
 $define('_CO_MTOOLS_' . 'PERMNOTSET', 'The permission cannot be set');
 
 //FileChecker
-//\define('_CO_MTOOLS_AVAILABLE', "<span style='color: green;'>Available</span>");
-//\define('_CO_MTOOLS_NOTAVAILABLE', "<span style='color: red;'>Not available</span>");
-//\define('_CO_MTOOLS_NOTWRITABLE', "<span style='color: red;'>Should have permission ( %d ), but it has ( %d )</span>");
+//\define('_CO_MTOOLS_AVAILABLE', "<span style='color: var(--success, green);'>Available</span>");
+//\define('_CO_MTOOLS_NOTAVAILABLE', "<span style='color: var(--danger, red);'>Not available</span>");
+//\define('_CO_MTOOLS_NOTWRITABLE', "<span style='color: var(--danger, red);'>Should have permission ( %d ), but it has ( %d )</span>");
 //\define('_CO_MTOOLS_COPYTHEFILE', 'Copy it');
 //\define('_CO_MTOOLS_CREATETHEFILE', 'Create it');
 //\define('_CO_MTOOLS_SETMPERM', 'Set the permission');
