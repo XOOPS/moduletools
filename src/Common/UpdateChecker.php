@@ -31,7 +31,8 @@ final class UpdateChecker
      * @param string|null $default    kept for signature compatibility; the download link always
      *                                points at the latest release tag, so it is no longer read
      * @param string|null $repository GitHub "owner/repo"; defaults to the module's
-     *                                `github_repo` manifest entry, then XoopsModules25x/{dirname}
+     *                                `module_github_repository` manifest entry, then the older
+     *                                `github_repo`, then XoopsModules25x/{dirname}
      */
     public static function checkVerModule(\Xmf\Module\Helper $helper, ?string $source = 'github', ?string $default = 'master', ?string $repository = null): ?array
     {
