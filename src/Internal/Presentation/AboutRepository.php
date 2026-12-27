@@ -29,6 +29,10 @@ final class AboutRepository
                     return '';
                 }
                 $status = self::lookup($repository, $remaining);
+                if ($status === 'failed' && $remaining < 1500) {
+                    // The answers before used up the time. They are stored, so the next visit has all of it.
+                    return '';
+                }
                 \XoopsCache::write($key, $status, (match ($status) {
                     'found' => 30, 'missing' => 7, default => 1,
                 }) * 86400);
