@@ -8,7 +8,7 @@ index aff6f98..7aab580 100644
      "symfony/yaml": "^6.0 || ^7.0",
 -    "xoops/helpers": "^1.2 || ^2.0",
 +    "xoops/helpers": "2.0.x-dev",
-     "xoops/xmf": "^1.4.2"
+     "xoops/xmf": "^1.4.2 || ^2.0"
    },
    "suggest": {
 diff --git a/composer.lock b/composer.lock
@@ -19,8 +19,8 @@ index ba49112..ce878f9 100644
          "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
          "This file is @generated automatically"
      ],
--    "content-hash": "980504f7e88157d24bf9664d49da95b4",
-+    "content-hash": "f0903e9147a7a27299b766595f373470",
+-    "content-hash": "d287dd2e106bf74b924c9a5f209b57a5",
++    "content-hash": "17f6cfc63640d4acc43fb1a88aed0dd0",
      "packages": [
          {
              "name": "firebase/php-jwt",
