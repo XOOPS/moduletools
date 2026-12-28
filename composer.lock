@@ -504,16 +504,16 @@
         },
         {
             "name": "xoops/xmf",
-            "version": "v1.6.0",
+            "version": "v1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/XOOPS/xmf.git",
-                "reference": "779d826086f4b64482926e43a9a5196311cb4271"
+                "reference": "359648ca3eaa254be7e6adc95e4647893ed6eebe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/XOOPS/xmf/zipball/779d826086f4b64482926e43a9a5196311cb4271",
-                "reference": "779d826086f4b64482926e43a9a5196311cb4271",
+                "url": "https://api.github.com/repos/XOOPS/xmf/zipball/359648ca3eaa254be7e6adc95e4647893ed6eebe",
+                "reference": "359648ca3eaa254be7e6adc95e4647893ed6eebe",
                 "shasum": ""
             },
             "require": {
@@ -584,8 +584,7 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-12-23T00:49:22+00:00",
-            "published-time": "2026-12-23T00:53:55+00:00"
+            "time": "2026-12-23T23:29:46+00:00"
         }
     ],
     "packages-dev": [
@@ -3117,5 +3116,5 @@
         "ext-tokenizer": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
