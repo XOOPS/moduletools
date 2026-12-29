@@ -210,6 +210,8 @@ final class WorkspaceRuntimeTest extends TestCase
     {
         $html = $this->decode('health');
         self::assertStringNotContainsString('<aside', $html['nothing']);
+        self::assertSame($html['nothing'], $html['spaces']);
+        self::assertMatchesRegularExpression('~<aside class="mt-main"><section class="mt-panel"><h2 dir="auto">[^<]+</h2><p>~', $html['line']);
         self::assertStringContainsString('<p>Folder is ready</p></section></aside></div>', $html['line']);
         foreach ($html as $page) {
             self::assertSame(substr_count($page, '<div'), substr_count($page, '</div>'));

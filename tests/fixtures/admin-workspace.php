@@ -315,6 +315,7 @@ if ($test === 'no-activity-section') {
 if ($test === 'health') {
     echo json_encode([
         'nothing' => $workspace->home([], [], null, ''),
+        'spaces' => $workspace->home([], [], null, " \n"),
         'line' => $workspace->home([], [], null, '<p>Folder is ready</p>'),
     ], JSON_THROW_ON_ERROR);
     return;

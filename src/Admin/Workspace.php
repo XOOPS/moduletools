@@ -394,7 +394,7 @@ final class Workspace
                 . $this->activity($activity) . '</section>';
         }
         $html .= '</div>';
-        if ($healthHtml !== '') {
+        if (trim($healthHtml) !== '') {
             $html .= '<aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
                 . $healthHtml . '</section></aside>';
         }

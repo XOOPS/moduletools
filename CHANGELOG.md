@@ -6,7 +6,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
-- The start page leaves out the box "Health" when a module has nothing to report there.
+- The start page leaves out the box "Health" when a module has nothing to report there, and uses the whole width.
 
 ## [1.14.0] — 2026-12-28
 
