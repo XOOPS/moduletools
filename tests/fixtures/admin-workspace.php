@@ -312,6 +312,14 @@ if ($test === 'no-activity-section') {
     return;
 }
 
+if ($test === 'health') {
+    echo json_encode([
+        'nothing' => $workspace->home([], [], null, ''),
+        'line' => $workspace->home([], [], null, '<p>Folder is ready</p>'),
+    ], JSON_THROW_ON_ERROR);
+    return;
+}
+
 if ($test === 'activity') {
     $row = ['label' => 'Older published', 'url' => 'items.php', 'status' => 'Published', 'tone' => 'success',
         'author' => 'Fixture <author>', 'timestamp' => 10, 'date' => 'Site short date'];

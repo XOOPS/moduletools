@@ -393,9 +393,12 @@ final class Workspace
             $html .= '<section class="mt-panel"><h2 dir="auto">' . $this->text('RECENT_ACTIVITY') . '</h2>'
                 . $this->activity($activity) . '</section>';
         }
-        $html .= '</div><aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
-            . $healthHtml . '</section></aside></div>';
-        return $html;
+        $html .= '</div>';
+        if ($healthHtml !== '') {
+            $html .= '<aside class="mt-main"><section class="mt-panel"><h2 dir="auto">' . $this->text('HEALTH') . '</h2>'
+                . $healthHtml . '</section></aside>';
+        }
+        return $html . '</div>';
     }
 
     /**
