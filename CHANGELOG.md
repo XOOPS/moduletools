@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [1.14.1] — 2026-12-30
+
+- The start page leaves out the box "Health" when a module has nothing to report there, and uses the whole width.
+
 ## [1.14.0] — 2026-12-28
 
 - ModuleTools can be installed together with XMF 2.0, the version for XOOPS 4.0.

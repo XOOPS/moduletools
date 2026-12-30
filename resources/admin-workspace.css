@@ -116,6 +116,7 @@
 .mt-admin .mt-menu { position: absolute; inset-inline-end: 0; inset-block-start: 100%; inline-size: max-content; min-inline-size: min(10rem, 100%); max-inline-size: min(100%, calc(100vw - 2rem)); z-index: 4; padding: .35rem; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .5rem; box-shadow: var(--mt-shadow); }
 .mt-admin .mt-menu a { display: block; padding: .4rem .6rem; }
 .mt-admin .mt-home { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: 1rem; }
+.mt-admin .mt-home > .mt-main:only-child { grid-column: 1 / -1; }
 .mt-admin .mt-main { display: grid; gap: .85rem; align-content: start; min-inline-size: 0; }
 .mt-admin .mt-panel { min-inline-size: 0; background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: .65rem; padding: .9rem; }
 .mt-admin .mt-panel :is(h2, p, [dir="auto"]) { unicode-bidi: plaintext; text-align: start; }
