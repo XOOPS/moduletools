@@ -305,9 +305,6 @@ final class Workspace
         $html .= '<header class="mt-topbar">' . $this->coreLinks()
             . '<div class="mt-top-actions"><button type="button" class="mt-button" data-palette-open>'
             . AdminPresentation::icon('magnifying-glass') . ' ' . $this->text('SEARCH') . ' <kbd>Ctrl+K</kbd></button>';
-        foreach ($actions as $action) {
-            $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
-        }
         $html .= '</div></header><nav class="mt-tabs" aria-label="' . $this->text('MODULE_PAGES') . '">';
         foreach ($tabs as $key) {
             $html .= AdminPresentation::link($this->pages[$key], '', $key === $active);
@@ -318,7 +315,16 @@ final class Workspace
             $html .= AdminPresentation::link($this->pages[$key], 'mt-tab-pinned', $key === $active);
         }
         $close = '<button type="submit" class="mt-button">' . $this->text('CLOSE') . '</button>';
-        $html .= '</nav><dialog class="mt-dialog" data-palette aria-label="' . $this->text('SEARCH_ADMIN')
+        $html .= '</nav>';
+        if ($actions !== []) {
+            // At the start of the line, near the menu: "Add" is what people come for.
+            $html .= '<div class="mt-actions mt-page-actions">';
+            foreach ($actions as $action) {
+                $html .= AdminPresentation::link($action, 'mt-button' . (!empty($action['primary']) ? ' mt-primary' : ''));
+            }
+            $html .= '</div>';
+        }
+        $html .= '<dialog class="mt-dialog" data-palette aria-label="' . $this->text('SEARCH_ADMIN')
             . '"><form method="dialog"><label for="mt-palette">' . $this->text('SEARCH_SCOPE') . '</label>' . $close
             . '</form><input id="mt-palette" type="search" autocomplete="off"><div data-results aria-live="polite"></div></dialog>';
         if ($this->shortcuts) {

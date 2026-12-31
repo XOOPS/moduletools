@@ -67,6 +67,7 @@
     margin-inline-start: auto;
 }
 .mt-admin .mt-top-actions .mt-button { padding: .2rem .65rem; }
+.mt-admin .mt-page-actions { margin-block-end: .75rem; }
 .mt-admin .mt-core-links {
     display: flex;
     flex-wrap: wrap;
