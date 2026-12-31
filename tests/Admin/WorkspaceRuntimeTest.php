@@ -237,6 +237,7 @@ final class WorkspaceRuntimeTest extends TestCase
         self::assertStringContainsString('<h1 class="mt-visually-hidden" dir="auto">Articles &lt;all&gt;</h1>', $html);
         self::assertStringNotContainsString('Breadcrumb', $html);
         self::assertMatchesRegularExpression('/<header class="mt-topbar">.*data-palette-open.*<\/header>.*mt-tabs.*<\/nav><div class="mt-actions mt-page-actions">.*Add article/s', $html);
+        self::assertSame(1, substr_count($html, 'Add article'));
         self::assertStringContainsString('aria-current="page"', $html);
         self::assertStringContainsString('help.php?mid=2&amp;page=help', $html);
     }

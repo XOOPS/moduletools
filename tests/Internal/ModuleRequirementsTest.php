@@ -22,6 +22,7 @@ final class ModuleRequirementsTest extends TestCase
     {
         $html = ModuleRequirements::render('8.4', '4.0.0', '8.4.29', '2.8.0-Beta2');
 
+        self::assertMatchesRegularExpression('/data-fits="1".*Minimum PHP.*data-fits="0".*Minimum XOOPS/s', $html);
         self::assertSame(1, substr_count($html, 'data-fits="0"'));
     }
 

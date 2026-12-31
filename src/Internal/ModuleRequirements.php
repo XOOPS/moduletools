@@ -25,6 +25,9 @@ final class ModuleRequirements
         ];
         foreach ($lines as [$constant, $english, $needed, $found]) {
             $format = defined($constant) ? (string) constant($constant) : $english;
+            if (preg_match_all('/%(?:\d+\$)?s/', $format) !== 2) {
+                $format = $english; // a translation that would hide one of the versions
+            }
             $text = sprintf($format, $needed, $found);
             if ($needed === '' || str_contains($health, $text) || str_contains($health, HtmlBuilder::escape($text))) {
                 continue;
