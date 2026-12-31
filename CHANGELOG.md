@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
+## [Unreleased]
+
+- The buttons of a page, for example "Add article", stand below the tabs at the start of the line, near the menu. They were
+  at the far end of the line above the title.
+- The windows for the search and for the shortcuts close with a click outside.
+- The start page of every module shows the PHP and the XOOPS that it needs, from `min_php` and `min_xoops` in
+  `xoops_version.php`.
+
 ## [1.14.1] — 2026-12-30
 
 - The start page leaves out the box "Health" when a module has nothing to report there, and uses the whole width.
