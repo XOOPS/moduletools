@@ -43,6 +43,11 @@
         query.focus();
         void search();
     };
+    // A click outside closes a window; its own edge is not outside.
+    [dialog, help].forEach(box => box?.addEventListener('click', event => {
+        const { left, right, top, bottom } = box.getBoundingClientRect();
+        if (event.target === box && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) box.close();
+    }));
     root.querySelector('[data-palette-open]')?.addEventListener('click', open);
     query?.addEventListener('input', () => {
         clearTimeout(debounce);
