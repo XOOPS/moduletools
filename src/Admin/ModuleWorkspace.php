@@ -12,6 +12,7 @@ use Xoops\ModuleTools\Common\Output;
 use Xoops\ModuleTools\Common\ConfiguredUploadFolders;
 use Xoops\ModuleTools\Common\TestdataButtons;
 use Xoops\ModuleTools\Internal\AdminPresentation;
+use Xoops\ModuleTools\Internal\ModuleRequirements;
 
 /**
  * Connect a module's existing control-panel pages to the shared workspace.
@@ -115,13 +116,23 @@ final class ModuleWorkspace
     }
 
     /**
+     * The start page. It also shows min_php and min_xoops of xoops_version.php.
+     *
      * @param list<array{label: string, url: string, count?: int, icon?: string, detail?: string}> $attention
      * @param array<string, int> $numbers
      * @param list<array{label: string, url: string, status: string, tone: 'neutral'|'success'|'warning'|'danger', author: string, timestamp: int, date: string, action?: array{label: string, url: string, icon?: string, count?: int, detail?: string}}>|null $activity
      */
     public function home(array $attention, array $numbers, ?array $activity, string $health): void
     {
-        echo $this->workspace->home($attention, $numbers, $activity, $health);
+        $module = $this->helper->getModule();
+        $needs = static fn (string $key): string => is_scalar($value = $module->getInfo($key)) ? trim((string) $value) : '';
+        $xoops = trim(str_ireplace('XOOPS', '', XOOPS_VERSION));
+        echo $this->workspace->home(
+            $attention,
+            $numbers,
+            $activity,
+            ModuleRequirements::render($needs('min_php'), $needs('min_xoops'), PHP_VERSION, $xoops, $health) . $health,
+        );
     }
 
     /**

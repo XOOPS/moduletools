@@ -68,6 +68,10 @@
 }
 .mt-admin .mt-top-actions .mt-button { padding: .2rem .65rem; }
 .mt-admin .mt-page-actions { margin-block-end: .75rem; }
+.mt-admin .mt-requirements { margin: 0; padding: 0; list-style: none; }
+.mt-admin .mt-requirement { display: flex; align-items: baseline; gap: .5rem; margin: 0; padding: 3px 0; list-style: none; }
+.mt-admin .mt-requirement[data-fits="1"] > :first-child { color: #2e9e4f; }
+.mt-admin .mt-requirement[data-fits="0"] { color: #d32f2f; font-weight: 600; }
 .mt-admin .mt-core-links {
     display: flex;
     flex-wrap: wrap;
