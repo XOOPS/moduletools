@@ -61,6 +61,7 @@ final class ModuleWorkspace
         if ($this->opened || $this->classicOpened) {
             return;
         }
+        $this->announce();
         \xoops_cp_header();
         if (!$this->modern) {
             echo '<link rel="stylesheet" href="'
@@ -77,6 +78,16 @@ final class ModuleWorkspace
         }
         $this->opened = true;
         $this->form = $form;
+    }
+
+    /**
+     * The header of XOOPS 2.8 starts the shared administration for old modules. This module does it itself.
+     *
+     * @legacy-global-accessor
+     */
+    private function announce(): void
+    {
+        $GLOBALS['moduleWorkspace'] = $this;
     }
 
     /**
