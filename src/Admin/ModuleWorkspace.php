@@ -30,8 +30,11 @@ final class ModuleWorkspace
     private readonly string $workspaceId;
     private readonly bool $shortcuts;
 
-    /** @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages */
-    public function __construct(private readonly Helper $helper, \XoopsUser $user, private readonly array $pages)
+    /**
+     * @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages
+     * @param ?string $endpoint Address of a file that calls endpoint(). The default is admin/workspace-tools.php of the module.
+     */
+    public function __construct(private readonly Helper $helper, \XoopsUser $user, private readonly array $pages, private readonly ?string $endpoint = null)
     {
         $this->modern = Workspace::isModern($helper);
         $this->route = basename(Request::getString('SCRIPT_NAME', 'index.php', 'SERVER'), '.php');
@@ -42,7 +45,7 @@ final class ModuleWorkspace
             $module,
             $user,
             $pages,
-            $helper->url('admin/workspace-tools.php'),
+            $endpoint ?? $helper->url('admin/workspace-tools.php'),
             $this->shortcuts,
         );
     }
@@ -74,6 +77,32 @@ final class ModuleWorkspace
         }
         $this->opened = true;
         $this->form = $form;
+    }
+
+    /**
+     * The start of the shared administration, for a page that has sent its header already: old modules
+     * call ModuleAdmin::displayNavigation() there.
+     */
+    public function begin(?string $active): string
+    {
+        if (!$this->modern || $this->opened || $this->classicOpened) {
+            return '';
+        }
+        $this->opened = true;
+        $key = $active !== null && isset($this->pages[$active]) ? $active : ($this->route === 'index' ? 'home' : $this->route);
+        $page = $this->pages[$key] ?? $this->pages['home'];
+
+        return $this->workspace->open($key, $page['label']);
+    }
+
+    /** The end of a page that begin() has started. The caller sends the footer. */
+    public function end(): void
+    {
+        if ($this->opened) {
+            self::displayTemplate();
+            echo ($this->form ? '</div>' : '') . $this->workspace->close();
+            $this->opened = false;
+        }
     }
 
     public function navigation(Admin $admin, string $script): void

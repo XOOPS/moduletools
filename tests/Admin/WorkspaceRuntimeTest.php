@@ -139,6 +139,38 @@ final class WorkspaceRuntimeTest extends TestCase
         ], array_column($rows, 'url'));
     }
 
+    public function testPaletteFindsThePagesOfModulesWithoutADeclaration(): void
+    {
+        $result = $this->decode('old-modules');
+        self::assertSame(
+            [
+                'http://localhost/modules/other/admin/index.php',
+                'http://localhost/modules/other/admin/old.php?op=list',
+                'http://localhost/modules/other/admin/../list.php',
+            ],
+            array_column(array_filter($result['site'], static fn (array $row): bool => $row['detail'] === 'other'), 'url'),
+        );
+        self::assertNotContains('system', array_column($result['site'], 'detail'));
+        self::assertNotContains('inactive', array_column($result['site'], 'detail'));
+        self::assertNotContains('other', array_column($result['demo'], 'detail'), 'only modules that this person administers');
+    }
+
+    public function testAnExistingPageGetsHeaderAndTabsOnce(): void
+    {
+        $result = $this->decode('begin');
+        self::assertSame(1, substr_count($result['begun'], 'class="mt-admin"'));
+        self::assertMatchesRegularExpression('~<a[^>]*href="items.php"[^>]*aria-current="page"|aria-current="page"[^>]*href="items.php"~', $result['begun']);
+        self::assertStringContainsString('module-workspace.php?module=demo&amp;asset=style', $result['begun']);
+        self::assertStringContainsString('module-workspace.php?module=demo&amp;search=1', $result['begun']);
+        self::assertSame(['', ''], [$result['again'], $result['header']]);
+        self::assertStringContainsString('</section>', $result['end']);
+        self::assertSame('', $result['endAgain']);
+        self::assertSame('', $result['classic']);
+        self::assertSame(1, substr_count($result['own'], 'class="mt-admin"'));
+        self::assertSame(1, substr_count($result['own'], '[footer]'));
+        self::assertStringContainsString('class="mt-admin"', $result['unknown']);
+    }
+
     public function testCountsStoreOnlyDeclaredPageIdentifiersAndIntegers(): void
     {
         $result = $this->decode('counts');
