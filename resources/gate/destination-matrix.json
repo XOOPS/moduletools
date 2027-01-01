@@ -206,6 +206,600 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::CRITICAL",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::INFO",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::OFF",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::OK",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::WARNING",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::add()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::addHtml()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::critical()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::icon()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::info()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::off()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::ok()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::render()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\Health::warning()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "List of good and bad news for the start page of a module, from ModuleHealth of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\MenuPages",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/MenuPagesTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Tabs for modules without a declaration, from their admin/menu.php.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\MenuPages::active()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/MenuPagesTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Tabs for modules without a declaration, from their admin/menu.php.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\MenuPages::of()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/MenuPagesTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Tabs for modules without a declaration, from their admin/menu.php.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace",
             "kind": "type",
             "disposition": "retain-compat",
@@ -273,6 +867,72 @@
         },
         {
             "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::arrayTable()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::begin()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "1.12.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Control-panel integration for module controllers and their existing templates.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\ModuleWorkspace::end()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "shared-admin-workspace",
@@ -2489,6 +3149,171 @@
             "not_before_release": "",
             "next_review_release": "",
             "notes": "Keep frozen until the XMF presentation contract is stable.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\StartPage",
+            "kind": "type",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\StartPage::__construct()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\StartPage::build()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\StartPage::moment()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Admin\\StartPage::numbers()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-admin-workspace",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Admin/StartPageTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.15.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.",
             "consumers": {
                 "usage_count": 0,
                 "modules": []

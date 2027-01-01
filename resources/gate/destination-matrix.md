@@ -10,9 +10,29 @@
 | `Xoops\ModuleTools\Admin\Export::setNotDisplayFields()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\Export::setOuptutMethods()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\Export::setOutputMethods()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\Health` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::CRITICAL` | constant | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::INFO` | constant | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::OFF` | constant | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::OK` | constant | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::WARNING` | constant | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::add()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::addHtml()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::critical()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::icon()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::info()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::off()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::ok()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::render()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\Health::warning()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\MenuPages` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/MenuPagesTest.php` |
+| `Xoops\ModuleTools\Admin\MenuPages::active()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/MenuPagesTest.php` |
+| `Xoops\ModuleTools\Admin\MenuPages::of()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/MenuPagesTest.php` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::__construct()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::arrayTable()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\ModuleWorkspace::begin()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\ModuleWorkspace::end()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::endpoint()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::footer()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\ModuleWorkspace::header()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `missing` |
@@ -75,6 +95,11 @@
 | `Xoops\ModuleTools\Admin\SingleView::addRow()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\SingleView::fetch()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\SingleView::render()` | method | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
+| `Xoops\ModuleTools\Admin\StartPage` | type | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\StartPage::__construct()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\StartPage::build()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\StartPage::moment()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
+| `Xoops\ModuleTools\Admin\StartPage::numbers()` | method | retain-compat (shared-admin-workspace) | not-applicable | `—` | not-applicable | 0 | `tests/Admin/StartPageTest.php` |
 | `Xoops\ModuleTools\Admin\Table` | type | retain-compat (legacy-alias) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\TreeTable` | type | retain-compat (then-migrate) | migrate-on-4.0 | `Xmf\Presentation\DataTable` | experimental | 0 | `missing` |
 | `Xoops\ModuleTools\Admin\Utility` | type | retain-compat (legacy-collapsible-adapter) | not-applicable | `—` | missing | 1 | `tests/Admin/UtilityTest.php` |

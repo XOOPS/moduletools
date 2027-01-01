@@ -127,6 +127,9 @@
         "symbols/Xoops\\ModuleTools\\Records\\Record:added",
         "symbols/Xoops\\ModuleTools\\Records\\RecordHandler:added",
         "symbols/Xoops\\ModuleTools\\Records\\Rules:added",
-        "symbols/Xoops\\ModuleTools\\Records\\TableUpdate:added"
+        "symbols/Xoops\\ModuleTools\\Records\\TableUpdate:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\Health:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\MenuPages:added",
+        "symbols/Xoops\\ModuleTools\\Admin\\StartPage:added"
     ]
 }

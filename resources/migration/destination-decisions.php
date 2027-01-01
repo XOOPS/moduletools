@@ -44,6 +44,20 @@ $decisions['Admin\\ModuleWorkspace'] = $compat([
     'notes'              => 'Control-panel integration for module controllers and their existing templates.',
 ]);
 
+foreach ([
+    'Health' => ['StartPageTest', 'List of good and bad news for the start page of a module, from ModuleHealth of the core.'],
+    'MenuPages' => ['MenuPagesTest', 'Tabs for modules without a declaration, from their admin/menu.php.'],
+    'StartPage' => ['StartPageTest', 'Start page for modules that use ModuleAdmin, from ModuleStartPage of the core.'],
+] as $symbol => [$test, $notes]) {
+    $decisions['Admin\\' . $symbol] = $compat([
+        'coupling'           => ['xoops-runtime', 'presentation-html'],
+        'qualifier'          => 'shared-admin-workspace',
+        'introduced_version' => '1.15.0',
+        'parity_test'        => 'tests/Admin/' . $test . '.php',
+        'notes'              => $notes,
+    ]);
+}
+
 foreach (['AdminPage', 'Field', 'ModuleHelper', 'PublicPage', 'Record', 'RecordHandler', 'Rules', 'TableUpdate'] as $symbol) {
     $decisions['Records\\' . $symbol] = $compat([
         'coupling'           => ['xoops-runtime', 'presentation-html'],
