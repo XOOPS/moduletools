@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Xmf\Module\Helper;
+use Xoops\ModuleTools\Admin\ModuleWorkspace;
 use Xoops\ModuleTools\Admin\ResourceList;
 use Xoops\ModuleTools\Admin\Workspace;
 use Xoops\ModuleTools\Internal\PackageLanguage;
@@ -34,7 +36,13 @@ final class XoopsModule
 
     public function getInfo(string $name): string|false
     {
-        return $name === 'admin_workspace' ? 'admin/tools.php' : false;
+        return $name === 'admin_workspace' && !in_array($this->dirname, $GLOBALS['oldModules'] ?? [], true) ? 'admin/tools.php' : false;
+    }
+
+    /** @return list<array<string, string>> */
+    public function getAdminMenu(): array
+    {
+        return [['title' => 'Old items', 'link' => 'admin/old.php?op=list'], ['title' => 'Site', 'link' => 'list.php']];
     }
 }
 
@@ -282,6 +290,73 @@ if ($test === 'palette') {
 
 if ($test === 'cross-module-palette') {
     echo $siteWorkspace->search('other');
+    return;
+}
+
+if ($test === 'old-modules') {
+    function xoops_loadLanguage(string $name, string $domain = ''): bool
+    {
+        return true;
+    }
+    // No declaration: the tabs are in the menu of the module. "System" has pages of its own.
+    $oldModules = ['other', 'inactive', 'system'];
+    echo json_encode(['site' => json_decode($siteWorkspace->search('o'), true), 'demo' => json_decode($workspace->search('old'), true)], JSON_THROW_ON_ERROR);
+    return;
+}
+
+if ($test === 'begin') {
+    function xoops_cp_header(): void
+    {
+        echo '[header]';
+    }
+    function xoops_cp_footer(): void
+    {
+        echo '[footer]';
+    }
+    $start = static function (string $look) use ($fixtureModules, $demoAdmin, $pages): ModuleWorkspace {
+        $helper = new class ($fixtureModules[2], $look) extends Helper {
+            public function __construct(private readonly XoopsModule $shown, private readonly string $look)
+            {
+            }
+
+            public function getModule(): XoopsModule
+            {
+                return $this->shown;
+            }
+
+            public function getConfig($name = null, $default = null): string
+            {
+                return $name === 'admin_dashboard_style' ? $this->look : '';
+            }
+        };
+
+        return new ModuleWorkspace($helper, $demoAdmin, $pages, XOOPS_URL . '/module-workspace.php?module=demo');
+    };
+    $run = static function (Closure $call): string {
+        ob_start();
+        $call();
+
+        return (string) ob_get_clean();
+    };
+    $modern = $start('modern');
+    $classic = $start('classic');
+    $own = $start('modern');
+    $begun = $modern->begin('articles');
+    echo json_encode([
+        'begun' => $begun,
+        'again' => $modern->begin('home'),
+        'header' => $run(static fn () => $modern->header()),
+        'end' => $run(static fn () => $modern->end()),
+        'endAgain' => $run(static fn () => $modern->end()),
+        'classic' => $classic->begin('home') . $run(static fn () => $classic->end()),
+        'own' => $run(static function () use ($own): void {
+            $own->header();
+            echo $own->begin('home');
+            $own->footer();
+            $own->end();
+        }),
+        'unknown' => $start('modern')->begin('no such tab'),
+    ], JSON_THROW_ON_ERROR);
     return;
 }
 
