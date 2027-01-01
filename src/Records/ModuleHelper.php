@@ -165,9 +165,7 @@ abstract class ModuleHelper extends \Xmf\Module\Helper
         }
         $update->run($sql, $formerly);
         $id = (int) $module->getVar('mid');
-        $isFirst = Rights::areMissing($this, $id);
-        Rights::grantDefaults($this, $id, $isFirst ? null : $update->created());
-        if ($isFirst) {
+        if (Rights::grantNew($this, $id, $update->created())) {
             $module->setErrors(_CO_MTOOLS_RECORD_RIGHTS_FIRST);
         }
         foreach ($update->messages() as $message) {

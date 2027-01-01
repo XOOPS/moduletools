@@ -294,7 +294,7 @@ final readonly class Generator
                     throw new GeneratorException(\sprintf('Cannot write to generated column "%s.%s".', $tableName, $columnName));
                 }
 
-                $this->validateFieldAgainstColumn($tableName, $columnName, $fieldSpec, $colInfo, $request);
+                $this->validateFieldAgainstColumn($tableName, $columnName, $fieldSpec, $colInfo, $request, $fields);
             }
 
             foreach ($columns as $colName => $colInfo) {
@@ -307,12 +307,14 @@ final readonly class Generator
         return $allColumns;
     }
 
+    /** @param array<string, FieldSpec> $fields all fields of the table */
     private function validateFieldAgainstColumn(
         string $tableName,
         string $columnName,
         FieldSpec $spec,
         ColumnInfo $colInfo,
         GenerationRequest $request,
+        array $fields,
     ): void {
         if (
             \in_array($spec->kind(), [FieldSpec::KIND_TEXT, FieldSpec::KIND_EMAIL, FieldSpec::KIND_UNIQUE], true)
@@ -353,17 +355,14 @@ final readonly class Generator
                 }
                 return;
             case FieldSpec::KIND_AFTER:
-                // The latest date is ten digits long; a smaller column cannot hold any of them.
-                if (!$colInfo->fitsIntRange(0, 2147483647)) {
+                [$first, $last] = $this->dateRange($fields[$spec->otherField()], $request);
+                $minutes = $spec->minutes();
+                if ([] === $minutes || !$colInfo->fitsIntRange($first + 60 * \min($minutes), $last + 60 * \max($minutes))) {
                     throw new GeneratorException(\sprintf('A date does not fit column "%s.%s".', $tableName, $columnName));
                 }
                 return;
             case FieldSpec::KIND_DATE:
-                $minTs = $this->resolveDateBound($spec->dateMinBound(), $request->referenceTime)->getTimestamp();
-                $maxTs = $this->resolveDateBound($spec->dateMaxBound(), $request->referenceTime)->getTimestamp();
-                // A time of the day can be before or after the exact second of the bounds.
-                $room = [] === $spec->times() ? 0 : 86400;
-                if ($minTs > $maxTs || !$colInfo->fitsIntRange($minTs - $room, $maxTs + $room)) {
+                if (!$colInfo->fitsIntRange(...$this->dateRange($spec, $request))) {
                     throw new GeneratorException(\sprintf('Date timestamp range does not fit column "%s.%s".', $tableName, $columnName));
                 }
                 return;
@@ -487,6 +486,17 @@ final readonly class Generator
         }
 
         return $keys[$rowIndex % \count($keys)];
+    }
+
+    /** @return array{int, int} the earliest and the latest date that a rule can give */
+    private function dateRange(FieldSpec $spec, GenerationRequest $request): array
+    {
+        $first = $this->resolveDateBound($spec->dateMinBound(), $request->referenceTime)->getTimestamp();
+        $last  = $this->resolveDateBound($spec->dateMaxBound(), $request->referenceTime)->getTimestamp();
+        // A time of the day can be before or after the exact second of the bounds.
+        $room = [] === $spec->times() || $first > $last ? 0 : 86400;
+
+        return [$first - $room, $last + $room];
     }
 
     private function generatePlainText(\Faker\Generator $faker, int $maxChars, ColumnInfo $column): string

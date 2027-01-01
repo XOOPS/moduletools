@@ -112,7 +112,8 @@ final class Tags
         foreach ($helper::TAGGED as $name) {
             $table = self::table($name);
             $handler = $helper->getHandler($name);
-            if (!isset($items[$table]) || !$handler->isOpen()) {
+            // A class without a public page is for the administration only.
+            if (!isset($items[$table], $helper::PUBLIC_PAGES[$name]) || !self::areOn($helper, $name) || !$handler->isOpen()) {
                 continue;
             }
             $criteria = $handler->visible();

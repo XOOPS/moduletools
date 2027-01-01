@@ -114,7 +114,7 @@ final readonly class RemotePicture
         curl_setopt_array($curl, [
             CURLOPT_URL => $url,
             // The name could lead somewhere else a moment later.
-            CURLOPT_RESOLVE => [$host . ':' . $port . ':' . (str_contains($address, ':') ? "[{$address}]" : $address)],
+            CURLOPT_RESOLVE => filter_var($host, FILTER_VALIDATE_IP) !== false ? [] : [$host . ':' . $port . ':' . (str_contains($address, ':') ? "[{$address}]" : $address)],
             CURLOPT_PROXY => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_FOLLOWLOCATION => false,
@@ -187,6 +187,6 @@ final readonly class RemotePicture
             return false;
         }
 
-        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) !== false;
     }
 }

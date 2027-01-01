@@ -14,6 +14,7 @@ use Xoops\ModuleTools\Testdata\FieldMapException;
 use Xoops\ModuleTools\Testdata\FieldSpec;
 use Xoops\ModuleTools\Testdata\GenerationRequest;
 use Xoops\ModuleTools\Testdata\Generator;
+use Xoops\ModuleTools\Testdata\GeneratorException;
 
 /** Events begin at a usual time and end some time later. */
 #[CoversClass(FieldSpec::class)]
@@ -61,6 +62,19 @@ final class EventTimesTest extends TestCase
 
         self::assertSame(['10:00:00', '19:30:00'], $times);
         self::assertSame([3600, 7200], $lengths);
+    }
+
+    public function testAnEndThatDoesNotFitIsRefusedBeforeAnythingIsWritten(): void
+    {
+        if (!FakerAvailability::isAvailable()) {
+            self::markTestSkipped('Faker is not installed.');
+        }
+        $column = static fn (string $name, string $type, string $extra = ''): ColumnInfo => ColumnInfo::fromShowColumnsRow(['Field' => $name, 'Type' => $type, 'Null' => 'NO', 'Default' => null, 'Extra' => $extra]);
+        $writer = new InMemoryRowWriter();
+        $writer->defineTable('demo_event', ['id' => $column('id', 'int', 'auto_increment'), 'start' => $column('start', 'int'), 'end' => $column('end', 'int')], 'id', 'InnoDB');
+
+        $this->expectException(GeneratorException::class);
+        (new Generator($writer))->generate(self::map('{date: [2147483600, 2147483647]}', '{after: {field: start, minutes: [1]}}'), new GenerationRequest('demo', 1, 'english', seed: 3));
     }
 
     /** @return iterable<string, array{string, string}> */

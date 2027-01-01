@@ -128,8 +128,9 @@ final class PictureInput
     public static function element(Field $field, Record $record): \XoopsFormLabel
     {
         $name = $field->name;
-        $value = (string) $record->getVar($name, 'n');
         $sent = self::source($name);
+        // After an error, a new picture is chosen again; "keep" means the one that is stored.
+        $value = in_array($sent, ['', self::KEEP], true) ? (string) $record->getVar($name, 'n') : self::stored($record, $name);
         $chosen = $sent !== '' ? $sent : ($value === '' ? self::FILE : self::KEEP);
         $isWeb = preg_match('~^https?://~i', $value) === 1;
         $url = $sent === '' ? ($isWeb ? $value : '') : Request::getString($name . '_url', '', 'POST');
@@ -164,10 +165,17 @@ final class PictureInput
         return new \XoopsFormLabel($field->label, '<div class="mt-picture" role="group" aria-label="' . HtmlBuilder::escape($field->label) . '">' . $html . '</div>' . self::assets(), $name);
     }
 
+    private static function stored(Record $record, string $name): string
+    {
+        $stored = $record->isNew() ? null : $record::helper()->getHandler($record::shortName())->get($record->id());
+
+        return $stored instanceof Record ? (string) $stored->getVar($name, 'n') : '';
+    }
+
     /** The image manager accepts letters only. */
     private static function target(string $name): string
     {
-        return 'mtpicture' . strtr((string) preg_replace('/[^a-z0-9]/', '', strtolower($name)), '0123456789', 'abcdefghij');
+        return 'mtpicture' . strtr(bin2hex($name), '0123456789abcdef', 'abcdefghijklmnop');
     }
 
     /** Look and script, once on a page. */
@@ -213,6 +221,10 @@ final class PictureInput
                 // Whoever chooses a file means it.
                 const row = event.target.closest('.mt-picture-source > div')?.parentElement;
                 if (row) row.querySelector('input[type=radio]').checked = true;
+                // The browser checks an address only when it is used.
+                event.target.closest('.mt-picture')?.querySelectorAll('input[type=url]').forEach((url) => {
+                    url.disabled = !url.closest('.mt-picture-source').querySelector('input[type=radio]').checked;
+                });
             });
             </script>
             HTML;
