@@ -21,7 +21,7 @@ use Xoops\ModuleTools\Testdata\GeneratorException;
 #[CoversClass(Generator::class)]
 final class WithProviderTest extends TestCase
 {
-    private const PICTURES = '{with: {field: name, values: {"Apple Pie": "pie.webp", "Greek Salad": "salad.webp", "7": ""}}}';
+    private const PICTURES = '{with: {values: {"Apple Pie": "pie.webp", "Greek Salad": "salad.webp", "7": ""}, field: name}}';
 
     private static function yaml(string $image, string $name = '{choice: ["Apple Pie", "Greek Salad", 7]}'): string
     {

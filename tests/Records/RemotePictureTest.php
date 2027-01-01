@@ -28,7 +28,7 @@ final class RemotePictureTest extends TestCase
         $process = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . self::$port, __DIR__ . '/server/router.php'], [1 => $null, 2 => $null], $pipes);
         self::assertIsResource($process);
         self::$server = $process;
-        for ($i = 0; $i < 100 && !is_resource($test = @fsockopen('127.0.0.1', self::$port)); $i++) {
+        for ($i = 0; $i < 100 && !is_resource(@fsockopen('127.0.0.1', self::$port)); $i++) {
             usleep(50_000);
         }
     }
@@ -56,7 +56,10 @@ final class RemotePictureTest extends TestCase
     {
         $resolve = static fn (string $name): array => $name === 'pictures.example' ? ['127.0.0.1'] : [];
 
-        return (new RemotePicture(10_000, 100, $resolve, [self::$port]))->save('http://' . $host . ':' . self::$port . $path, $this->folder);
+        // The server of PHP has no certificate.
+        $site = 'http://'; // NOSONAR
+
+        return (new RemotePicture(10_000, 100, $resolve, [self::$port]))->save($site . $host . ':' . self::$port . $path, $this->folder);
     }
 
     #[Test]

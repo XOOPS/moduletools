@@ -521,7 +521,7 @@ final readonly class FieldMap
     /** @param array<string, FieldSpec> $earlier fields of the same table */
     private static function parseAfterSpec(string $table, string $column, mixed $arg, array $earlier): FieldSpec
     {
-        if (!\is_array($arg) || ['field', 'minutes'] !== \array_keys($arg) || !\is_string($arg['field']) || !\is_array($arg['minutes']) || !\array_is_list($arg['minutes']) || [] === $arg['minutes']) {
+        if (!\is_array($arg) || !self::hasKeys($arg, 'field', 'minutes') || !\is_string($arg['field']) || !\is_array($arg['minutes']) || !\array_is_list($arg['minutes']) || [] === $arg['minutes']) {
             throw new FieldMapException(\sprintf('"after" for %s.%s must be a mapping of "field" and "minutes".', $table, $column));
         }
         if (FieldSpec::KIND_DATE !== ($earlier[$arg['field']] ?? null)?->kind()) {
@@ -595,11 +595,20 @@ final readonly class FieldMap
         return FieldSpec::choice($arg);
     }
 
+    /**
+     * Exactly these keys, in any order.
+     *
+     * @param array<array-key, mixed> $arg
+     */
+    private static function hasKeys(array $arg, string ...$keys): bool
+    {
+        return \count($arg) === \count($keys) && [] === \array_diff($keys, \array_keys($arg));
+    }
+
     /** @param array<string, FieldSpec> $earlier fields of the same table */
     private static function parseWithSpec(string $table, string $column, mixed $arg, array $earlier): FieldSpec
     {
-        $keys = \is_array($arg) ? \array_keys($arg) : [];
-        if (!\is_array($arg) || ['field', 'values'] !== $keys || !\is_string($arg['field']) || !\is_array($arg['values']) || [] === $arg['values']) {
+        if (!\is_array($arg) || !self::hasKeys($arg, 'field', 'values') || !\is_string($arg['field']) || !\is_array($arg['values']) || [] === $arg['values']) {
             throw new FieldMapException(\sprintf('"with" for %s.%s must be a mapping of "field" and "values".', $table, $column));
         }
         $other = $earlier[$arg['field']] ?? null;

@@ -57,7 +57,23 @@ final readonly class RemotePicture
             return '';
         }
 
-        return @file_put_contents(rtrim($folder, '/\\') . '/' . $name, $content, LOCK_EX) === strlen($content) ? $name : '';
+        return self::write(rtrim($folder, '/\\') . '/' . $name, $content) ? $name : '';
+    }
+
+    /** Only a new file, and only a complete one. */
+    private static function write(string $path, string $content): bool
+    {
+        $file = @fopen($path, 'xb');
+        if ($file === false) {
+            return false;
+        }
+        $isComplete = @fwrite($file, $content) === strlen($content);
+        $isComplete = fclose($file) && $isComplete;
+        if (!$isComplete) {
+            @unlink($path);
+        }
+
+        return $isComplete;
     }
 
     private function fetch(string $url): string

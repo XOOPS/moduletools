@@ -48,7 +48,7 @@ final class EventTimesTest extends TestCase
         $zone = date_default_timezone_get();
         date_default_timezone_set('America/New_York');
         try {
-            $map = self::map('{date: ["+1 days", "+90 days", ["10:00", "19:30"]]}', '{after: {field: start, minutes: [60, 120]}}');
+            $map = self::map('{date: ["+1 days", "+90 days", ["10:00", "19:30"]]}', '{after: {minutes: [60, 120], field: start}}');
             (new Generator($writer))->generate($map, new GenerationRequest('demo', 60, 'english', seed: 3));
             $rows = $writer->rows('demo_event');
             $times = array_unique(array_map(static fn (array $row): string => date('H:i:s', (int) $row['start']), $rows));

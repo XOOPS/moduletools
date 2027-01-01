@@ -59,7 +59,10 @@ final class Rights
      */
     public static function areMissing(ModuleHelper $helper, int $moduleId): bool
     {
-        $names = array_map(static fn (string $record): string => self::name('view', $record), array_keys($helper::FIRST_READERS));
+        $names = [
+            ...array_map(static fn (string $record): string => self::name('view', $record), array_keys($helper::FIRST_READERS)),
+            ...array_map(static fn (string $record): string => self::name('submit', $record), $helper::PERSONAL),
+        ];
         if ($names === []) {
             return false;
         }
