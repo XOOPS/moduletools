@@ -135,6 +135,265 @@
                 }
             }
         },
+        "Xoops\\ModuleTools\\Admin\\Health": {
+            "kind": "class",
+            "file": "src/Admin/Health.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": {
+                "CRITICAL": {
+                    "type": null,
+                    "value": "'critical'"
+                },
+                "INFO": {
+                    "type": null,
+                    "value": "'info'"
+                },
+                "OFF": {
+                    "type": null,
+                    "value": "'off'"
+                },
+                "OK": {
+                    "type": null,
+                    "value": "'ok'"
+                },
+                "WARNING": {
+                    "type": null,
+                    "value": "'warning'"
+                }
+            },
+            "properties": [],
+            "methods": {
+                "add": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "state",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [
+                        "\\InvalidArgumentException"
+                    ],
+                    "documented_false_or_null": false
+                },
+                "addHtml": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "state",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "html",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [
+                        "\\InvalidArgumentException"
+                    ],
+                    "documented_false_or_null": false
+                },
+                "critical": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "icon": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "state",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "info": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "off": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "ok": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "render": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "warning": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Admin\\MenuPages": {
+            "kind": "class",
+            "file": "src/Admin/MenuPages.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "active": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "pages",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "script",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "query",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "of": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
         "Xoops\\ModuleTools\\Admin\\ModuleWorkspace": {
             "kind": "class",
             "file": "src/Admin/ModuleWorkspace.php",
@@ -172,6 +431,14 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "endpoint",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "null"
                         }
                     ],
                     "return_type": null,
@@ -223,6 +490,31 @@
                             "default": "null"
                         }
                     ],
+                    "return_type": "void",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "begin": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "active",
+                            "type": "?string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "end": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
                     "return_type": "void",
                     "throws": [],
                     "documented_false_or_null": false
@@ -1554,6 +1846,118 @@
                         }
                     ],
                     "return_type": "?string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                }
+            }
+        },
+        "Xoops\\ModuleTools\\Admin\\StartPage": {
+            "kind": "class",
+            "file": "src/Admin/StartPage.php",
+            "final": true,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "constants": [],
+            "properties": [],
+            "methods": {
+                "__construct": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "db",
+                            "type": "XoopsDatabase",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "module",
+                            "type": "XoopsModule",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "pages",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": null,
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "build": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "boxes",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "lines",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "checks",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "moment": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "int",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "numbers": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "lines",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
                     "throws": [],
                     "documented_false_or_null": false
                 }

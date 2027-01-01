@@ -30,8 +30,10 @@ final class ModuleWorkspace
     private readonly string $workspaceId;
     private readonly bool $shortcuts;
 
-    /** @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages */
-    /** @param ?string $endpoint address of a file that calls endpoint(); the default is admin/workspace-tools.php of the module */
+    /**
+     * @param array<string, array{label: string, url: string, kind: 'home'|'list'|'form'|'settings'|'tools', icon: string}> $pages
+     * @param ?string $endpoint Address of a file that calls endpoint(). The default is admin/workspace-tools.php of the module.
+     */
     public function __construct(private readonly Helper $helper, \XoopsUser $user, private readonly array $pages, private readonly ?string $endpoint = null)
     {
         $this->modern = Workspace::isModern($helper);

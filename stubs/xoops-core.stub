@@ -1781,6 +1781,20 @@ namespace {
 abstract class XoopsDatabase
 {
     /**
+     * @param \mysqli_result $result
+     * @return array<int, mixed>|false
+     */
+    public function fetchRow($result)
+    {
+    }
+    /**
+     * @param \mysqli_result $result
+     * @return array<string, mixed>|false
+     */
+    public function fetchArray($result)
+    {
+    }
+    /**
      * Prefix for tables in the database
      *
      * @var string
