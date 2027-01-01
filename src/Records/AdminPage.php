@@ -10,6 +10,7 @@ use Xoops\ModuleTools\Admin\ModuleWorkspace;
 use Xoops\ModuleTools\Admin\Workspace;
 use Xoops\ModuleTools\Common\StandardConfig;
 use Xoops\ModuleTools\Common\TestdataButtons;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 use Xoops\ModuleTools\Internal\Records\RecordForm;
 use Xoops\ModuleTools\Internal\Records\RightsTable;
 use Xoops\ModuleTools\Internal\Records\Site;
@@ -243,8 +244,13 @@ final readonly class AdminPage
             }
         }
         $review = $handler->countWaiting() > 0 ? $handler->reviewField() : null;
-        $actions = $review === null ? [] : ['approve' => ['label' => _CO_MTOOLS_RECORD_APPROVE, 'icon' => 'check', 'post' => true]];
-        $this->workspace->header([['label' => sprintf(_CO_MTOOLS_RECORD_ADD_RECORD, $class::label()), 'url' => $page . '?op=edit', 'icon' => 'plus', 'primary' => true]]);
+        $actions = $review === null ? [] : ['approve' => ['label' => _CO_MTOOLS_RECORD_APPROVE, 'icon' => 'circle-check', 'post' => true]];
+        $add = ['label' => sprintf(_CO_MTOOLS_RECORD_ADD_RECORD, $class::label()), 'url' => $page . '?op=edit', 'icon' => 'plus', 'primary' => true];
+        $this->workspace->header([$add]);
+        if (!Workspace::isModern($this->helper)) {
+            // The header of the classic look has no place for buttons.
+            echo '<div class="mt-page-actions">', AdminPresentation::link($add, 'mt-button mt-primary'), '</div>';
+        }
         $this->workspace->queryTable(
             $handler,
             $criteria,

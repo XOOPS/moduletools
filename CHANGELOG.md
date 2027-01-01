@@ -23,6 +23,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   So events begin at 19:30 instead of 20:51:03, and they have an end.
 - Records: a module that gets its rights with an update, because an older version did not have them, starts with the
   same rights as after an installation. Before, only webmasters could read its pages.
+- Classic look: lists have proper icons, lines and a button to add a record, and an editor no longer covers the fields
+  below it in themes that set the height of table cells. In both looks, the icon to delete is red and the one to approve
+  is green.
 - Records: a class `Own\AfterUpdate` of the module runs after the tables were updated.
 - Records: `ModuleHelper::TAGGED`, `describeTagged()` and `cleanTags()` connect records with the module Tag.
 - The buttons of a page, for example "Add article", stand below the tabs at the start of the line, near the menu. They were

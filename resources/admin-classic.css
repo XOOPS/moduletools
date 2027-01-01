@@ -9,8 +9,91 @@
 
 .mt-classic :is(th, td).mt-row-actions {
     inline-size: 1%;
-    text-align: end;
+    text-align: center;
     white-space: nowrap;
+}
+
+/* Lists: the icons stand side by side, and the menu for small screens belongs to the other look. */
+.mt-classic .mt-row-actions summary {
+    display: none;
+}
+.mt-classic :is(.mt-action-groups, .mt-action-group) {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.mt-classic .mt-post-action {
+    display: contents;
+}
+.mt-classic .mt-icon-action,
+.mt-classic .mt-icon-action:is(:link, :visited) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: .25rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.mt-classic .mt-icon-action:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+:is(.mt-admin, .mt-classic) .mt-icon-action:has(.fa-trash) {
+    color: var(--danger, #b3261e);
+}
+:is(.mt-admin, .mt-classic) .mt-icon-action:has(.fa-circle-check) {
+    color: var(--success, #1a7f37);
+}
+.mt-classic .mt-page-actions {
+    margin-block: .4rem .75rem;
+}
+.mt-classic .mt-button.mt-primary:is(:link, :visited, :hover, :focus) {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    border-radius: .35rem;
+    background: var(--primary, #17508f);
+    color: var(--m2-on-primary, #fff);
+    font-weight: 600;
+    text-decoration: none;
+}
+.mt-classic .mt-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+}
+.mt-classic .mt-table :is(th, td) {
+    padding: .3rem .6rem;
+    border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    text-align: start;
+    vertical-align: middle;
+}
+.mt-classic .mt-table :is(th, td).mt-row-actions {
+    text-align: center;
+}
+.mt-classic .mt-table .mt-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.mt-classic :is(.mt-toolbar, .mt-filters, .mt-page-controls) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .75rem;
+    margin-block: .4rem;
+}
+.mt-classic .mt-visually-hidden {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
 }
 
 :is(.mt-admin, .mt-classic) :is(form > table, form > div > table):has(> tbody > tr > .head:first-child + td:last-child) {
@@ -32,6 +115,10 @@
     display: grid;
     grid-template-columns: var(--mt-form-columns);
     margin-inline: 0;
+}
+/* A theme may give the cells of tables a fixed height. In a grid that is exact, and an editor would cover the fields below. */
+:is(.mt-admin, .mt-classic) form :is(table, div > table) > tbody > tr:has(> .head:first-child + td:last-child) > td {
+    block-size: auto !important;
 }
 :is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child:has(+ :last-child),
 :is(.mt-admin, .mt-classic) form :is(.head, .col-md-2, .col-sm-2, [class~="md:col-span-3"]):first-child + :last-child {
