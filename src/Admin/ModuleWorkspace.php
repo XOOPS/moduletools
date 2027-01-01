@@ -321,6 +321,10 @@ final class ModuleWorkspace
                 return;
             }
         }
+        if (($this->pages['tools']['url'] ?? null) === 'workspace-tools.php') {
+            // The buttons for the upload folders. They end here when they have done something.
+            $this->uploadFolders()->handle();
+        }
         if (($this->pages['tools']['url'] ?? null) === 'workspace-tools.php' && Request::getMethod() === 'GET') {
             if (!$this->modern) {
                 \redirect_header('index.php', 0);
@@ -355,7 +359,7 @@ final class ModuleWorkspace
                 'html' => TestdataButtons::renderHtml($this->helper, 1, false),
             ];
         }
-        $folders = (new ConfiguredUploadFolders($this->helper->path('')))->render();
+        $folders = $this->uploadFolders()->render();
         if ($folders !== '') {
             $cards[] = [
                 'label' => AdminPresentation::label('', 'UPLOAD_FOLDERS'),
@@ -364,6 +368,14 @@ final class ModuleWorkspace
             ];
         }
         echo $this->workspace->tools($cards);
+    }
+
+    /** A module that shows its tools on a page of its own handles the buttons in index.php, as before. */
+    private function uploadFolders(): ConfiguredUploadFolders
+    {
+        $own = ($this->pages['tools']['url'] ?? null) === 'workspace-tools.php';
+
+        return new ConfiguredUploadFolders($this->helper->path(''), $own ? 'workspace-tools.php' : 'index.php');
     }
 
     /** @legacy-global-accessor */

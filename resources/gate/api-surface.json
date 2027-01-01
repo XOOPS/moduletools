@@ -3657,6 +3657,14 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "page",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "'index.php'"
                         }
                     ],
                     "return_type": null,

@@ -14,7 +14,8 @@ final class ConfiguredUploadFolders
     /** @var list<string> */
     private array $paths = [];
 
-    public function __construct(string $moduleRoot)
+    /** @param string $page The page of the administration that shows the folders and calls handle(). */
+    public function __construct(string $moduleRoot, private readonly string $page = 'index.php')
     {
         if (!is_file($moduleRoot . '/config/config.php')) {
             return;
@@ -53,11 +54,11 @@ final class ConfiguredUploadFolders
         $path = $_POST['path'] ?? null;
         $mode = $_POST['mode'] ?? null;
         if (!in_array($path, $this->paths, true) || !is_string($mode) || PathContainment::normalizeMode($mode) !== self::mode()) {
-            redirect_header('index.php', 2, _NOPERM);
+            redirect_header($this->page, 2, _NOPERM);
             return;
         }
 
-        DirectoryChecker::handleRequest('index.php', XOOPS_UPLOAD_PATH);
+        DirectoryChecker::handleRequest($this->page, XOOPS_UPLOAD_PATH);
     }
 
     public function render(): string
@@ -76,7 +77,7 @@ final class ConfiguredUploadFolders
                 $relative = substr($path, strlen($root));
                 $label = 'uploads' . (DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $relative) : $relative);
             }
-            $html .= '<li>' . DirectoryChecker::getDirectoryStatus($path, self::mode(), 'index.php', $label) . '</li>';
+            $html .= '<li>' . DirectoryChecker::getDirectoryStatus($path, self::mode(), $this->page, $label) . '</li>';
         }
 
         return $html . '</ul></fieldset>';
