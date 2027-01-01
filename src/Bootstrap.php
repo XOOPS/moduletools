@@ -19,7 +19,7 @@ final class Bootstrap
     /**
      * @var string
      */
-    public const API_VERSION = '1.10.0';
+    public const API_VERSION = '1.11.0';
     /**
      * @var string
      */

@@ -48,7 +48,10 @@ Until it is announced, the period is open-ended and nothing is removed.
 
 ## Versioning
 
-ModuleTools 1.13.0 provides API 1.10.0. Consumers using `Records` classes should request
+ModuleTools 1.15.0 provides API 1.11.0. Consumers using `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, or
+`begin()` and `end()` of `Admin\ModuleWorkspace` should request `minimumApiVersion: '1.11.0'`.
+
+ModuleTools 1.13.0 and 1.14 provide API 1.10.0. Consumers using `Records` classes should request
 `minimumApiVersion: '1.10.0'`; they also need XOOPS 2.8.0 and XMF 1.6.0.
 
 ModuleTools 1.9.0 provides API 1.4.0. Consumers using `Common\TestdataSample::dataSets()`,

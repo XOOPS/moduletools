@@ -17,6 +17,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - The windows for the search and for the shortcuts close with a click outside.
 - The start page of every module shows the PHP and the XOOPS that it needs, from `min_php` and `min_xoops` in
   `xoops_version.php`.
+- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, and `begin()` and `end()` in
+  `Admin\ModuleWorkspace`.
 
 ## [1.14.1] — 2026-12-30
 
