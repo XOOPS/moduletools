@@ -161,6 +161,10 @@ final readonly class Generator
                 for ($rowIndex = 0; $rowIndex < $rowCount; ++$rowIndex) {
                     $values = [];
                     foreach ($tableSpec->fields() as $columnName => $fieldSpec) {
+                        if (FieldSpec::KIND_WITH === $fieldSpec->kind()) {
+                            $values[$columnName] = $fieldSpec->valuesByOther()[(string) $values[$fieldSpec->otherField()]] ?? null;
+                            continue;
+                        }
                         $values[$columnName] = $this->generateFieldValue(
                             $tableName,
                             $columnName,
@@ -334,6 +338,13 @@ final readonly class Generator
                 foreach ($spec->choices() as $choice) {
                     if (!$colInfo->fitsValue($choice)) {
                         throw new GeneratorException(\sprintf('Choice value does not fit column "%s.%s".', $tableName, $columnName));
+                    }
+                }
+                return;
+            case FieldSpec::KIND_WITH:
+                foreach ($spec->valuesByOther() as $value) {
+                    if (!$colInfo->fitsValue($value)) {
+                        throw new GeneratorException(\sprintf('A value does not fit column "%s.%s".', $tableName, $columnName));
                     }
                 }
                 return;

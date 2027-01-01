@@ -28,6 +28,7 @@ final readonly class FieldSpec
     public const KIND_USER    = 'user';
     public const KIND_UNIQUE  = 'unique';
     public const KIND_EMAIL   = 'email';
+    public const KIND_WITH    = 'with';
 
     /**
      * @param mixed                       $literalValue Literal scalar value when kind is KIND_LITERAL.
@@ -86,6 +87,16 @@ final readonly class FieldSpec
     public static function email(): self
     {
         return new self(self::KIND_EMAIL, null, ['domain' => EmailProvider::DOMAIN]);
+    }
+
+    /**
+     * A value that goes with the value of an earlier field, such as the picture of a dish with its name.
+     *
+     * @param non-empty-array<string, string|int|float|bool|null> $values by value of the other field
+     */
+    public static function with(string $field, array $values): self
+    {
+        return new self(self::KIND_WITH, null, ['field' => $field, 'values' => $values]);
     }
 
     public function kind(): string
@@ -148,6 +159,18 @@ final readonly class FieldSpec
     {
         /** @var list<string|int|float|bool|null> */
         return $this->options['choices'] ?? [];
+    }
+
+    public function otherField(): string
+    {
+        return (string) ($this->options['field'] ?? '');
+    }
+
+    /** @return array<string, string|int|float|bool|null> by value of the other field */
+    public function valuesByOther(): array
+    {
+        /** @var array<string, string|int|float|bool|null> */
+        return $this->options['values'] ?? [];
     }
 
     public function uniquePrefix(): string

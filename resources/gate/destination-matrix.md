@@ -388,6 +388,7 @@
 | `Xoops\ModuleTools\Common\SocialBookmarks::DEFAULT_NETWORKS` | constant | blocked-on-upstream (find-exact-presentation-owner) | not-applicable | `—` | missing | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SocialBookmarks::render()` | method | blocked-on-upstream (find-exact-presentation-owner) | not-applicable | `—` | missing | 0 | `missing` |
 | `Xoops\ModuleTools\Common\StandardConfig` | type | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 0 | `missing` |
+| `Xoops\ModuleTools\Common\StandardConfig::SITE` | constant | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\StandardConfig::append()` | method | retain-compat (reassess-ownership) | not-applicable | `—` | not-applicable | 0 | `missing` |
 | `Xoops\ModuleTools\Common\SysUtility` | type | retain-compat (split-first-per-method) | not-applicable | `—` | not-applicable | 167 | `missing` |
 | `Xoops\ModuleTools\Common\SysUtility::blockAddCatSelect()` | method | retain-compat (split-first-per-method) | not-applicable | `—` | not-applicable | 0 | `missing` |
@@ -603,9 +604,12 @@
 | `Xoops\ModuleTools\Records\ModuleHelper::PERSONAL` | constant | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::PUBLIC_PAGES` | constant | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::RECORDS` | constant | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
+| `Xoops\ModuleTools\Records\ModuleHelper::TAGGED` | constant | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::__construct()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::allows()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::className()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
+| `Xoops\ModuleTools\Records\ModuleHelper::cleanTags()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
+| `Xoops\ModuleTools\Records\ModuleHelper::describeTagged()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::getHandler()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::getInstance()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
 | `Xoops\ModuleTools\Records\ModuleHelper::installed()` | method | retain-compat (shared-module-base) | not-applicable | `—` | not-applicable | 0 | `tests/Records` |
@@ -736,6 +740,7 @@
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_TEXT` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_UNIQUE` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_USER` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::KIND_WITH` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::choice()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::choices()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::currentUser()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
@@ -750,6 +755,7 @@
 | `Xoops\ModuleTools\Testdata\FieldSpec::kind()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::literal()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::literalValue()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::otherField()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::ref()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::refColumn()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::refTable()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
@@ -757,6 +763,8 @@
 | `Xoops\ModuleTools\Testdata\FieldSpec::textLimit()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::unique()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::uniquePrefix()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::valuesByOther()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::with()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\GenerationMode` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\GenerationMode::Add` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |
 | `Xoops\ModuleTools\Testdata\GenerationMode::Replace` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/GeneratorTest.php` |

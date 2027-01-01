@@ -9,6 +9,7 @@ use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Common\Output;
 use Xoops\ModuleTools\Internal\Records\RecordForm;
 use Xoops\ModuleTools\Internal\Records\Site;
+use Xoops\ModuleTools\Internal\Records\Tags;
 
 /**
  * The public pages: overview, list, one record, and the form.
@@ -176,6 +177,10 @@ final class PublicPage
             } else {
                 $facts[] = ['label' => $field->label, 'html' => $value];
             }
+        }
+        $tags = Tags::links($item);
+        if ($tags !== '') {
+            $facts[] = ['label' => _CO_MTOOLS_RECORD_TAGS, 'html' => $tags];
         }
         $page = $this->helper::PUBLIC_PAGES[$record];
         $this->isRecord = true;

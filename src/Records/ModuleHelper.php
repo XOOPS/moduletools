@@ -6,6 +6,7 @@ namespace Xoops\ModuleTools\Records;
 
 use Xoops\ModuleTools\Internal\PackageLanguage;
 use Xoops\ModuleTools\Internal\Records\Rights;
+use Xoops\ModuleTools\Internal\Records\Tags;
 
 /**
  * The centre of a module whose tables are described by {@see Record} classes.
@@ -35,6 +36,9 @@ abstract class ModuleHelper extends \Xmf\Module\Helper
 
     /** Class that visitors may comment on; empty for none. */
     public const COMMENTED = '';
+
+    /** @var list<string> classes whose records can have tags of the module Tag */
+    public const TAGGED = [];
 
     /** @var array<string, list<int|string>> groups that may read the records of a new module, by class */
     public const FIRST_READERS = [];
@@ -118,6 +122,23 @@ abstract class ModuleHelper extends \Xmf\Module\Helper
         return Rights::allow($this, $right, $record);
     }
 
+    /**
+     * Answers the module Tag, which asks `include/plugin.tag.php` about the records of a tag.
+     *
+     * @param array<int, array<int, mixed>> $items by number of the table and of the record
+     * @return bool whether this visitor may see any of them
+     */
+    public function describeTagged(array &$items): bool
+    {
+        return Tags::describe($this, $items);
+    }
+
+    /** Removes the tags of records that do not exist any more. */
+    public function cleanTags(): bool
+    {
+        return Tags::clean($this);
+    }
+
     /** To be called when the module was installed: gives the first rights. */
     public function installed(\XoopsModule $module): void
     {
@@ -143,9 +164,20 @@ abstract class ModuleHelper extends \Xmf\Module\Helper
             return false;
         }
         $update->run($sql, $formerly);
-        Rights::grantDefaults($this, (int) $module->getVar('mid'), $update->created());
+        $id = (int) $module->getVar('mid');
+        $isFirst = Rights::areMissing($this, $id);
+        Rights::grantDefaults($this, $id, $isFirst ? null : $update->created());
+        if ($isFirst) {
+            $module->setErrors(_CO_MTOOLS_RECORD_RIGHTS_FIRST);
+        }
         foreach ($update->messages() as $message) {
             $module->setErrors($message);
+        }
+
+        // What only this module knows, such as values that moved from one column to another.
+        $own = [self::space() . 'Own\\AfterUpdate', 'run'];
+        if ($update->isComplete() && is_callable($own)) {
+            $own($module);
         }
 
         return $update->isComplete();

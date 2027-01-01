@@ -52,6 +52,25 @@ final class Rights
         }
     }
 
+    /**
+     * Whether the module has never had rights of this kind: it was made without
+     * them, and an update brings them. Webmasters always keep theirs, so a module
+     * that somebody has closed for everybody else still has some.
+     */
+    public static function areMissing(ModuleHelper $helper, int $moduleId): bool
+    {
+        $names = array_map(static fn (string $record): string => self::name('view', $record), array_keys($helper::FIRST_READERS));
+        if ($names === []) {
+            return false;
+        }
+        $criteria = new \CriteriaCompo(new \Criteria('gperm_modid', (string) $moduleId));
+        $criteria->add(new \Criteria('gperm_name', $names, 'IN'));
+        /** @var \XoopsGroupPermHandler $handler */
+        $handler = xoops_getHandler('groupperm');
+
+        return $handler->getCount($criteria) === 0;
+    }
+
     /** Removes the rules for single users; XOOPS itself removes only the rights of groups. */
     public static function forget(int $moduleId): void
     {

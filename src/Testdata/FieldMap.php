@@ -392,7 +392,9 @@ final readonly class FieldMap
                 if (\strtolower($column) === \strtolower($key)) {
                     throw new FieldMapException(\sprintf('Table "%s" must omit generated key column "%s" from fields.', $name, $key));
                 }
-                $fields[$column] = self::parseFieldSpec($name, $column, $specRaw, $generatedByKey, $referenceNow);
+                $fields[$column] = \is_array($specRaw) && [FieldSpec::KIND_WITH] === \array_keys($specRaw)
+                    ? self::parseWithSpec($name, $column, $specRaw[FieldSpec::KIND_WITH], $fields)
+                    : self::parseFieldSpec($name, $column, $specRaw, $generatedByKey, $referenceNow);
             }
 
             $generatedByKey[$name] = $key;
@@ -558,6 +560,32 @@ final readonly class FieldMap
 
         /** @var non-empty-list<string|int|float|bool|null> $arg */
         return FieldSpec::choice($arg);
+    }
+
+    /** @param array<string, FieldSpec> $earlier fields of the same table */
+    private static function parseWithSpec(string $table, string $column, mixed $arg, array $earlier): FieldSpec
+    {
+        $keys = \is_array($arg) ? \array_keys($arg) : [];
+        if (!\is_array($arg) || ['field', 'values'] !== $keys || !\is_string($arg['field']) || !\is_array($arg['values']) || [] === $arg['values']) {
+            throw new FieldMapException(\sprintf('"with" for %s.%s must be a mapping of "field" and "values".', $table, $column));
+        }
+        $other = $earlier[$arg['field']] ?? null;
+        if (null === $other || FieldSpec::KIND_CHOICE !== $other->kind()) {
+            throw new FieldMapException(\sprintf('"with" for %s.%s must name an earlier field of the same table that has a "choice".', $table, $column));
+        }
+        $values = [];
+        foreach ($arg['values'] as $key => $value) {
+            if (null !== $value && !\is_scalar($value)) {
+                throw new FieldMapException(\sprintf('"with" for %s.%s may contain only scalar literals.', $table, $column));
+            }
+            $values[(string) $key] = $value;
+        }
+        $missing = \array_diff(\array_map(strval(...), $other->choices()), \array_map(strval(...), \array_keys($values)));
+        if ([] !== $missing) {
+            throw new FieldMapException(\sprintf('"with" for %s.%s has no value for "%s".', $table, $column, \reset($missing)));
+        }
+
+        return FieldSpec::with($arg['field'], $values);
     }
 
     private static function parseUserSpec(string $table, string $column, mixed $arg): FieldSpec

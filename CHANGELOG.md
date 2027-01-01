@@ -12,6 +12,17 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Health` and `StartPage` come from the core of XOOPS. There they were `ModuleHealth` and `ModuleStartPage`.
   Recent activity also reads columns of the type `DATE`, and entries without a title no longer hide older ones.
 - The styles, scripts and search can come from one file of the core, with the module in the address.
+- Records: the field for a picture has three sources: a file from the computer, an address on the web (copied to this site,
+  or loaded from there each time), and the image manager of the core. A picture can also be removed.
+- Records: new preferences for modules, all in `StandardConfig`: the editor for administrators, the editor for members,
+  tags (with the module Tag), and the admin theme of the module. What an editor for HTML writes is shown as HTML, with
+  harmless tags only.
+- Sample data: `with` in `config/testdata-map.yml` gives a field the value that goes with an earlier one, so that a picture
+  fits the name of its record.
+- Records: a module that gets its rights with an update, because an older version did not have them, starts with the
+  same rights as after an installation. Before, only webmasters could read its pages.
+- Records: a class `Own\AfterUpdate` of the module runs after the tables were updated.
+- Records: `ModuleHelper::TAGGED`, `describeTagged()` and `cleanTags()` connect records with the module Tag.
 - The buttons of a page, for example "Add article", stand below the tabs at the start of the line, near the menu. They were
   at the far end of the line above the title.
 - The windows for the search and for the shortcuts close with a click outside.

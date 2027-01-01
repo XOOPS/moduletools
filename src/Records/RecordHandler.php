@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Xoops\ModuleTools\Records;
 
 use Xoops\ModuleTools\Internal\Records\OpenLink;
+use Xoops\ModuleTools\Internal\Records\PictureInput;
 use Xoops\ModuleTools\Internal\Records\Site;
+use Xoops\ModuleTools\Internal\Records\Tags;
 use Xoops\ModuleTools\Persistence\PersistableHandler;
 
 /**
@@ -57,6 +59,7 @@ abstract class RecordHandler extends PersistableHandler
         $this->valuesBeforeForm = null;
         if ($this->isForm) {
             $this->isForm = false;
+            PictureInput::read($object);
             $this->rules()->posted($object);
         }
         $empty = [];
@@ -160,6 +163,7 @@ abstract class RecordHandler extends PersistableHandler
         if ($this->helper()::COMMENTED === $this->record::shortName()) {
             xoops_comment_delete((int) $this->helper()->getModule()->getVar('mid'), $id);
         }
+        Tags::forget($object);
         $this->rules()->deleted($object);
 
         return true;

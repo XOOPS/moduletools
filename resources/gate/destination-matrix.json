@@ -15721,6 +15721,38 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Common\\StandardConfig::SITE",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "reassess-ownership",
+            "coupling": [
+                "xoops-runtime"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "missing",
+            "upstream_issue": "",
+            "introduced_version": "",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Frozen XOOPS 2.x compatibility surface.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Common\\StandardConfig::append()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -24225,6 +24257,39 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::TAGGED",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::__construct()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -24292,6 +24357,72 @@
         },
         {
             "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::className()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::cleanTags()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "shared-module-base",
+            "coupling": [
+                "xoops-runtime",
+                "presentation-html"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Records",
+            "upstream_issue": "",
+            "introduced_version": "1.13.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Base of modules whose tables are described by classes; ModuleCreator writes such modules.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Records\\ModuleHelper::describeTagged()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "shared-module-base",
@@ -28557,6 +28688,38 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::KIND_WITH",
+            "kind": "constant",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/FieldMapTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::choice()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -29005,6 +29168,38 @@
             }
         },
         {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::otherField()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/FieldMapTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
             "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::ref()",
             "kind": "method",
             "disposition": "retain-compat",
@@ -29198,6 +29393,70 @@
         },
         {
             "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::uniquePrefix()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/FieldMapTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::valuesByOther()",
+            "kind": "method",
+            "disposition": "retain-compat",
+            "qualifier": "",
+            "coupling": [
+                "pure-php"
+            ],
+            "target_package": "none",
+            "target_symbol": "none",
+            "target_min_version": "none",
+            "target_owner": "none",
+            "target_status": "not-applicable",
+            "availability": "not-applicable",
+            "migration": [
+                "none-yet"
+            ],
+            "rector_rules": [],
+            "rector_config_template": "",
+            "migration_safety": "manual",
+            "capability_profile": "",
+            "parity_test": "tests/Testdata/FieldMapTest.php",
+            "upstream_issue": "",
+            "introduced_version": "1.9.0",
+            "not_before_release": "",
+            "next_review_release": "",
+            "notes": "Module field maps and optional synthetic test data generation.",
+            "consumers": {
+                "usage_count": 0,
+                "modules": []
+            }
+        },
+        {
+            "symbol": "Xoops\\ModuleTools\\Testdata\\FieldSpec::with()",
             "kind": "method",
             "disposition": "retain-compat",
             "qualifier": "",

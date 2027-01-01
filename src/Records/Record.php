@@ -6,6 +6,8 @@ namespace Xoops\ModuleTools\Records;
 
 use Xmf\FilterInput;
 use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Internal\Records\Editor;
+use Xoops\ModuleTools\Internal\Records\PictureInput;
 use Xoops\ModuleTools\Object\DynamicObject;
 
 /**
@@ -159,9 +161,13 @@ abstract class Record extends DynamicObject
         return $id === 0 ? '' : html_entity_decode(\XoopsUserUtility::getUnameFromId($id), ENT_QUOTES | ENT_HTML5);
     }
 
-    /** Address of an uploaded image or an image on another site. */
+    /** Address of an uploaded image, an image on another site, or one of the image manager. */
     public function fileUrl(string $value): string
     {
+        if (PictureInput::isOnThisSite($value)) {
+            return XOOPS_URL . str_replace(' ', '%20', $value);
+        }
+
         return preg_match('~^https?://~i', $value) === 1 ? $value : $this->getImageDir() . rawurlencode($value);
     }
 
@@ -259,11 +265,11 @@ abstract class Record extends DynamicObject
     /** Old modules store HTML and say so in the column "dohtml". Only harmless tags are shown. */
     private function showText(string $value): string
     {
-        $isHtml = isset($this->vars['dohtml']) && (int) $this->getVar('dohtml', 'n') === 1;
+        $isHtml = isset($this->vars['dohtml']) ? (int) $this->getVar('dohtml', 'n') === 1 : Editor::isHtml($value);
         if ($isHtml) {
             $value = (string) FilterInput::getInstance(self::TAGS, self::ATTRIBUTES)->process($value);
         }
-        $hasBreaks = !isset($this->vars['dobr']) || (int) $this->getVar('dobr', 'n') === 1;
+        $hasBreaks = isset($this->vars['dobr']) ? (int) $this->getVar('dobr', 'n') === 1 : !$isHtml || isset($this->vars['dohtml']);
 
         return \MyTextSanitizer::getInstance()->displayTarea($value, $isHtml ? 1 : 0, 1, 1, 1, $hasBreaks ? 1 : 0);
     }
