@@ -54,7 +54,7 @@ final class Workspace
         $this->endpoint = Url::onSiteTarget($endpoint, '#');
         if (
             !self::validDirname($this->dirname) || !isset($pages['home']) || $this->endpoint === '#'
-            || strpbrk($this->endpoint, '?#') !== false
+            || str_contains($this->endpoint, '#')
         ) {
             throw new \InvalidArgumentException('A workspace requires a module directory, home page and local endpoint.');
         }
@@ -67,6 +67,12 @@ final class Workspace
             }
         }
         $this->pages = $pages;
+    }
+
+    /** The endpoint of a module is a file of its own, the one of the core names the module in its address. */
+    private function request(string $query): string
+    {
+        return HtmlBuilder::escape($this->endpoint . (str_contains($this->endpoint, '?') ? '&' : '?') . $query);
     }
 
     public static function canAdminister(\XoopsModule $module, ?\XoopsUser $user): bool
@@ -278,14 +284,13 @@ final class Workspace
     {
         $html = '';
         $escape = HtmlBuilder::escape(...);
-        $endpoint = $escape($this->endpoint);
         $keys = $this->navigation($active);
         $pinned = array_values(array_intersect(['about', 'help'], $keys));
         $tabs = array_diff($keys, $pinned);
         $html .= '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/fontawesome.min.css') . '">'
             . '<link rel="stylesheet" href="' . $escape(XOOPS_URL . '/media/font-awesome6/css/solid.min.css') . '">'
-            . '<link rel="stylesheet" href="' . $endpoint . '?asset=style">';
-        $html .= '<script defer src="' . $endpoint . '?asset=script"></script>';
+            . '<link rel="stylesheet" href="' . $this->request('asset=style') . '">';
+        $html .= '<script defer src="' . $this->request('asset=script') . '"></script>';
         $messages = json_encode([
             'searching' => $this->label('SEARCHING'),
             'noMatches' => $this->label('NO_MATCHES'),
@@ -296,7 +301,7 @@ final class Workspace
             'unsavedChanges' => $this->label('UNSAVED_CHANGES'),
             'save' => $this->label('SAVE'),
         ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
-        $html .= '<section class="mt-admin" data-search="' . $endpoint . '?search=1" data-shortcuts="'
+        $html .= '<section class="mt-admin" data-search="' . $this->request('search=1') . '" data-shortcuts="'
             . (int) $this->shortcuts . '" data-messages="' . $escape($messages)
             . '"><h1 class="mt-visually-hidden" dir="auto">' . $escape($heading) . '</h1>';
         if ($description !== '') {
@@ -512,16 +517,19 @@ final class Workspace
         $query = mb_substr(trim($query), 0, 80);
         $results = [];
         foreach (self::moduleHandler()->getObjects() as $module) {
-            if (!self::canAdminister($module, $this->user) || !$module->getInfo('admin_workspace')) {
-                continue;
-            }
             $dirname = (string) $module->getVar('dirname', 'n');
-            $path = XOOPS_ROOT_PATH . '/modules/' . $dirname . '/admin/workspace.php';
-            if (!self::validDirname($dirname) || !is_file($path)) {
+            if (!self::validDirname($dirname) || !self::canAdminister($module, $this->user)) {
                 continue;
             }
-            /** @var array{pages: array<string, Page>, search?: callable(string, \XoopsUser): list<array{label: string, url: string, detail?: string}>} $declaration */
-            $declaration = require $path;
+            $path = XOOPS_ROOT_PATH . '/modules/' . $dirname . '/admin/workspace.php';
+            if ($module->getInfo('admin_workspace') && is_file($path)) {
+                /** @var array{pages: array<string, Page>, search?: callable(string, \XoopsUser): list<array{label: string, url: string, detail?: string}>} $declaration */
+                $declaration = require $path;
+            } elseif ($dirname !== 'system') {
+                $declaration = ['pages' => MenuPages::of($module)];
+            } else {
+                continue;
+            }
             $name = (string) $module->getVar('name', 'n');
             $base = rtrim(XOOPS_URL, '/') . '/modules/' . $dirname . '/admin/';
             foreach ($declaration['pages'] as $page) {
@@ -563,8 +571,8 @@ final class Workspace
         }
 
         $modules = self::moduleHandler()->getObjects(null, true);
-        $html = '<form method="post" class="mt-panel" action="' . HtmlBuilder::escape($this->endpoint)
-            . '?appearance=1"><h2>' . $this->text('LOOK_MODULES') . '</h2><ul>';
+        $html = '<form method="post" class="mt-panel" action="' . $this->request('appearance=1')
+            . '"><h2>' . $this->text('LOOK_MODULES') . '</h2><ul>';
         foreach (array_keys(self::lookSettings($modules, self::configHandler())) as $id) {
             $html .= '<li>' . HtmlBuilder::escape($modules[$id]->getVar('name', 'n')) . '</li>';
         }
