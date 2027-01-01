@@ -87,6 +87,7 @@ final class RecordForm
             $this->handler->isForm = false;
             $this->handler->valuesBeforeForm = null;
         }
+        PictureInput::forgetCopies();
         if ($this->record !== null && $this->isAllowed) {
             $this->errors = $this->record->getErrors();
         }

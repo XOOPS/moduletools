@@ -29,6 +29,9 @@ final class PictureInput
     /** Pictures of the image manager, and those that a module brings for its samples; without the address of the site. */
     private const ON_THIS_SITE = '~^/((?:uploads|modules/\w+/assets/images)/(?:[\w-][\w. -]*/)*[\w-][\w. -]*\.(?:jpe?g|png|gif|webp|avif|svg)|image\.php\?id=\d+)$~iD';
 
+    /** @var list<string> pictures that were copied for the form of this request */
+    private static array $copied = [];
+
     public static function isOnThisSite(string $value): bool
     {
         return preg_match(self::ON_THIS_SITE, $value) === 1;
@@ -65,6 +68,13 @@ final class PictureInput
         }
     }
 
+    /** The record was not saved, so nothing uses these copies. */
+    public static function forgetCopies(): void
+    {
+        array_map(static fn (string $file): bool => is_file($file) && @unlink($file), self::$copied);
+        self::$copied = [];
+    }
+
     private static function source(string $name): string
     {
         $source = Request::getCmd($name . '_from', '', 'POST');
@@ -85,12 +95,14 @@ final class PictureInput
             return $onThisSite;
         }
         if (Request::getInt($field->name . '_copy', 0, 'POST') === 1) {
-            $name = (new RemotePicture())->save($url, $record->getImageDir(true));
+            $folder = $record->getImageDir(true);
+            $name = (new RemotePicture())->save($url, $folder);
             if ($name === '') {
                 $record->setErrors(sprintf(_CO_MTOOLS_RECORD_PICTURE_NOT_COPIED, $field->label));
 
                 return null;
             }
+            self::$copied[] = rtrim($folder, '/\\') . '/' . $name;
 
             return $name;
         }
