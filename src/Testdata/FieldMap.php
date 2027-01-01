@@ -392,9 +392,11 @@ final readonly class FieldMap
                 if (\strtolower($column) === \strtolower($key)) {
                     throw new FieldMapException(\sprintf('Table "%s" must omit generated key column "%s" from fields.', $name, $key));
                 }
-                $fields[$column] = \is_array($specRaw) && [FieldSpec::KIND_WITH] === \array_keys($specRaw)
-                    ? self::parseWithSpec($name, $column, $specRaw[FieldSpec::KIND_WITH], $fields)
-                    : self::parseFieldSpec($name, $column, $specRaw, $generatedByKey, $referenceNow);
+                $fields[$column] = match (\is_array($specRaw) ? \array_keys($specRaw) : []) {
+                    [FieldSpec::KIND_WITH]  => self::parseWithSpec($name, $column, $specRaw[FieldSpec::KIND_WITH], $fields),
+                    [FieldSpec::KIND_AFTER] => self::parseAfterSpec($name, $column, $specRaw[FieldSpec::KIND_AFTER], $fields),
+                    default                 => self::parseFieldSpec($name, $column, $specRaw, $generatedByKey, $referenceNow),
+                };
             }
 
             $generatedByKey[$name] = $key;
@@ -486,11 +488,21 @@ final readonly class FieldMap
         mixed $arg,
         \DateTimeImmutable $referenceNow,
     ): FieldSpec {
-        if (!\is_array($arg) || !\array_is_list($arg) || 2 !== \count($arg)) {
-            throw new FieldMapException(\sprintf('Date range for %s.%s must be a two-element list [start, end].', $table, $column));
+        if (!\is_array($arg) || !\array_is_list($arg) || !\in_array(\count($arg), [2, 3], true)) {
+            throw new FieldMapException(\sprintf('Date range for %s.%s must be a list [start, end], or [start, end, times of the day].', $table, $column));
         }
 
         [$minRaw, $maxRaw] = $arg;
+        $times = $arg[2] ?? [];
+        if (!\is_array($times) || !\array_is_list($times) || isset($arg[2]) && [] === $times) {
+            throw new FieldMapException(\sprintf('Times of the day for %s.%s must be a list such as ["10:00", "19:30"].', $table, $column));
+        }
+        foreach ($times as $time) {
+            if (!\is_string($time) || 1 !== \preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $time)) {
+                throw new FieldMapException(\sprintf('Times of the day for %s.%s must be a list such as ["10:00", "19:30"].', $table, $column));
+            }
+        }
+
         $minDt = self::resolveDateBound($minRaw, $referenceNow, $table, $column);
         $maxDt = self::resolveDateBound($maxRaw, $referenceNow, $table, $column);
 
@@ -503,7 +515,28 @@ final readonly class FieldMap
         /** @var string|int $maxBound */
         $maxBound = $maxRaw;
 
-        return FieldSpec::date($minBound, $maxBound);
+        return FieldSpec::date($minBound, $maxBound, $times);
+    }
+
+    /** @param array<string, FieldSpec> $earlier fields of the same table */
+    private static function parseAfterSpec(string $table, string $column, mixed $arg, array $earlier): FieldSpec
+    {
+        if (!\is_array($arg) || ['field', 'minutes'] !== \array_keys($arg) || !\is_string($arg['field']) || !\is_array($arg['minutes']) || !\array_is_list($arg['minutes']) || [] === $arg['minutes']) {
+            throw new FieldMapException(\sprintf('"after" for %s.%s must be a mapping of "field" and "minutes".', $table, $column));
+        }
+        if (FieldSpec::KIND_DATE !== ($earlier[$arg['field']] ?? null)?->kind()) {
+            throw new FieldMapException(\sprintf('"after" for %s.%s must name an earlier field of the same table that has a "date".', $table, $column));
+        }
+        $minutes = [];
+        foreach ($arg['minutes'] as $number) {
+            // At most one year.
+            if (!\is_int($number) || $number < 0 || $number > 527040) {
+                throw new FieldMapException(\sprintf('"after" for %s.%s needs whole minutes from 0 to 527040.', $table, $column));
+            }
+            $minutes[] = $number;
+        }
+
+        return FieldSpec::after($arg['field'], $minutes);
     }
 
     private static function resolveDateBound(

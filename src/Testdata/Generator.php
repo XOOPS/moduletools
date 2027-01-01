@@ -165,6 +165,10 @@ final readonly class Generator
                             $values[$columnName] = $fieldSpec->valuesByOther()[(string) $values[$fieldSpec->otherField()]] ?? null;
                             continue;
                         }
+                        if (FieldSpec::KIND_AFTER === $fieldSpec->kind()) {
+                            $values[$columnName] = (int) $values[$fieldSpec->otherField()] + 60 * $faker->randomElement($fieldSpec->minutes());
+                            continue;
+                        }
                         $values[$columnName] = $this->generateFieldValue(
                             $tableName,
                             $columnName,
@@ -317,7 +321,7 @@ final readonly class Generator
             throw new GeneratorException("String provider requires a character or text column for $tableName.$columnName.");
         }
         if (
-            \in_array($spec->kind(), [FieldSpec::KIND_INT, FieldSpec::KIND_DATE, FieldSpec::KIND_REF, FieldSpec::KIND_USER], true)
+            \in_array($spec->kind(), [FieldSpec::KIND_INT, FieldSpec::KIND_DATE, FieldSpec::KIND_AFTER, FieldSpec::KIND_REF, FieldSpec::KIND_USER], true)
             && (null === $colInfo->intMin || null === $colInfo->intMax)
         ) {
             throw new GeneratorException("Numeric provider requires an integer column for $tableName.$columnName.");
@@ -348,10 +352,18 @@ final readonly class Generator
                     }
                 }
                 return;
+            case FieldSpec::KIND_AFTER:
+                // The latest date is ten digits long; a smaller column cannot hold any of them.
+                if (!$colInfo->fitsIntRange(0, 2147483647)) {
+                    throw new GeneratorException(\sprintf('A date does not fit column "%s.%s".', $tableName, $columnName));
+                }
+                return;
             case FieldSpec::KIND_DATE:
                 $minTs = $this->resolveDateBound($spec->dateMinBound(), $request->referenceTime)->getTimestamp();
                 $maxTs = $this->resolveDateBound($spec->dateMaxBound(), $request->referenceTime)->getTimestamp();
-                if ($minTs > $maxTs || !$colInfo->fitsIntRange($minTs, $maxTs)) {
+                // A time of the day can be before or after the exact second of the bounds.
+                $room = [] === $spec->times() ? 0 : 86400;
+                if ($minTs > $maxTs || !$colInfo->fitsIntRange($minTs - $room, $maxTs + $room)) {
                     throw new GeneratorException(\sprintf('Date timestamp range does not fit column "%s.%s".', $tableName, $columnName));
                 }
                 return;
@@ -502,7 +514,8 @@ final readonly class Generator
         $minTs = $minDt->getTimestamp();
         $maxTs = $maxDt->getTimestamp();
 
-        if ($minTs === $maxTs) {
+        $times = $spec->times();
+        if ($minTs === $maxTs && [] === $times) {
             return $minTs;
         }
 
@@ -512,7 +525,14 @@ final readonly class Generator
             'UTC',
         );
 
-        return $dt->getTimestamp();
+        if ([] === $times) {
+            return $dt->getTimestamp();
+        }
+        // The day and the time that people on the site see.
+        $local = $referenceTime->setTimestamp($dt->getTimestamp())->setTimezone(new \DateTimeZone(\date_default_timezone_get()));
+        [$hour, $minute] = \explode(':', $faker->randomElement($times));
+
+        return $local->setTime((int) $hour, (int) $minute)->getTimestamp();
     }
 
     private function resolveDateBound(string|int $bound, \DateTimeImmutable $referenceTime): \DateTimeImmutable

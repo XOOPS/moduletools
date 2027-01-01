@@ -731,6 +731,7 @@
 | `Xoops\ModuleTools\Testdata\FieldMap::tables()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldMapException` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec` | type | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::KIND_AFTER` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_CHOICE` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_DATE` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_EMAIL` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
@@ -741,6 +742,7 @@
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_UNIQUE` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_USER` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::KIND_WITH` | constant | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::after()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::choice()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::choices()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::currentUser()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
@@ -755,12 +757,14 @@
 | `Xoops\ModuleTools\Testdata\FieldSpec::kind()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::literal()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::literalValue()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::minutes()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::otherField()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::ref()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::refColumn()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::refTable()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::text()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::textLimit()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
+| `Xoops\ModuleTools\Testdata\FieldSpec::times()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::unique()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::uniquePrefix()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |
 | `Xoops\ModuleTools\Testdata\FieldSpec::valuesByOther()` | method | retain-compat | not-applicable | `—` | not-applicable | 0 | `tests/Testdata/FieldMapTest.php` |

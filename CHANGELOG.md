@@ -19,6 +19,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   harmless tags only.
 - Sample data: `with` in `config/testdata-map.yml` gives a field the value that goes with an earlier one, so that a picture
   fits the name of its record.
+- Sample data: `date` takes times of the day as a third part, and `after` gives a time some minutes after an earlier field.
+  So events begin at 19:30 instead of 20:51:03, and they have an end.
 - Records: a module that gets its rights with an update, because an older version did not have them, starts with the
   same rights as after an installation. Before, only webmasters could read its pages.
 - Records: a class `Own\AfterUpdate` of the module runs after the tables were updated.

@@ -12874,6 +12874,10 @@
             "extends": [],
             "implements": [],
             "constants": {
+                "KIND_AFTER": {
+                    "type": null,
+                    "value": "'after'"
+                },
                 "KIND_CHOICE": {
                     "type": null,
                     "value": "'choice'"
@@ -12917,6 +12921,31 @@
             },
             "properties": [],
             "methods": {
+                "after": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "minutes",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "choice": {
                     "static": true,
                     "by_ref": false,
@@ -12969,6 +12998,14 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "times",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
                         }
                     ],
                     "return_type": "self",
@@ -13081,6 +13118,14 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "minutes": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "otherField": {
                     "static": false,
                     "by_ref": false,
@@ -13152,6 +13197,14 @@
                     "by_ref": false,
                     "parameters": [],
                     "return_type": "int",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "times": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
                     "throws": [],
                     "documented_false_or_null": false
                 },
