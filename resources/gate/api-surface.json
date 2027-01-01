@@ -2556,7 +2556,7 @@
                 },
                 "VERSION": {
                     "type": null,
-                    "value": "'1.14.1'"
+                    "value": "'1.15.0'"
                 }
             },
             "properties": [],
