@@ -90,8 +90,9 @@ final class StartPage
         }
         $contents = $this->contents();
         if ([] === $numbers) {
-            foreach (array_slice($contents, 0, self::NUMBERS, true) as $table => $page) {
-                $numbers[$page['label']] ??= $this->count($table);
+            // one number for each label: its first table
+            foreach (array_slice(array_unique(array_column($contents, 'label')), 0, self::NUMBERS, true) as $i => $label) {
+                $numbers[$label] = $this->count(array_keys($contents)[$i]);
             }
             $main = [] === $numbers ? $this->mainTable() : '';
             if ('' !== $main) {
@@ -263,7 +264,6 @@ final class StartPage
             }
         }
         $contents = [];
-        $seen     = [];
         foreach (array_keys($this->tables()) as $table) {
             $prefix = $this->module->getVar('dirname', 'n') . '_';
             $name   = str_starts_with($table, $prefix) ? substr($table, strlen($prefix)) : $table;
@@ -271,9 +271,8 @@ final class StartPage
             if (null === $page && str_contains($name, '_')) {
                 $page = $names[self::stem(substr($name, strrpos($name, '_') + 1))] ?? null;
             }
-            if (null !== $page && !isset($seen[$page['url']])) {
-                $seen[$page['url']] = true;
-                $contents[$table]   = $page;
+            if (null !== $page) {
+                $contents[$table] = $page;
             }
         }
 

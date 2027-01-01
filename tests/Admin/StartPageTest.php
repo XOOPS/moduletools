@@ -165,10 +165,11 @@ final class StartPageTest extends TestCase
             'event' => ['label' => 'Entries', 'url' => 'event.php'],
         ];
 
-        $this->page($db, ['demo_news', 'demo_event'], $pages)->build([], [], []);
+        $page = $this->page($db, ['demo_news', 'demo_event', 'demo_events'], $pages)->build([], [], []);
 
         $entries = $db->entries;
-        self::assertCount(2, $entries);
+        self::assertSame(['Entries' => 2], $page['numbers']);
+        self::assertCount(3, $entries);
         self::assertStringContainsString('UNIX_TIMESTAMP(`created`)', $entries[0]);
         self::assertStringContainsString("AND `title` <> ''", $entries[0]);
         self::assertStringContainsString('x_demo_event', $entries[1]);
