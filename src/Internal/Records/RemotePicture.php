@@ -159,12 +159,15 @@ final readonly class RemotePicture
                     return self::isPublic((string) inet_ntop(substr($packed, $at, 4)));
                 }
             }
-            // Only 2000::/3 is given out for the public internet.
-            if ((ord($packed[0]) & 0xE0) !== 0x20) {
+            // Only 2000::/3 is given out for the public internet, without 2001::/32, which packs version 4, too (Teredo).
+            if ((ord($packed[0]) & 0xE0) !== 0x20 || str_starts_with($packed, "\x20\x01\0\0")) {
                 return false;
             }
         } elseif (ord($packed[0]) >= 224 || (ord($packed[0]) === 100 && (ord($packed[1]) & 0xC0) === 64)) {
             // Groups, reserved, and the networks of providers (100.64.0.0/10).
+            return false;
+        } elseif (str_starts_with($packed, "\xC0\0\0") || (ord($packed[0]) === 198 && (ord($packed[1]) & 0xFE) === 18)) {
+            // For special uses (192.0.0.0/24) and for tests inside of networks (198.18.0.0/15).
             return false;
         }
 
