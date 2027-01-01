@@ -33,8 +33,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - The buttons "Create it" and "Set the permission" for upload folders work on the page "Tools". Before, only modules that
   handled them in their `index.php` answered them.
 - A module that starts the shared administration itself, without `admin/workspace.php`, gets its header only once in XOOPS 2.8.
-- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, and `begin()` and `end()` in
-  `Admin\ModuleWorkspace`.
+- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, `begin()` and `end()` in
+  `Admin\ModuleWorkspace`, `TAGGED`, `describeTagged()` and `cleanTags()` in `Records\ModuleHelper`, and
+  `StandardConfig::SITE`.
 
 ## [1.14.1] — 2026-12-30
 
