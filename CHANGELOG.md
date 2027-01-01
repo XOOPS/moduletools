@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning where practical.
 
-## [Unreleased]
+## [1.15.0] — 2027-01-01
 
 - Modules without `admin/workspace.php` can use the shared administration, too. `MenuPages` makes the tabs from their
   `admin/menu.php`, `ModuleWorkspace::begin()` and `end()` put header and tabs around a page that exists already, and the
@@ -17,6 +17,8 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - The windows for the search and for the shortcuts close with a click outside.
 - The start page of every module shows the PHP and the XOOPS that it needs, from `min_php` and `min_xoops` in
   `xoops_version.php`.
+- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, and `begin()` and `end()` in
+  `Admin\ModuleWorkspace`.
 
 ## [1.14.1] — 2026-12-30
 
