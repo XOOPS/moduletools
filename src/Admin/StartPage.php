@@ -13,6 +13,8 @@ namespace Xoops\ModuleTools\Admin;
  */
 final class StartPage
 {
+    private const ENCODING = 'UTF-8';
+
     private const NUMBERS = 9;
 
     private const ROWS = 6;
@@ -89,7 +91,7 @@ final class StartPage
         $contents = $this->contents();
         if ([] === $numbers) {
             foreach (array_slice($contents, 0, self::NUMBERS, true) as $table => $page) {
-                $numbers[$page['label']] = $this->count($table);
+                $numbers[$page['label']] ??= $this->count($table);
             }
             $main = [] === $numbers ? $this->mainTable() : '';
             if ('' !== $main) {
@@ -103,7 +105,7 @@ final class StartPage
         $health = new Health();
         foreach ($checks as $line) {
             $html = self::withoutPicture($line);
-            if ('' !== trim(html_entity_decode(strip_tags($html, '<a><button><input><img>'), ENT_QUOTES | ENT_HTML5, 'UTF-8'), " \t\r\n\u{A0}")) {
+            if ('' !== trim(html_entity_decode(strip_tags($html, '<a><button><input><img>'), ENT_QUOTES | ENT_HTML5, self::ENCODING), " \t\r\n\u{A0}")) {
                 $health->addHtml(self::state($line), $html);
             }
         }
@@ -186,7 +188,7 @@ final class StartPage
 
     private static function plain(string $html): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+        return trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, self::ENCODING))));
     }
 
     /** @return list<string> */
@@ -207,7 +209,7 @@ final class StartPage
     private function link(string $line, string $label): string
     {
         if (preg_match('~<a\b[^>]*\shref\s*=\s*(["\'])(.*?)\1~is', $line, $match)) {
-            $url = html_entity_decode($match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $url = html_entity_decode($match[2], ENT_QUOTES | ENT_HTML5, self::ENCODING);
             if (!preg_match('~^\s*(?:[a-z][a-z0-9+.-]*:|//)~i', $url) || str_starts_with($url, XOOPS_URL . '/')) {
                 return $url;
             }
@@ -261,7 +263,7 @@ final class StartPage
             }
         }
         $contents = [];
-        $labels   = [];
+        $seen     = [];
         foreach (array_keys($this->tables()) as $table) {
             $prefix = $this->module->getVar('dirname', 'n') . '_';
             $name   = str_starts_with($table, $prefix) ? substr($table, strlen($prefix)) : $table;
@@ -269,9 +271,9 @@ final class StartPage
             if (null === $page && str_contains($name, '_')) {
                 $page = $names[self::stem(substr($name, strrpos($name, '_') + 1))] ?? null;
             }
-            if (null !== $page && !isset($labels[$page['label']])) {
-                $labels[$page['label']] = true;
-                $contents[$table]       = $page;
+            if (null !== $page && !isset($seen[$page['url']])) {
+                $seen[$page['url']] = true;
+                $contents[$table]   = $page;
             }
         }
 
@@ -336,7 +338,7 @@ final class StartPage
         $rows = null;
         foreach ($contents as $table => $page) {
             $columns = $this->tables()[$table];
-            $time    = self::column($columns, self::TIMES, '/^(?:int|bigint|datetime|timestamp)\b/');
+            $time    = self::column($columns, self::TIMES, '/^(?:int|bigint|date|datetime|timestamp)\b/');
             $title   = self::column($columns, self::TITLES, '/^(?:var)?char|^(?:tiny|medium)?text/');
             if ('' === $time || '' === $title || (!$columns[$time]['key'] && $this->isLarge($table))) {
                 continue;
@@ -345,7 +347,7 @@ final class StartPage
             $author = self::column($columns, self::AUTHORS, '/int\b/');
             $isInt  = str_contains(explode('(', $columns[$time]['type'])[0], 'int');
             $result = $this->db->query(
-                sprintf('SELECT %s AS title, %s AS time%s FROM `%s` WHERE %s ORDER BY `%s` DESC', "`$title`", $isInt ? "`$time`" : "UNIX_TIMESTAMP(`$time`)", '' === $author ? '' : ", `$author` AS uid", $this->db->prefix($table), self::notInFuture($time, $isInt), $time),
+                sprintf('SELECT %s AS title, %s AS time%s FROM `%s` WHERE %s AND `%s` <> \'\' ORDER BY `%s` DESC', "`$title`", $isInt ? "`$time`" : "UNIX_TIMESTAMP(`$time`)", '' === $author ? '' : ", `$author` AS uid", $this->db->prefix($table), self::notInFuture($time, $isInt), $title, $time),
                 self::ROWS
             );
             while ($this->db->isResultSet($result) && $row = $this->db->fetchArray($result)) {

@@ -108,9 +108,84 @@ final class StartPageTest extends TestCase
         self::assertSame(20261399, StartPage::moment(20261399));
     }
 
-    private function page(): StartPage
+    #[Test]
+    public function tablesWithDaysAndEqualLabelsAreShown(): void
     {
-        $module = new class extends \XoopsModule {
+        $db = new class extends \XoopsDatabase {
+            /** @var list<string> */
+            public array $entries = [];
+
+            public function prefix(string $table): string
+            {
+                return 'x_' . $table;
+            }
+
+            public function quote(string $text): string
+            {
+                return "'$text'";
+            }
+
+            public function isResultSet(mixed $result): bool
+            {
+                return $result instanceof \ArrayIterator;
+            }
+
+            public function query(string $sql, int $limit = 0, ?int $start = null): \ArrayIterator
+            {
+                if (str_contains($sql, 'AS title')) {
+                    $this->entries[] = $sql;
+                }
+
+                return new \ArrayIterator(match (true) {
+                    str_starts_with($sql, 'SHOW TABLES') => [['found']],
+                    str_starts_with($sql, 'SHOW COLUMNS') => [
+                        ['Field' => 'title', 'Type' => 'varchar(99)', 'Key' => ''],
+                        ['Field' => 'created', 'Type' => 'date', 'Key' => 'MUL'],
+                    ],
+                    str_starts_with($sql, 'SELECT COUNT') => [[2]],
+                    default => [],
+                });
+            }
+
+            public function fetchRow(\ArrayIterator $result): array|false
+            {
+                return $this->fetchArray($result);
+            }
+
+            public function fetchArray(\ArrayIterator $result): array|false
+            {
+                $row = $result->current() ?? false;
+                $result->next();
+
+                return $row;
+            }
+        };
+        $pages = [
+            'news' => ['label' => 'Entries', 'url' => 'news.php'],
+            'event' => ['label' => 'Entries', 'url' => 'event.php'],
+        ];
+
+        $this->page($db, ['demo_news', 'demo_event'], $pages)->build([], [], []);
+
+        $entries = $db->entries;
+        self::assertCount(2, $entries);
+        self::assertStringContainsString('UNIX_TIMESTAMP(`created`)', $entries[0]);
+        self::assertStringContainsString("AND `title` <> ''", $entries[0]);
+        self::assertStringContainsString('x_demo_event', $entries[1]);
+    }
+
+    /**
+     * @param list<string>|false $tables
+     * @param array<string, array{label: string, url: string}> $pages
+     */
+    private function page(?\XoopsDatabase $db = null, array|false $tables = false, array $pages = []): StartPage
+    {
+        $module = new class ($tables) extends \XoopsModule {
+            /** @param list<string>|false $tables */
+            public function __construct(private readonly array|false $tables)
+            {
+            }
+
             public function getVar(string $key, ?string $format = null): ?string
             {
                 return $key === 'dirname' ? 'demo' : null;
@@ -118,10 +193,10 @@ final class StartPageTest extends TestCase
 
             public function getInfo(?string $name = null): mixed
             {
-                return false;
+                return $name === 'tables' ? $this->tables : false;
             }
         };
 
-        return new StartPage($this->createStub(\XoopsDatabase::class), $module, []);
+        return new StartPage($db ?? $this->createStub(\XoopsDatabase::class), $module, $pages);
     }
 }

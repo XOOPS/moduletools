@@ -10,6 +10,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
   `admin/menu.php`, `ModuleWorkspace::begin()` and `end()` put header and tabs around a page that exists already, and the
   search finds these modules. XOOPS 2.8 uses this for all older modules in the theme Modern.
 - `Health` and `StartPage` come from the core of XOOPS. There they were `ModuleHealth` and `ModuleStartPage`.
+  Recent activity also reads columns of the type `DATE`, and entries without a title no longer hide older ones.
 - The styles, scripts and search can come from one file of the core, with the module in the address.
 - The buttons of a page, for example "Add article", stand below the tabs at the start of the line, near the menu. They were
   at the far end of the line above the title.

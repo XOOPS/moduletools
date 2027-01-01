@@ -24,6 +24,8 @@ namespace Xoops\ModuleTools\Admin;
  */
 final class Health
 {
+    private const ENCODING = 'UTF-8';
+
     public const CRITICAL = 'critical';
     public const WARNING  = 'warning';
     public const OK       = 'ok';
@@ -76,7 +78,7 @@ final class Health
      */
     public function add(string $state, string $text): self
     {
-        return $this->addHtml($state, htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'));
+        return $this->addHtml($state, htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, self::ENCODING));
     }
 
     /**
@@ -121,7 +123,7 @@ final class Health
                 $html .= '<li style="display:flex;gap:.5rem;align-items:flex-start;padding:3px 0;list-style:none">' . self::icon($state)
                     . '<div style="min-width:0;overflow-wrap:anywhere' . (self::CRITICAL === $state ? ';font-weight:600' : '') . '">'
                     . '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">'
-                    . htmlspecialchars($word, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8') . ' </span>' . $line . "</div></li>\n";
+                    . htmlspecialchars($word, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, self::ENCODING) . ' </span>' . $line . "</div></li>\n";
             }
         }
 

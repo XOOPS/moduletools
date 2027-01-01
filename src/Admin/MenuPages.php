@@ -12,6 +12,8 @@ namespace Xoops\ModuleTools\Admin;
  */
 final class MenuPages
 {
+    private const ENCODING = 'UTF-8';
+
     /** Pages that most modules have: script => kind of the page, icon of Font Awesome */
     private const KNOWN = [
         'about' => ['tools', 'circle-info'],
@@ -34,11 +36,13 @@ final class MenuPages
         \xoops_loadLanguage('modinfo', $dirname);
         \xoops_loadLanguage('admin', 'system');
 
-        $pages = ['home' => ['label' => (string) $module->getVar('name', 'n'), 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house']];
+        $home = self::homeUrl($module, $dirname);
+        $pages = ['home' => ['label' => (string) $module->getVar('name', 'n'), 'url' => $home, 'kind' => 'home', 'icon' => 'house']];
         try {
             $menu = $module->getAdminMenu();
         } catch (\Throwable) {
-            // The search reads the menus without a page of the module, and some menus need one.
+            // The search reads the menus of all modules without a page of theirs, and some menus need one. Each of
+            // them can stop in its own way, and a fault in one module must not end the search in all others.
             $menu = [];
         }
         foreach ($menu as $item) {
@@ -46,9 +50,9 @@ final class MenuPages
             if ($link === '') {
                 continue;
             }
-            $label = html_entity_decode(strip_tags((string) ($item['title'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $url = str_starts_with($link, 'admin/') ? substr($link, 6) : '../' . $link;
-            if ($url === 'index.php') {
+            $label = html_entity_decode(strip_tags((string) ($item['title'] ?? '')), ENT_QUOTES | ENT_HTML5, self::ENCODING);
+            $url = self::url($link, $dirname, !empty($item['absolute']));
+            if ($url === $home) {
                 $pages['home']['label'] = $label;
                 continue;
             }
@@ -67,6 +71,33 @@ final class MenuPages
         }
 
         return $pages;
+    }
+
+    /** admin/index.php, or the page that the module names instead when it has no such file */
+    private static function homeUrl(\XoopsModule $module, string $dirname): string
+    {
+        $named = (string) $module->getInfo('adminindex');
+
+        return str_starts_with($named, 'admin/') && !is_file(XOOPS_ROOT_PATH . '/modules/' . $dirname . '/admin/index.php')
+            ? substr($named, 6)
+            : 'index.php';
+    }
+
+    /** The address as the administration of the module sees it. An absolute link into the module becomes a short one. */
+    private static function url(string $link, string $dirname, bool $absolute): string
+    {
+        if ($absolute) {
+            $path = '/modules/' . $dirname . '/';
+            foreach ([XOOPS_URL . $path, parse_url(XOOPS_URL, PHP_URL_PATH) . $path] as $base) {
+                if (str_starts_with($link, $base)) {
+                    return self::url(substr($link, strlen($base)), $dirname, false);
+                }
+            }
+
+            return $link;
+        }
+
+        return str_starts_with($link, 'admin/') ? substr($link, 6) : '../' . $link;
     }
 
     /**

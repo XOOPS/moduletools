@@ -31,6 +31,36 @@ final class MenuPagesTest extends TestCase
         self::assertSame('../list.php', $pages['list']['url']);
     }
 
+    public function testAbsoluteLinksIntoTheModuleBecomeShort(): void
+    {
+        $path = (string) parse_url(XOOPS_URL, PHP_URL_PATH);
+        $pages = MenuPages::of($this->module([
+            ['title' => 'Home', 'link' => XOOPS_URL . '/modules/demo/admin/index.php', 'absolute' => '1'],
+            ['title' => 'Items', 'link' => $path . '/modules/demo/admin/items.php?op=list', 'absolute' => '1'],
+            ['title' => 'Site', 'link' => XOOPS_URL . '/modules/demo/list.php', 'absolute' => '1'],
+            ['title' => 'Blocks', 'link' => XOOPS_URL . '/modules/system/admin.php?fct=blocksadmin', 'absolute' => '1'],
+        ]));
+
+        self::assertSame(
+            ['index.php', 'items.php?op=list', '../list.php', XOOPS_URL . '/modules/system/admin.php?fct=blocksadmin'],
+            array_column($pages, 'url'),
+        );
+        self::assertSame('Home', $pages['home']['label']);
+        self::assertSame('items', MenuPages::active($pages, 'items.php', ['op' => 'list']));
+    }
+
+    public function testModuleWithoutIndexFileStartsWithThePageThatItNames(): void
+    {
+        $menu = [['title' => 'Main', 'link' => 'admin/main.php'], ['title' => 'Items', 'link' => 'admin/items.php']];
+
+        self::assertSame(
+            ['home' => ['label' => 'Main', 'url' => 'main.php', 'kind' => 'home', 'icon' => 'house']],
+            array_slice(MenuPages::of($this->module($menu, 'admin/main.php')), 0, 1),
+        );
+        self::assertSame(['home', 'items'], array_keys(MenuPages::of($this->module($menu, 'admin/main.php'))));
+        self::assertSame('index.php', MenuPages::of($this->module($menu))['home']['url']);
+    }
+
     public function testMenuThatNeedsAPageGivesOnlyTheStartPage(): void
     {
         self::assertSame(['home'], array_keys(MenuPages::of($this->module(null))));
@@ -57,11 +87,11 @@ final class MenuPagesTest extends TestCase
     }
 
     /** @param list<array<string, string>>|null $menu null for a menu that stops */
-    private function module(?array $menu): \XoopsModule
+    private function module(?array $menu, string|false $start = false): \XoopsModule
     {
-        return new class ($menu) extends \XoopsModule {
+        return new class ($menu, $start) extends \XoopsModule {
             /** @param list<array<string, string>>|null $menu */
-            public function __construct(private readonly ?array $menu)
+            public function __construct(private readonly ?array $menu, private readonly string|false $start)
             {
             }
 
@@ -72,7 +102,7 @@ final class MenuPagesTest extends TestCase
 
             public function getInfo(?string $name = null): mixed
             {
-                return false;
+                return $name === 'adminindex' ? $this->start : false;
             }
 
             /** @return list<array<string, string>> */
