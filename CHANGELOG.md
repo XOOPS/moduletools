@@ -12,13 +12,33 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 - `Health` and `StartPage` come from the core of XOOPS. There they were `ModuleHealth` and `ModuleStartPage`.
   Recent activity also reads columns of the type `DATE`, and entries without a title no longer hide older ones.
 - The styles, scripts and search can come from one file of the core, with the module in the address.
+- Records: the field for a picture has three sources: a file from the computer, an address on the web (copied to this site,
+  or loaded from there each time), and the image manager of the core. A picture can also be removed.
+- Records: new preferences for modules, all in `StandardConfig`: the editor for administrators, the editor for members,
+  tags (with the module Tag), and the admin theme of the module. What an editor for HTML writes is shown as HTML, with
+  harmless tags only.
+- Sample data: `with` in `config/testdata-map.yml` gives a field the value that goes with an earlier one, so that a picture
+  fits the name of its record.
+- Sample data: `date` takes times of the day as a third part, and `after` gives a time some minutes after an earlier field.
+  So events begin at 19:30 instead of 20:51:03, and they have an end.
+- Records: a module that gets its rights with an update, because an older version did not have them, starts with the
+  same rights as after an installation. Before, only webmasters could read its pages.
+- Classic look: lists have proper icons, lines and a button to add a record, and an editor no longer covers the fields
+  below it in themes that set the height of table cells. In both looks, the icon to delete is red and the one to approve
+  is green.
+- Records: a class `Own\AfterUpdate` of the module runs after the tables were updated.
+- Records: `ModuleHelper::TAGGED`, `describeTagged()` and `cleanTags()` connect records with the module Tag.
 - The buttons of a page, for example "Add article", stand below the tabs at the start of the line, near the menu. They were
   at the far end of the line above the title.
 - The windows for the search and for the shortcuts close with a click outside.
 - The start page of every module shows the PHP and the XOOPS that it needs, from `min_php` and `min_xoops` in
   `xoops_version.php`.
-- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, and `begin()` and `end()` in
-  `Admin\ModuleWorkspace`.
+- The buttons "Create it" and "Set the permission" for upload folders work on the page "Tools". Before, only modules that
+  handled them in their `index.php` answered them.
+- A module that starts the shared administration itself, without `admin/workspace.php`, gets its header only once in XOOPS 2.8.
+- Public API 1.11.0 adds `Admin\MenuPages`, `Admin\Health`, `Admin\StartPage`, `begin()` and `end()` in
+  `Admin\ModuleWorkspace`, `TAGGED`, `describeTagged()` and `cleanTags()` in `Records\ModuleHelper`, and
+  `StandardConfig::SITE`.
 
 ## [1.14.1] — 2026-12-30
 

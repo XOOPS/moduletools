@@ -3657,6 +3657,14 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "page",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "'index.php'"
                         }
                     ],
                     "return_type": null,
@@ -7025,7 +7033,12 @@
             "abstract": false,
             "extends": [],
             "implements": [],
-            "constants": [],
+            "constants": {
+                "SITE": {
+                    "type": null,
+                    "value": "'site'"
+                }
+            },
             "properties": [],
             "methods": {
                 "append": {
@@ -11086,6 +11099,10 @@
                 "RECORDS": {
                     "type": null,
                     "value": "[]"
+                },
+                "TAGGED": {
+                    "type": null,
+                    "value": "[]"
                 }
             },
             "properties": [],
@@ -11137,6 +11154,31 @@
                         }
                     ],
                     "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "cleanTags": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "bool",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "describeTagged": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "items",
+                            "type": "array",
+                            "by_ref": true,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "bool",
                     "throws": [],
                     "documented_false_or_null": false
                 },
@@ -12832,6 +12874,10 @@
             "extends": [],
             "implements": [],
             "constants": {
+                "KIND_AFTER": {
+                    "type": null,
+                    "value": "'after'"
+                },
                 "KIND_CHOICE": {
                     "type": null,
                     "value": "'choice'"
@@ -12867,10 +12913,39 @@
                 "KIND_USER": {
                     "type": null,
                     "value": "'user'"
+                },
+                "KIND_WITH": {
+                    "type": null,
+                    "value": "'with'"
                 }
             },
             "properties": [],
             "methods": {
+                "after": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "minutes",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "choice": {
                     "static": true,
                     "by_ref": false,
@@ -12923,6 +12998,14 @@
                             "variadic": false,
                             "has_default": false,
                             "default": null
+                        },
+                        {
+                            "name": "times",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": true,
+                            "default": "[]"
                         }
                     ],
                     "return_type": "self",
@@ -13035,6 +13118,22 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "minutes": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
+                "otherField": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "string",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "ref": {
                     "static": true,
                     "by_ref": false,
@@ -13101,6 +13200,14 @@
                     "throws": [],
                     "documented_false_or_null": false
                 },
+                "times": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": false
+                },
                 "unique": {
                     "static": true,
                     "by_ref": false,
@@ -13125,6 +13232,39 @@
                     "return_type": "string",
                     "throws": [],
                     "documented_false_or_null": false
+                },
+                "valuesByOther": {
+                    "static": false,
+                    "by_ref": false,
+                    "parameters": [],
+                    "return_type": "array",
+                    "throws": [],
+                    "documented_false_or_null": true
+                },
+                "with": {
+                    "static": true,
+                    "by_ref": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "by_ref": false,
+                            "variadic": false,
+                            "has_default": false,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "self",
+                    "throws": [],
+                    "documented_false_or_null": true
                 }
             }
         },

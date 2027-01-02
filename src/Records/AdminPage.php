@@ -8,7 +8,9 @@ use Xmf\Request;
 use Xoops\Helpers\Utility\HtmlBuilder;
 use Xoops\ModuleTools\Admin\ModuleWorkspace;
 use Xoops\ModuleTools\Admin\Workspace;
+use Xoops\ModuleTools\Common\StandardConfig;
 use Xoops\ModuleTools\Common\TestdataButtons;
+use Xoops\ModuleTools\Internal\AdminPresentation;
 use Xoops\ModuleTools\Internal\Records\RecordForm;
 use Xoops\ModuleTools\Internal\Records\RightsTable;
 use Xoops\ModuleTools\Internal\Records\Site;
@@ -22,6 +24,7 @@ final readonly class AdminPage
 
     public function __construct(private ModuleHelper $helper, \XoopsUser $user)
     {
+        self::useTheme((string) $helper->getConfig('adminTheme', ''));
         $pages = ['home' => ['label' => _CO_MTOOLS_RECORD_OVERVIEW, 'url' => 'index.php', 'kind' => 'home', 'icon' => 'house']];
         foreach ($helper::RECORDS as $page => $record) {
             $pages[$page] = ['label' => $helper::className($record)::label(), 'url' => $page . '.php', 'kind' => 'list', 'icon' => 'table-list'];
@@ -31,6 +34,22 @@ final readonly class AdminPage
         }
         $pages['about'] = ['label' => _CO_MTOOLS_RECORD_ABOUT, 'url' => 'about.php', 'kind' => 'tools', 'icon' => 'circle-info'];
         $this->workspace = new ModuleWorkspace($helper, $user, $pages);
+    }
+
+    /**
+     * The preference "adminTheme" of a module can name another admin theme than the one of the site.
+     *
+     * @legacy-global-accessor
+     */
+    private static function useTheme(string $theme): void
+    {
+        if ($theme === '' || $theme === StandardConfig::SITE || preg_match('/^\w+$/D', $theme) !== 1 || !is_file(XOOPS_ROOT_PATH . "/modules/system/themes/{$theme}/{$theme}.php")) {
+            return;
+        }
+        // Templates are looked up by this setting, and the frame of the page asks the other one.
+        $GLOBALS['xoopsConfig']['cpanel'] = $theme;
+        \xoops_load('cpanel', 'system');
+        \XoopsSystemCpanel::getInstance()->loadGui($theme);
     }
 
     /** What waits for a review, numbers, the newest and the most read records, and the sample-data buttons. */
@@ -75,8 +94,6 @@ final readonly class AdminPage
         if (is_file($this->helper->path('testdata/index.php'))) {
             echo TestdataButtons::renderHtml($this->helper, (int) $this->helper->getConfig('displaySampleButton'));
         }
-        // The tabs already lead to every page.
-        echo '<style>.mt-home section:has(> .mt-page-grid) { display: none; }</style>';
         $this->workspace->home($waiting, $numbers, array_slice($recent, 0, 8), $this->health() . ($hasReads ? $this->mostRead(array_slice($read, 0, 5)) : ''));
         $this->workspace->footer();
     }
@@ -227,8 +244,13 @@ final readonly class AdminPage
             }
         }
         $review = $handler->countWaiting() > 0 ? $handler->reviewField() : null;
-        $actions = $review === null ? [] : ['approve' => ['label' => _CO_MTOOLS_RECORD_APPROVE, 'icon' => 'check', 'post' => true]];
-        $this->workspace->header([['label' => sprintf(_CO_MTOOLS_RECORD_ADD_RECORD, $class::label()), 'url' => $page . '?op=edit', 'icon' => 'plus', 'primary' => true]]);
+        $actions = $review === null ? [] : ['approve' => ['label' => _CO_MTOOLS_RECORD_APPROVE, 'icon' => 'circle-check', 'post' => true]];
+        $add = ['label' => sprintf(_CO_MTOOLS_RECORD_ADD_RECORD, $class::label()), 'url' => $page . '?op=edit', 'icon' => 'plus', 'primary' => true];
+        $this->workspace->header([$add]);
+        if (!Workspace::isModern($this->helper)) {
+            // The header of the classic look has no place for buttons.
+            echo '<div class="mt-page-actions">', AdminPresentation::link($add, 'mt-button mt-primary'), '</div>';
+        }
         $this->workspace->queryTable(
             $handler,
             $criteria,

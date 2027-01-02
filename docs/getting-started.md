@@ -133,6 +133,10 @@ appended to `xoops_version.php` in one line:
 \Xoops\ModuleTools\Common\StandardConfig::append($modversion, $moduleDirName);
 // define _MI_MYMODULE_SOCIAL_BOOKMARKS(_DESC), _MI_MYMODULE_SHOW_SAMPLE_BUTTON(_DESC),
 // _MI_MYMODULE_SHOW_DEV_TOOLS(_DESC) in language/english/modinfo.php
+
+// Only on request, for modules that use Records:
+\Xoops\ModuleTools\Common\StandardConfig::append($modversion, $moduleDirName, ['editorAdmin', 'editorUser', 'usetag', 'adminTheme']);
+// define ..._EDITOR_ADMIN(_DESC), ..._EDITOR_USER(_DESC), ..._EDITOR_SITE, ..._USE_TAG(_DESC), ..._ADMIN_THEME(_DESC), ..._ADMIN_THEME_SITE
 ```
 
 ## Version and dependency guards

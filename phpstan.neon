@@ -13,6 +13,7 @@ parameters:
         - stubs/xoops-core.stub
         - stubs/xoops-records.stub
         - stubs/xoops-admin.stub
+        - stubs/xoops-tag.stub
     bootstrapFiles:
         - phpstan-bootstrap.php
     treatPhpDocTypesAsCertain: false

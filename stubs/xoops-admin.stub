@@ -49,3 +49,16 @@ class XoopsCache
     public static function read($key, $config = null): mixed {}
     public static function write($key, $value, $duration = null): bool {}
 }
+
+class XoopsSystemCpanel
+{
+    public static function getInstance(): XoopsSystemCpanel {}
+    public function loadGui(string $gui): void {}
+}
+
+class XoopsEditorHandler
+{
+    public static function getInstance(): XoopsEditorHandler {}
+    /** @return array<string, string> */
+    public function getList(bool $noHtml = false): array {}
+}

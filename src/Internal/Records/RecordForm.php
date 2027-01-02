@@ -47,6 +47,7 @@ final class RecordForm
     public function save(callable $mayStore): bool
     {
         \xoops_load('XoopsMediaUploader');
+        PictureInput::dropUnused();
         self::nameUploads();
         $this->isAllowed = false;
         $authorize = function (\XoopsObject $record) use ($mayStore): bool {
@@ -64,6 +65,10 @@ final class RecordForm
         $this->handler->isForm = true;
         try {
             if ($controller->storeFromDefaultForm('', '', null, authorize: $authorize, userSide: true) !== false) {
+                if ($this->record !== null) {
+                    Tags::save($this->record);
+                }
+
                 return true;
             }
         } catch (\RuntimeException $problem) {
@@ -82,6 +87,7 @@ final class RecordForm
             $this->handler->isForm = false;
             $this->handler->valuesBeforeForm = null;
         }
+        PictureInput::forgetCopies();
         if ($this->record !== null && $this->isAllowed) {
             $this->errors = $this->record->getErrors();
         }
@@ -121,6 +127,32 @@ final class RecordForm
             . ($hasSeconds ? ' step="1"' : '') . ($isRequired ? ' required' : '') . ' aria-label="' . HtmlBuilder::escape($field->label) . '">', $field->name);
     }
 
+    /** The element for a file has its name inside a tray. */
+    private static function nameOf(object $element): string
+    {
+        if ($element instanceof \XoopsFormElementTray) {
+            foreach ($element->getElements() as $inner) {
+                if ($inner instanceof \XoopsFormFile) {
+                    return (string) $inner->getName(false);
+                }
+            }
+        }
+
+        return $element instanceof \XoopsFormElement ? (string) $element->getName(false) : '';
+    }
+
+    private static function addBeforeButtons(\XoopsForm $form, \XoopsFormElement $element): void
+    {
+        $at = count($form->_elements);
+        foreach ($form->_elements as $i => $other) {
+            if (is_object($other) && ($other instanceof \XoopsFormButton || $other instanceof \XoopsFormElementTray && $other->getCaption() === '')) {
+                $at = $i;
+                break;
+            }
+        }
+        array_splice($form->_elements, $at, 0, [$element]);
+    }
+
     public function render(Record $record, string $action, string $cancel): string
     {
         \xoops_load('XoopsFormLoader');
@@ -136,14 +168,25 @@ final class RecordForm
             if (!is_object($element)) {
                 continue;
             }
-            $name = (string) $element->getName(false);
+            $name = self::nameOf($element);
             $field = $record::fields()[$name] ?? null;
             $own = $this->handler->rules()->control($name, $record)
-                ?? ($field !== null && in_array($field->type, ['date', 'datetime', 'time'], true) ? self::calendar($field, $record, (bool) $element->_required) : null);
+                ?? match (true) {
+                    $field === null => null,
+                    in_array($field->type, ['date', 'datetime', 'time'], true) => self::calendar($field, $record, (bool) $element->_required),
+                    $field->role === 'image' => PictureInput::element($field, $record),
+                    $field->type === 'longtext' => Editor::element($field, $record, $this->isAdmin),
+                    default => null,
+                };
             if ($own !== null) {
                 $own->_required = $element->_required;
                 $form->_elements[$i] = $own;
             }
+        }
+
+        $tags = Tags::element($record);
+        if ($tags !== null) {
+            self::addBeforeButtons($form, $tags);
         }
 
         return $errors . $form->render();

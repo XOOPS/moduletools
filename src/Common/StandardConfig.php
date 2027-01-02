@@ -29,26 +29,36 @@ final class StandardConfig
     /**
      * config name => [constant-suffix, formtype, valuetype, default]
      *
-     * @var array<string, array{0:string,1:string,2:string,3:int}>
+     * @var array<string, array{0:string,1:string,2:string,3:int|string}>
      */
     private const CATALOG = [
         'socialBookmarks'       => ['SOCIAL_BOOKMARKS', 'yesno', 'int', 1],
         'displaySampleButton'   => ['SHOW_SAMPLE_BUTTON', 'yesno', 'int', 1],
         'displayDeveloperTools' => ['SHOW_DEV_TOOLS', 'yesno', 'int', 0],
+        'editorAdmin'           => ['EDITOR_ADMIN', 'select', 'text', self::SITE],
+        'editorUser'            => ['EDITOR_USER', 'select', 'text', self::SITE],
+        'usetag'                => ['USE_TAG', 'yesno', 'int', 1],
+        'adminTheme'            => ['ADMIN_THEME', 'select', 'text', self::SITE],
     ];
+
+    /** "As on the whole site". Not an empty text, because the core leaves such a choice out. */
+    public const SITE = 'site';
+
+    /** Only on request: a module has to know what to do with them. Classes of Records do. */
+    private const ON_REQUEST = ['editorAdmin', 'editorUser', 'usetag', 'adminTheme'];
 
     /**
      * Append the requested standard config items to $modversion['config'].
      *
      * @param array<string,mixed>  $modversion  the module's $modversion (by reference)
      * @param string               $dirname     module dirname (e.g. 'pedigree')
-     * @param list<string>         $include     which items, in order (default: all)
-     * @param array<string,int>    $defaults    override defaults per config name
+     * @param list<string>         $include     which items, in order (default: the first three of the catalog)
+     * @param array<string,int|string> $defaults   override defaults per config name
      */
     public static function append(array &$modversion, string $dirname, array $include = [], array $defaults = []): void
     {
         $upper   = \mb_strtoupper($dirname);
-        $include = [] === $include ? \array_keys(self::CATALOG) : $include;
+        $include = [] === $include ? \array_values(\array_diff(\array_keys(self::CATALOG), self::ON_REQUEST)) : $include;
 
         foreach ($include as $name) {
             if (!isset(self::CATALOG[$name])) {
@@ -58,6 +68,12 @@ final class StandardConfig
                 continue;
             }
             [$suffix, $formtype, $valuetype, $default] = self::CATALOG[$name];
+            $options = match ($name) {
+                // "As on the whole site" is the first choice; the module has the text for it.
+                'editorAdmin', 'editorUser' => ['_MI_' . $upper . '_EDITOR_SITE' => self::SITE] + self::editors(),
+                'adminTheme'                => ['_MI_' . $upper . '_ADMIN_THEME_SITE' => self::SITE] + self::adminThemes(),
+                default                     => [],
+            };
             $modversion['config'][] = [
                 'name'        => $name,
                 'title'       => '_MI_' . $upper . '_' . $suffix,
@@ -65,7 +81,29 @@ final class StandardConfig
                 'formtype'    => $formtype,
                 'valuetype'   => $valuetype,
                 'default'     => $defaults[$name] ?? $default,
-            ];
+            ] + ([] === $options ? [] : ['options' => $options]);
         }
+    }
+
+    /** @return array<string, string> names of the installed editors, by title */
+    private static function editors(): array
+    {
+        \xoops_load('XoopsEditorHandler');
+
+        return \array_flip(\array_map(strval(...), \XoopsEditorHandler::getInstance()->getList()));
+    }
+
+    /** @return array<string, string> names of the installed admin themes, by title */
+    private static function adminThemes(): array
+    {
+        $themes = [];
+        foreach (\glob(XOOPS_ROOT_PATH . '/modules/system/themes/*', GLOB_ONLYDIR) ?: [] as $folder) {
+            $name = \basename($folder);
+            if (\is_file("{$folder}/{$name}.php")) {
+                $themes[\ucfirst($name)] = $name;
+            }
+        }
+
+        return $themes;
     }
 }

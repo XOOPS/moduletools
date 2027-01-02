@@ -308,6 +308,10 @@ if ($test === 'begin') {
     function xoops_cp_header(): void
     {
         echo '[header]';
+        // as the core does it for a module that has not started the administration itself
+        if (($GLOBALS['moduleWorkspace'] ?? null) === null) {
+            echo 'class="mt-admin"';
+        }
     }
     function xoops_cp_footer(): void
     {

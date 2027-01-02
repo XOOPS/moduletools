@@ -72,6 +72,42 @@ $page->show($GLOBALS['xoopsTpl']);
 The templates belong to the module: `<dirname>_index.tpl`, `_list`, `_show`, `_form`, `_delete`, `_own` and `_menu`.
 They get one variable with the name of the module folder.
 
+## Pictures
+
+A field with the role `image` lets people choose: a file from the computer, an address on the web, or the image manager of
+the core. The column holds the name of an uploaded file, a whole address, or an address on this site that begins with `/`.
+`Record::fileUrl()` makes the address for a page from all three. A copy from the web is only taken from public addresses,
+up to 5 MB, and only when it is a JPEG, PNG, GIF or WebP file.
+
+## Preferences that Records knows
+
+`StandardConfig::append($modversion, 'kitchen', ['displaySampleButton', 'editorAdmin', 'editorUser', 'usetag', 'adminTheme'])`
+
+| Name | What it does |
+|---|---|
+| `displaySampleButton` | sample data on the start page of the administration |
+| `editorAdmin`, `editorUser` | editor for long texts; `site` for the one of the site (System, "general editor") |
+| `usetag` | a field for tags in the classes of `TAGGED`, when the module Tag is active |
+| `adminTheme` | another admin theme for the pages of this module; `site` for the one of the site |
+
+## Tags
+
+`Helper::TAGGED` names the classes whose records can have tags. The module Tag asks `include/plugin.tag.php`:
+
+```php
+function kitchen_tag_iteminfo(array &$items): bool
+{
+    return Helper::getInstance()->describeTagged($items);
+}
+
+function kitchen_tag_synchronization(int $mid): bool
+{
+    return Helper::getInstance()->cleanTags();
+}
+```
+
+It gets only records that the visitor may see.
+
 ## Rules of your own
 
 What no description can say goes into `class/Own/<Record>Rules.php`, a class that extends `Records\Rules`.
@@ -85,6 +121,9 @@ Helper::getInstance()->installed($module);    // first rights
 Helper::getInstance()->updated($module);      // compares the database with sql/mysql.sql
 Helper::getInstance()->uninstalled($module);  // rules for single users
 ```
+
+Steps of your own after an update: a class `Own\AfterUpdate` with a static method `run(\XoopsModule $module)`. It runs after
+each complete update, so it has to leave alone what it has done already.
 
 `Records\TableUpdate` can be used alone by any module. It never deletes a column, and it reports what a person has to decide.
 It compares the type of a column and whether it may be empty. It does not compare defaults and the columns of an index.

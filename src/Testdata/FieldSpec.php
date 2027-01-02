@@ -28,6 +28,8 @@ final readonly class FieldSpec
     public const KIND_USER    = 'user';
     public const KIND_UNIQUE  = 'unique';
     public const KIND_EMAIL   = 'email';
+    public const KIND_WITH    = 'with';
+    public const KIND_AFTER   = 'after';
 
     /**
      * @param mixed                       $literalValue Literal scalar value when kind is KIND_LITERAL.
@@ -55,9 +57,10 @@ final readonly class FieldSpec
         return new self(self::KIND_TEXT, null, ['maxChars' => $maxChars]);
     }
 
-    public static function date(string|int $minBound, string|int $maxBound): self
+    /** @param list<string> $times times of the day, such as "19:30"; without them any second will do */
+    public static function date(string|int $minBound, string|int $maxBound, array $times = []): self
     {
-        return new self(self::KIND_DATE, null, ['min' => $minBound, 'max' => $maxBound]);
+        return new self(self::KIND_DATE, null, ['min' => $minBound, 'max' => $maxBound, 'times' => $times]);
     }
 
     public static function intRange(int $min, int $max): self
@@ -86,6 +89,26 @@ final readonly class FieldSpec
     public static function email(): self
     {
         return new self(self::KIND_EMAIL, null, ['domain' => EmailProvider::DOMAIN]);
+    }
+
+    /**
+     * A value that goes with the value of an earlier field, such as the picture of a dish with its name.
+     *
+     * @param non-empty-array<string, string|int|float|bool|null> $values by value of the other field
+     */
+    public static function with(string $field, array $values): self
+    {
+        return new self(self::KIND_WITH, null, ['field' => $field, 'values' => $values]);
+    }
+
+    /**
+     * A time some minutes after an earlier field, such as the end of an event after its start.
+     *
+     * @param non-empty-list<int> $minutes
+     */
+    public static function after(string $field, array $minutes): self
+    {
+        return new self(self::KIND_AFTER, null, ['field' => $field, 'minutes' => $minutes]);
     }
 
     public function kind(): string
@@ -131,6 +154,20 @@ final readonly class FieldSpec
         return $this->options['max'] ?? 0;
     }
 
+    /** @return list<string> times of the day */
+    public function times(): array
+    {
+        /** @var list<string> */
+        return $this->options['times'] ?? [];
+    }
+
+    /** @return list<int> */
+    public function minutes(): array
+    {
+        /** @var list<int> */
+        return $this->options['minutes'] ?? [];
+    }
+
     public function intMin(): int
     {
         return (int) ($this->options['min'] ?? 0);
@@ -148,6 +185,18 @@ final readonly class FieldSpec
     {
         /** @var list<string|int|float|bool|null> */
         return $this->options['choices'] ?? [];
+    }
+
+    public function otherField(): string
+    {
+        return (string) ($this->options['field'] ?? '');
+    }
+
+    /** @return array<string, string|int|float|bool|null> by value of the other field */
+    public function valuesByOther(): array
+    {
+        /** @var array<string, string|int|float|bool|null> */
+        return $this->options['values'] ?? [];
     }
 
     public function uniquePrefix(): string

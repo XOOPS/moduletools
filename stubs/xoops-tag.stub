@@ -1,0 +1,42 @@
+<?php
+
+// The module Tag 3.0, as far as Internal\Records\Tags uses it.
+
+namespace XoopsModules\Tag\Form {
+    class FormTag extends \XoopsFormElement
+    {
+        public function __construct(string $name, int $size, int $maxlength, string|int $value = '', int $catid = 0) {}
+    }
+}
+
+namespace XoopsModules\Tag {
+    class Utility
+    {
+        /** @return array<string> */
+        public static function parseTag(string $text): array {}
+    }
+
+    class Tagbar
+    {
+        /**
+         * @param array<string>|string|int $tags
+         * @return array{title?: string, delimiter?: string, tags?: list<string>}
+         */
+        public function getTagbar(array|string|int $tags, int $catid = 0, int $modid = 0): array {}
+    }
+
+    class TagHandler extends \XoopsPersistableObjectHandler
+    {
+        /** @return array<int, string> */
+        public function getByItem(int $itemid, int $modid = 0, int $catid = 0): array {}
+
+        /** @param array<string>|string $tags */
+        public function updateByItem(array|string $tags, int $itemid, int|string $modid = '', int $catid = 0): bool {}
+    }
+
+    class Helper
+    {
+        public static function getInstance(): Helper {}
+        public function getHandler(string $name): \XoopsPersistableObjectHandler {}
+    }
+}
